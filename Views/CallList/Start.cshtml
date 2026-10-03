@@ -1,0 +1,557 @@
+@model MasterChefSalesCRM.Models.Prospect
+@using MasterChefSalesCRM.Models
+
+@{
+    ViewData["Title"] = "Arama Yap";
+
+    var interactions =
+        ViewBag.Interactions as List<ProspectInteraction>
+        ?? new List<ProspectInteraction>();
+
+    var lastInteraction = interactions.FirstOrDefault();
+}
+
+<style>
+    .call-work-page {
+        width: 100%;
+        max-width: 1250px;
+        margin: 0 auto;
+        padding-bottom: 40px;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 18px;
+        color: #667085;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .call-work-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .call-work-header h1 {
+        margin: 0 0 6px;
+        color: #101828;
+        font-size: 27px;
+        font-weight: 800;
+    }
+
+    .call-work-header p {
+        margin: 0;
+        color: #667085;
+        font-size: 14px;
+    }
+
+    .status-pill {
+        display: inline-flex;
+        padding: 7px 12px;
+        border-radius: 999px;
+        background: #f2f4f7;
+        color: #344054;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .call-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(300px, .7fr);
+        gap: 18px;
+        margin-bottom: 18px;
+    }
+
+    .call-card {
+        min-width: 0;
+        padding: 22px;
+        background: #fff;
+        border: 1px solid #eaecf0;
+        border-radius: 16px;
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .04);
+    }
+
+    .card-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 18px;
+        color: #101828;
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+    .business-name {
+        margin-bottom: 7px;
+        color: #101828;
+        font-size: 23px;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+    .business-category {
+        margin-bottom: 20px;
+        color: #667085;
+        font-size: 14px;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .info-box {
+        min-width: 0;
+        padding: 13px;
+        border-radius: 10px;
+        background: #f9fafb;
+    }
+
+    .info-label {
+        margin-bottom: 4px;
+        color: #98a2b3;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .info-value {
+        color: #344054;
+        font-size: 14px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .phone-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        width: 100%;
+        min-height: 52px;
+        box-sizing: border-box;
+        margin-top: 18px;
+        border: 0;
+        border-radius: 11px;
+        background: #101828;
+        color: #fff;
+        text-decoration: none;
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    .phone-missing {
+        margin-top: 18px;
+        padding: 15px;
+        border-radius: 10px;
+        background: #f9fafb;
+        color: #667085;
+        text-align: center;
+        font-size: 13px;
+    }
+
+    .reason-box {
+        padding: 15px;
+        border: 1px solid #eaecf0;
+        border-radius: 11px;
+        background: #f9fafb;
+    }
+
+    .reason-title {
+        margin-bottom: 5px;
+        color: #667085;
+        font-size: 12px;
+    }
+
+    .reason-value {
+        color: #101828;
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    .last-note {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #eaecf0;
+    }
+
+    .last-note-text {
+        margin-top: 6px;
+        color: #475467;
+        font-size: 13px;
+        line-height: 1.55;
+        overflow-wrap: anywhere;
+    }
+
+    .result-card {
+        margin-bottom: 18px;
+        padding: 22px;
+        background: #fff;
+        border: 1px solid #eaecf0;
+        border-radius: 16px;
+    }
+
+    .result-info {
+        padding: 17px;
+        border: 1px dashed #d0d5dd;
+        border-radius: 11px;
+        color: #667085;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .history-card {
+        padding: 22px;
+        background: #fff;
+        border: 1px solid #eaecf0;
+        border-radius: 16px;
+    }
+
+    .history-item {
+        padding: 15px 0;
+        border-bottom: 1px solid #f2f4f7;
+    }
+
+    .history-item:first-of-type {
+        padding-top: 0;
+    }
+
+    .history-item:last-child {
+        padding-bottom: 0;
+        border-bottom: 0;
+    }
+
+    .history-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 6px;
+    }
+
+    .history-result {
+        color: #101828;
+        font-size: 14px;
+        font-weight: 800;
+    }
+
+    .history-date {
+        color: #98a2b3;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .history-type {
+        margin-bottom: 5px;
+        color: #667085;
+        font-size: 12px;
+    }
+
+    .history-note {
+        color: #475467;
+        font-size: 13px;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+
+    .empty-history {
+        padding: 25px 10px;
+        color: #667085;
+        text-align: center;
+        font-size: 13px;
+    }
+
+    @@media (max-width: 800px) {
+        .call-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media (max-width: 700px) {
+        .call-work-page {
+            max-width: 100%;
+        }
+
+        .call-work-header {
+            flex-direction: column;
+        }
+
+        .call-work-header h1 {
+            font-size: 23px;
+        }
+
+        .call-card,
+        .result-card,
+        .history-card {
+            padding: 16px;
+            border-radius: 13px;
+        }
+
+        .business-name {
+            font-size: 20px;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .history-top {
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .history-date {
+            white-space: normal;
+        }
+    }
+</style>
+
+<div class="call-work-page">
+
+    <a asp-controller="CallList"
+       asp-action="Start"
+       class="back-link">
+        <i class="bi bi-arrow-left"></i>
+        Arama Merkezine Dön
+    </a>
+
+    <div class="call-work-header">
+        <div>
+            <h1>Arama Yap</h1>
+            <p>Sıradaki potansiyel müşteri</p>
+        </div>
+
+        <span class="status-pill">
+            @Model.Status
+        </span>
+    </div>
+
+    <div class="call-grid">
+
+        <div class="call-card">
+
+            <div class="card-title">
+                <i class="bi bi-building"></i>
+                İşletme
+            </div>
+
+            <div class="business-name">
+                @Model.BusinessName
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Category))
+            {
+                <div class="business-category">
+                    @Model.Category
+                </div>
+            }
+
+            <div class="info-grid">
+
+                <div class="info-box">
+                    <div class="info-label">KONUM</div>
+
+                    <div class="info-value">
+                        @(string.IsNullOrWhiteSpace(Model.City)
+                            ? "-"
+                            : Model.City)
+
+                        @if (!string.IsNullOrWhiteSpace(Model.District))
+                        {
+                            <span> / @Model.District</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-label">TELEFON</div>
+
+                    <div class="info-value">
+                        @(string.IsNullOrWhiteSpace(Model.Phone)
+                            ? "-"
+                            : Model.Phone)
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-label">SON GÖRÜŞME</div>
+
+                    <div class="info-value">
+                        @(Model.LastContactDate.HasValue
+                            ? Model.LastContactDate.Value.ToString("dd.MM.yyyy HH:mm")
+                            : "Henüz aranmadı")
+                    </div>
+                </div>
+
+                <div class="info-box">
+                    <div class="info-label">SORUMLU</div>
+
+                    <div class="info-value">
+                        @(string.IsNullOrWhiteSpace(Model.ResponsiblePerson)
+                            ? "-"
+                            : Model.ResponsiblePerson)
+                    </div>
+                </div>
+
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Phone))
+            {
+                <a href="tel:@Model.Phone"
+                   class="phone-button">
+                    <i class="bi bi-telephone-fill"></i>
+                    @Model.Phone Numarasını Ara
+                </a>
+            }
+            else
+            {
+                <div class="phone-missing">
+                    Bu işletmenin telefon numarası bulunmuyor.
+                </div>
+            }
+
+        </div>
+
+        <div class="call-card">
+
+            <div class="card-title">
+                <i class="bi bi-lightning-charge"></i>
+                Arama Özeti
+            </div>
+
+            <div class="reason-box">
+                <div class="reason-title">
+                    Arama nedeni
+                </div>
+
+                <div class="reason-value">
+                    @if (lastInteraction?.NextFollowUpDate != null &&
+                         lastInteraction.NextFollowUpDate <= DateTime.Now)
+                    {
+                        <span>Takip zamanı geldi</span>
+                    }
+                    else if (!Model.LastContactDate.HasValue)
+                    {
+                        <span>İlk görüşme</span>
+                    }
+                    else
+                    {
+                        <span>Satış takibi</span>
+                    }
+                </div>
+            </div>
+
+            @if (lastInteraction != null)
+            {
+                <div class="last-note">
+
+                    <div class="info-label">
+                        SON GÖRÜŞME SONUCU
+                    </div>
+
+                    <div class="info-value">
+                        @lastInteraction.Result
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(lastInteraction.Notes))
+                    {
+                        <div class="last-note-text">
+                            @lastInteraction.Notes
+                        </div>
+                    }
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+    <div class="result-card">
+
+        <div class="card-title">
+            <i class="bi bi-check2-square"></i>
+            Görüşme Sonucu
+        </div>
+
+        <div class="result-info">
+            Bir sonraki adımda buraya
+            <strong>Ulaşamadım, Tekrar Ara, İlgileniyor, Fiyat İstiyor,
+            Teklif İstiyor, Numune İstiyor, Siparişe Hazır ve İlgilenmiyor</strong>
+            seçeneklerini ekleyeceğiz.
+
+            Seçilen sonuç gerçek görüşme geçmişine kaydedilecek ve sistem
+            otomatik olarak sıradaki işletmeye geçecek.
+        </div>
+
+    </div>
+
+    <div class="history-card">
+
+        <div class="card-title">
+            <i class="bi bi-clock-history"></i>
+            Görüşme Geçmişi
+        </div>
+
+        @if (interactions.Count == 0)
+        {
+            <div class="empty-history">
+                Bu işletmeyle henüz kayıtlı bir görüşme bulunmuyor.
+            </div>
+        }
+        else
+        {
+            @foreach (var interaction in interactions)
+            {
+                <div class="history-item">
+
+                    <div class="history-top">
+                        <span class="history-result">
+                            @interaction.Result
+                        </span>
+
+                        <span class="history-date">
+                            @interaction.InteractionDate.ToString("dd.MM.yyyy HH:mm")
+                        </span>
+                    </div>
+
+                    <div class="history-type">
+                        @interaction.InteractionType
+
+                        @if (!string.IsNullOrWhiteSpace(interaction.ResponsiblePerson))
+                        {
+                            <span>
+                                · @interaction.ResponsiblePerson
+                            </span>
+                        }
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(interaction.Notes))
+                    {
+                        <div class="history-note">
+                            @interaction.Notes
+                        </div>
+                    }
+
+                    @if (interaction.NextFollowUpDate.HasValue)
+                    {
+                        <div class="history-note"
+                             style="margin-top:6px;">
+                            <strong>Tekrar arama:</strong>
+                            @interaction.NextFollowUpDate.Value.ToString("dd.MM.yyyy HH:mm")
+                        </div>
+                    }
+
+                </div>
+            }
+        }
+
+    </div>
+
+</div>

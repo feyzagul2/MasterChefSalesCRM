@@ -1,0 +1,2288 @@
+﻿@model IEnumerable<MasterChefSalesCRM.Models.Prospect>
+
+@{
+    var openProspectId = Context.Request.Query["openProspectId"].ToString();
+    ViewData["Title"] = "Akıllı Arama Merkezi";
+
+    var prospects = Model?.ToList()
+                    ?? new List<MasterChefSalesCRM.Models.Prospect>();
+
+    int totalProspects = ViewBag.TotalProspects ?? 0;
+    int calledToday = ViewBag.CalledToday ?? 0;
+    int dueFollowUps = ViewBag.DueFollowUps ?? 0;
+
+    var cities = prospects
+        .Where(x => !string.IsNullOrWhiteSpace(x.City))
+        .Select(x => x.City!)
+        .Distinct()
+        .OrderBy(x => x)
+        .ToList();
+}
+
+<style>
+    .call-center-page {
+        width: 100%;
+        max-width: 1500px;
+        margin: 0 auto;
+        padding-bottom: 40px;
+    }
+
+    .call-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+        margin-bottom: 22px;
+    }
+
+    .call-header h1 {
+        margin: 0 0 6px;
+        color: #101828;
+        font-size: 28px;
+        font-weight: 800;
+    }
+
+    .call-header p {
+        margin: 0;
+        color: #667085;
+        font-size: 14px;
+    }
+
+    .start-call-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 42px;
+        padding: 0 17px;
+        border: 0;
+        border-radius: 10px;
+        background: #101828;
+        color: #fff;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .summary-card {
+        min-width: 0;
+        padding: 18px;
+        background: #fff;
+        border: 1px solid #eaecf0;
+        border-radius: 14px;
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .04);
+    }
+
+    .summary-top {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+        color: #667085;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .summary-icon {
+        width: 36px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        border-radius: 10px;
+        background: #f2f4f7;
+        color: #344054;
+        font-size: 17px;
+    }
+
+    .summary-number {
+        color: #101828;
+        font-size: 27px;
+        line-height: 1;
+        font-weight: 800;
+    }
+
+    .filter-panel-call {
+        display: grid;
+        grid-template-columns: minmax(220px, 1fr) 190px 190px;
+        gap: 12px;
+        padding: 15px;
+        margin-bottom: 20px;
+        background: #fff;
+        border: 1px solid #eaecf0;
+        border-radius: 14px;
+    }
+
+    .call-search {
+        position: relative;
+        min-width: 0;
+    }
+
+    .call-search i {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #98a2b3;
+    }
+
+    .call-search input,
+    .call-filter {
+        width: 100%;
+        height: 42px;
+        box-sizing: border-box;
+        border: 1px solid #d0d5dd;
+        border-radius: 9px;
+        background: #fff;
+        color: #344054;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .call-search input {
+        padding: 0 13px 0 39px;
+    }
+
+    .call-filter {
+        padding: 0 11px;
+    }
+
+    .call-panel {
+        min-width: 0;
+        background: #fff;
+        border: 1px solid #eaecf0;
+        border-radius: 15px;
+        overflow: hidden;
+    }
+
+    .call-panel-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 18px 20px;
+        border-bottom: 1px solid #eaecf0;
+    }
+
+    .call-panel-header h2 {
+        margin: 0 0 4px;
+        color: #101828;
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+    .call-panel-header p {
+        margin: 0;
+        color: #667085;
+        font-size: 13px;
+    }
+
+    .record-count-call {
+        color: #667085;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .call-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .call-table th {
+        padding: 12px 15px;
+        background: #f9fafb;
+        border-bottom: 1px solid #eaecf0;
+        color: #667085;
+        font-size: 12px;
+        font-weight: 700;
+        text-align: left;
+    }
+
+    .call-table td {
+        padding: 15px;
+        border-bottom: 1px solid #f2f4f7;
+        color: #475467;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .call-table tbody tr:last-child td {
+        border-bottom: 0;
+    }
+
+    .business-name {
+        color: #101828;
+        font-weight: 700;
+    }
+
+    .business-category {
+        margin-top: 3px;
+        color: #98a2b3;
+        font-size: 12px;
+    }
+
+    .phone-link {
+        color: #344054;
+        text-decoration: none;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .status-pill {
+        display: inline-flex;
+        padding: 5px 9px;
+        border-radius: 999px;
+        background: #f2f4f7;
+        color: #344054;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .call-actions {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        justify-content: flex-end;
+    }
+
+    .action-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 35px;
+        padding: 0 11px;
+        border: 1px solid #d0d5dd;
+        border-radius: 8px;
+        background: #fff;
+        color: #344054;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .action-button.call {
+        border-color: #101828;
+        background: #101828;
+        color: #fff;
+    }
+
+    .empty-call {
+        padding: 55px 20px;
+        text-align: center;
+        color: #667085;
+    }
+
+    .empty-call i {
+        display: block;
+        margin-bottom: 12px;
+        color: #98a2b3;
+        font-size: 34px;
+    }
+
+    .empty-call strong {
+        display: block;
+        margin-bottom: 5px;
+        color: #344054;
+    }
+
+    .mobile-call-list {
+        display: none;
+    }
+
+    @@media (max-width: 900px) {
+        .filter-panel-call {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .call-search {
+            grid-column: 1 / -1;
+        }
+    }
+
+    @@media (max-width: 700px) {
+        .call-center-page {
+            max-width: 100%;
+        }
+
+        .call-header {
+            flex-direction: column;
+        }
+
+        .call-header h1 {
+            font-size: 23px;
+        }
+
+        .start-call-button {
+            width: 100%;
+        }
+
+        .summary-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-panel-call {
+            grid-template-columns: 1fr;
+        }
+
+        .call-search {
+            grid-column: auto;
+        }
+
+        .call-panel-header {
+            align-items: flex-start;
+        }
+
+        .call-table {
+            display: none;
+        }
+
+        .mobile-call-list {
+            display: block;
+        }
+
+        .mobile-call-card {
+            padding: 16px;
+            border-bottom: 1px solid #eaecf0;
+        }
+
+        .mobile-call-card:last-child {
+            border-bottom: 0;
+        }
+
+        .mobile-call-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 13px;
+        }
+
+        .mobile-call-info {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .mobile-label {
+            margin-bottom: 3px;
+            color: #98a2b3;
+            font-size: 11px;
+        }
+
+        .mobile-value {
+            color: #344054;
+            font-size: 13px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .call-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .action-button {
+            width: 100%;
+        }
+    }
+        /* ==========================================
+       AKTİF ARAMA / GÖRÜŞME PANELİ
+       ========================================== */
+
+    .active-call-panel {
+        margin-bottom: 20px;
+        background: #fff;
+        border: 1px solid #d0d5dd;
+        border-radius: 15px;
+        box-shadow: 0 8px 25px rgba(16, 24, 40, .08);
+        overflow: hidden;
+    }
+
+    .active-call-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 20px;
+        background: #f9fafb;
+        border-bottom: 1px solid #eaecf0;
+    }
+
+    .active-call-label {
+        display: block;
+        margin-bottom: 6px;
+        color: #667085;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .7px;
+    }
+
+    .active-call-header h2 {
+        margin: 0 0 5px;
+        color: #101828;
+        font-size: 20px;
+        font-weight: 800;
+    }
+
+    .active-call-header p {
+        margin: 0;
+        color: #667085;
+        font-size: 13px;
+    }
+
+    .close-call-panel {
+        width: 36px;
+        height: 36px;
+        flex: 0 0 auto;
+        border: 1px solid #d0d5dd;
+        border-radius: 9px;
+        background: #fff;
+        color: #475467;
+        cursor: pointer;
+    }
+
+    .active-call-body {
+        padding: 20px;
+    }
+
+    .call-business-summary {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .call-business-summary > div {
+        min-width: 0;
+        padding: 13px;
+        background: #f9fafb;
+        border-radius: 10px;
+    }
+
+    .call-business-summary span {
+        display: block;
+        margin-bottom: 5px;
+        color: #98a2b3;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .call-business-summary strong {
+        display: block;
+        color: #344054;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .call-result-section h3 {
+        margin: 0 0 12px;
+        color: #101828;
+        font-size: 15px;
+        font-weight: 800;
+    }
+
+    .call-result-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 9px;
+        margin-bottom: 18px;
+    }
+
+    .result-option {
+        min-height: 42px;
+        padding: 8px;
+        border: 1px solid #d0d5dd;
+        border-radius: 9px;
+        background: #fff;
+        color: #344054;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .result-option:hover {
+        border-color: #98a2b3;
+        background: #f9fafb;
+    }
+
+    .result-option.selected {
+        border-color: #101828;
+        background: #101828;
+        color: #fff;
+    }
+
+    .follow-up-area,
+    .call-note-area {
+        margin-top: 15px;
+    }
+
+    .follow-up-area label,
+    .call-note-area label {
+        display: block;
+        margin-bottom: 6px;
+        color: #344054;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .follow-up-area input,
+    .call-note-area textarea {
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px solid #d0d5dd;
+        border-radius: 9px;
+        background: #fff;
+        color: #344054;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .follow-up-area input {
+        height: 42px;
+        padding: 0 11px;
+    }
+
+    .call-note-area textarea {
+        padding: 11px;
+        resize: vertical;
+    }
+
+    .save-call-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 42px;
+        margin-top: 16px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 9px;
+        background: #101828;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .save-call-button:disabled {
+        opacity: .45;
+        cursor: not-allowed;
+    }
+
+  @@media (max-width: 900px){
+        .call-business-summary,
+        .call-result-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 700px) {
+        .active-call-header,
+        .active-call-body {
+            padding: 15px;
+        }
+
+        .call-business-summary {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .call-result-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .save-call-button {
+            width: 100%;
+        }
+    }
+    /* ==========================================
+   AKTİF GÖRÜŞME ÜST BUTONLARI
+   ========================================== */
+
+.active-call-heading {
+    min-width: 0;
+    flex: 1;
+}
+
+.active-call-navigation {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.call-nav-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid #d0d5dd;
+    border-radius: 8px;
+    background: #fff;
+    color: #344054;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.call-nav-button:hover {
+    background: #f2f4f7;
+    border-color: #98a2b3;
+}
+
+/* TELEFON */
+@@media (max-width: 700px) {
+
+    .active-call-header {
+        gap: 10px;
+    }
+
+    .active-call-navigation {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+        gap: 7px;
+        margin-bottom: 12px;
+    }
+
+    .call-nav-button {
+        width: 100%;
+        min-width: 0;
+        min-height: 40px;
+        padding: 6px 8px;
+        font-size: 11px;
+        line-height: 1.2;
+    }
+
+    .active-call-header h2 {
+        font-size: 18px;
+        overflow-wrap: anywhere;
+    }
+
+    .close-call-panel {
+        width: 38px;
+        height: 38px;
+    }
+}
+/* ==========================================
+   İŞLETME HIZLI SEÇİM PENCERESİ
+   ========================================== */
+
+.business-picker-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(16, 24, 40, .55);
+    box-sizing: border-box;
+}
+
+.business-picker-modal {
+    width: min(900px, 100%);
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(16, 24, 40, .22);
+}
+
+.business-picker-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 20px;
+    border-bottom: 1px solid #eaecf0;
+}
+
+.business-picker-label {
+    display: block;
+    margin-bottom: 5px;
+    color: #667085;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: .7px;
+}
+
+.business-picker-header h2 {
+    margin: 0 0 4px;
+    color: #101828;
+    font-size: 20px;
+}
+
+.business-picker-header p {
+    margin: 0;
+    color: #667085;
+    font-size: 13px;
+}
+
+.business-picker-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 200px;
+    gap: 10px;
+    padding: 15px 20px;
+    border-bottom: 1px solid #eaecf0;
+}
+
+.business-picker-search {
+    position: relative;
+}
+
+.business-picker-search i {
+    position: absolute;
+    top: 50%;
+    left: 13px;
+    transform: translateY(-50%);
+    color: #98a2b3;
+}
+
+.business-picker-search input,
+.business-picker-filters select {
+    width: 100%;
+    height: 42px;
+    box-sizing: border-box;
+    border: 1px solid #d0d5dd;
+    border-radius: 9px;
+    background: #fff;
+    color: #344054;
+    outline: none;
+}
+
+.business-picker-search input {
+    padding: 0 12px 0 38px;
+}
+
+.business-picker-filters select {
+    padding: 0 10px;
+}
+
+.business-picker-list {
+    overflow-y: auto;
+    padding: 8px 20px 20px;
+}
+
+.business-picker-item {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 180px 20px;
+    align-items: center;
+    gap: 15px;
+    padding: 14px 12px;
+    border: 0;
+    border-bottom: 1px solid #eaecf0;
+    background: #fff;
+    color: #344054;
+    text-align: left;
+    cursor: pointer;
+}
+
+.business-picker-item:hover {
+    background: #f9fafb;
+}
+
+.business-picker-item-main {
+    min-width: 0;
+}
+
+.business-picker-item-main strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #101828;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.business-picker-item-main span,
+.business-picker-item-phone {
+    color: #667085;
+    font-size: 12px;
+}
+
+.business-picker-empty {
+    padding: 30px;
+    color: #667085;
+    text-align: center;
+}
+
+/* TELEFON */
+@@media (max-width: 700px) {
+
+    .business-picker-overlay {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .business-picker-modal {
+        width: 100%;
+        max-height: 90vh;
+        border-radius: 18px 18px 0 0;
+    }
+
+    .business-picker-header {
+        padding: 16px;
+    }
+
+    .business-picker-filters {
+        grid-template-columns: 1fr;
+        padding: 12px 16px;
+    }
+
+    .business-picker-list {
+        padding: 5px 16px 20px;
+    }
+
+    .business-picker-item {
+        grid-template-columns: minmax(0, 1fr) 20px;
+        gap: 10px;
+        padding: 14px 6px;
+    }
+
+    .business-picker-item-phone {
+        grid-column: 1;
+        margin-top: 2px;
+    }
+
+    .business-picker-item > .bi-chevron-right {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
+}
+/* --------------------------------------------------
+   GÖRÜŞME GEÇMİŞİ
+-------------------------------------------------- */
+
+.call-history-section {
+    margin-top: 18px;
+    padding: 18px;
+    border: 1px solid #eaecf0;
+    border-radius: 12px;
+    background: #f9fafb;
+}
+
+.call-history-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.call-history-label {
+    display: block;
+    margin-bottom: 4px;
+    color: #667085;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .7px;
+}
+
+.call-history-header h3 {
+    margin: 0;
+    color: #101828;
+    font-size: 16px;
+}
+
+.call-history-count {
+    flex-shrink: 0;
+    padding: 5px 9px;
+    border: 1px solid #d0d5dd;
+    border-radius: 20px;
+    background: #fff;
+    color: #475467;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.call-history-message {
+    padding: 16px 10px;
+    color: #667085;
+    font-size: 13px;
+    text-align: center;
+}
+
+.call-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.call-history-item {
+    padding: 12px 14px;
+    border: 1px solid #eaecf0;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.call-history-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 7px;
+}
+
+.call-history-result {
+    color: #101828;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.call-history-date {
+    color: #667085;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.call-history-note {
+    margin: 0;
+    color: #475467;
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.call-history-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin-top: 9px;
+    color: #667085;
+    font-size: 11px;
+}
+
+@@media (max-width: 700px) {
+
+    .call-history-section {
+        padding: 14px;
+    }
+
+    .call-history-item-top {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .call-history-date {
+        white-space: normal;
+    }
+}
+</style>
+
+<div class="call-center-page">
+
+    <div class="call-header">
+        <div>
+            <h1>Akıllı Arama Merkezi</h1>
+            <p>
+                Satış görüşmelerinizi, takiplerinizi ve potansiyel müşterilerinizi tek ekrandan yönetin.
+            </p>
+        </div>
+        <button type="button"
+        id="startCallButton"
+        class="start-call-button">
+    <i class="bi bi-telephone-fill"></i>
+    Aramaya Başla
+    </button>
+    </div>
+
+    <div class="summary-grid">
+
+        <div class="summary-card">
+            <div class="summary-top">
+                <span class="summary-icon">
+                    <i class="bi bi-people"></i>
+                </span>
+                Arama Havuzu
+            </div>
+
+            <div class="summary-number">
+                @totalProspects
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-top">
+                <span class="summary-icon">
+                    <i class="bi bi-telephone-check"></i>
+                </span>
+                Bugün Aranan
+            </div>
+
+            <div class="summary-number">
+                @calledToday
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-top">
+                <span class="summary-icon">
+                    <i class="bi bi-clock-history"></i>
+                </span>
+                Takibi Gelen
+            </div>
+
+            <div class="summary-number">
+                @dueFollowUps
+            </div>
+        </div>
+
+    </div>
+    <div id="activeCallPanel"
+     class="active-call-panel"
+     style="display:none;">
+
+  <div class="active-call-header">
+
+    <div class="active-call-heading">
+
+        <div class="active-call-navigation">
+
+            <button type="button"
+                    id="backToCallList"
+                    class="call-nav-button">
+                <i class="bi bi-arrow-left"></i>
+                Arama Listesine Dön
+            </button>
+
+            <button type="button"
+                    id="newCallButton"
+                    class="call-nav-button">
+                <i class="bi bi-plus-lg"></i>
+                İşletme Seç
+            </button>
+
+        </div>
+
+        <span class="active-call-label">
+            AKTİF GÖRÜŞME
+        </span>
+
+        <h2 id="activeBusinessName">
+            İşletme seçilmedi
+        </h2>
+
+        <p id="activeBusinessInfo">
+            Arama listesinden bir işletme seçin.
+        </p>
+
+    </div>
+
+    <button type="button"
+            id="closeCallPanel"
+            class="close-call-panel"
+            aria-label="Görüşme panelini kapat">
+        <i class="bi bi-x-lg"></i>
+    </button>
+
+</div>
+
+    <form asp-controller="CallList"
+          asp-action="SaveCallResult"
+          method="post"
+          id="callResultForm">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden"
+               id="activeProspectId"
+               name="prospectId" />
+
+        <input type="hidden"
+               id="selectedCallResult"
+               name="result" />
+
+        <div class="active-call-body">
+
+            <div class="call-business-summary">
+
+                <div>
+                    <span>Telefon</span>
+                    <strong id="activePhone">-</strong>
+                </div>
+
+                <div>
+                    <span>Konum</span>
+                    <strong id="activeLocation">-</strong>
+                </div>
+
+                <div>
+                    <span>Son Görüşme</span>
+                    <strong id="activeLastContact">-</strong>
+                </div>
+
+                <div>
+                    <span>Mevcut Durum</span>
+                    <strong id="activeStatus">-</strong>
+                </div>
+
+            </div>
+            <div class="call-history-section">
+
+    <div class="call-history-header">
+        <div>
+            <span class="call-history-label">
+                MÜŞTERİ GEÇMİŞİ
+            </span>
+
+            <h3>Görüşme Geçmişi</h3>
+        </div>
+
+        <span id="callHistoryCount"
+              class="call-history-count">
+            0 kayıt
+        </span>
+    </div>
+
+    <div id="callHistoryLoading"
+         class="call-history-message"
+         style="display:none;">
+        Görüşme geçmişi yükleniyor...
+    </div>
+
+    <div id="callHistoryEmpty"
+         class="call-history-message">
+        Henüz görüşme kaydı yok.
+    </div>
+
+    <div id="callHistoryList"
+         class="call-history-list">
+    </div>
+
+    </div>
+
+            <div class="call-result-section">
+
+                <h3>Görüşme Sonucu</h3>
+
+                <div class="call-result-grid">
+
+                    <button type="button"
+                            class="result-option"
+                            data-result="Ulaşamadım">
+                        Ulaşamadım
+                    </button>
+
+                    <button type="button"
+                            class="result-option"
+                            data-result="Tekrar Ara">
+                        Tekrar Ara
+                    </button>
+
+                    <button type="button"
+                            class="result-option"
+                            data-result="İlgileniyor">
+                        İlgileniyor
+                    </button>
+
+                    <button type="button"
+                            class="result-option"
+                            data-result="Fiyat İstiyor">
+                        Fiyat İstiyor
+                    </button>
+
+                    <button type="button"
+                            class="result-option"
+                            data-result="Teklif İstiyor">
+                        Teklif İstiyor
+                    </button>
+
+                    <button type="button"
+                            class="result-option"
+                            data-result="Numune İstiyor">
+                        Numune İstiyor
+                    </button>
+
+                    <button type="button"
+                            class="result-option"
+                            data-result="Siparişe Hazır">
+                        Siparişe Hazır
+                    </button>
+
+                    <button type="button"
+                            class="result-option"
+                            data-result="İlgilenmiyor">
+                        İlgilenmiyor
+                    </button>
+
+                </div>
+
+                <div id="followUpArea"
+                     class="follow-up-area"
+                     style="display:none;">
+
+                    <label for="nextFollowUpDate">
+                        Tekrar Arama Tarihi ve Saati
+                    </label>
+
+                    <input type="datetime-local"
+                           id="nextFollowUpDate"
+                           name="nextFollowUpDate" />
+
+                </div>
+
+                <div class="call-note-area">
+
+                    <label for="callNotes">
+                        Görüşme Notu
+                    </label>
+
+                    <textarea id="callNotes"
+                              name="notes"
+                              rows="3"
+                              placeholder="Görüşmeyle ilgili notunuzu yazın..."></textarea>
+
+                </div>
+
+                <button type="submit"
+                id="saveCallButton"
+                class="save-call-button"
+                disabled>
+                <i class="bi bi-check2-circle"></i>
+                Kaydet ve Sonraki
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+    <!-- İŞLETME HIZLI SEÇİM PENCERESİ -->
+<div id="businessPickerModal"
+     class="business-picker-overlay"
+     style="display:none;">
+
+    <div class="business-picker-modal">
+
+        <div class="business-picker-header">
+
+            <div>
+                <span class="business-picker-label">
+                    ARAMA HAVUZU
+                </span>
+
+                <h2>İşletme Seç</h2>
+
+                <p>
+                    Aramak istediğiniz potansiyel müşteriyi seçin.
+                </p>
+            </div>
+
+            <button type="button"
+                    id="closeBusinessPicker"
+                    class="close-call-panel"
+                    aria-label="İşletme seçimini kapat">
+                <i class="bi bi-x-lg"></i>
+            </button>
+
+        </div>
+
+        <div class="business-picker-filters">
+
+            <div class="business-picker-search">
+                <i class="bi bi-search"></i>
+
+                <input type="text"
+                       id="businessPickerSearch"
+                       placeholder="İşletme, telefon, il veya ilçe ara..." />
+            </div>
+
+            <select id="businessPickerCity">
+                <option value="">Tüm Şehirler</option>
+
+                @foreach (var city in cities)
+                {
+                    <option value="@city">
+                        @city
+                    </option>
+                }
+            </select>
+
+        </div>
+
+        <div class="business-picker-list"
+             id="businessPickerList">
+
+            @if (prospects.Count == 0)
+            {
+                <div class="business-picker-empty">
+                    Aranabilecek işletme bulunmuyor.
+                </div>
+            }
+            else
+            {
+                @foreach (var prospect in prospects)
+                {
+                    <button type="button"
+                            class="business-picker-item"
+                            data-id="@prospect.Id"
+                            data-business="@prospect.BusinessName"
+                            data-category="@(prospect.Category ?? "")"
+                            data-citytext="@(prospect.City ?? "")"
+                            data-districttext="@(prospect.District ?? "")"
+                            data-phonetext="@(prospect.Phone ?? "")"
+                            data-lastcontact="@(prospect.LastContactDate.HasValue
+                                ? prospect.LastContactDate.Value.ToString("dd.MM.yyyy HH:mm")
+                                : "Henüz aranmadı")"
+                            data-statustext="@prospect.Status"
+                            data-search="@($"{prospect.BusinessName} {prospect.Phone} {prospect.City} {prospect.District}".ToLowerInvariant())"
+                            data-city="@(prospect.City?.ToLowerInvariant() ?? "")">
+
+                        <div class="business-picker-item-main">
+
+                            <strong>
+                                @prospect.BusinessName
+                            </strong>
+
+                            <span>
+                                @(string.IsNullOrWhiteSpace(prospect.City)
+                                    ? "-"
+                                    : prospect.City)
+
+                                @if (!string.IsNullOrWhiteSpace(prospect.District))
+                                {
+                                    <text> / @prospect.District</text>
+                                }
+                            </span>
+
+                        </div>
+
+                        <div class="business-picker-item-phone">
+                            <i class="bi bi-telephone"></i>
+
+                            @(string.IsNullOrWhiteSpace(prospect.Phone)
+                                ? "Telefon yok"
+                                : prospect.Phone)
+                        </div>
+
+                        <i class="bi bi-chevron-right"></i>
+
+                    </button>
+                }
+            }
+
+        </div>
+
+    </div>
+
+</div>
+    <div class="filter-panel-call">
+
+        <div class="call-search">
+            <i class="bi bi-search"></i>
+
+            <input id="callSearch"
+                   type="text"
+                   placeholder="İşletme, telefon, il veya ilçe ara..." />
+        </div>
+
+        <select id="statusFilter"
+                class="call-filter">
+            <option value="">Tüm Durumlar</option>
+
+            @foreach (var status in prospects
+                .Where(x => !string.IsNullOrWhiteSpace(x.Status))
+                .Select(x => x.Status)
+                .Distinct()
+                .OrderBy(x => x))
+            {
+                <option value="@status">@status</option>
+            }
+        </select>
+
+        <select id="cityFilter"
+                class="call-filter">
+            <option value="">Tüm Şehirler</option>
+
+            @foreach (var city in cities)
+            {
+                <option value="@city">@city</option>
+            }
+        </select>
+
+    </div>
+
+    <div class="call-panel">
+
+        <div class="call-panel-header">
+            <div>
+                <h2>Aranacak İşletmeler</h2>
+                <p>
+                    Potansiyel müşteri havuzundaki gerçek kayıtlar
+                </p>
+            </div>
+
+            <span class="record-count-call"
+                  id="recordCount">
+                @prospects.Count kayıt
+            </span>
+        </div>
+
+        @if (prospects.Count == 0)
+        {
+            <div class="empty-call">
+                <i class="bi bi-telephone"></i>
+
+                <strong>
+                    Arama havuzunda kayıt bulunmuyor
+                </strong>
+
+                <span>
+                   Şu anda aranacak işletme bulunmuyor. Planlanmış takipler zamanı geldiğinde otomatik olarak arama havuzuna alınacaktır.
+                </span>
+            </div>
+        }
+        else
+        {<table class="call-table">
+    <thead>
+        <tr>
+            <th>İşletme</th>
+            <th>Konum</th>
+            <th>Telefon</th>
+            <th>Son Görüşme</th>
+            <th>Durum</th>
+            <th style="text-align:right;">İşlem</th>
+        </tr>
+    </thead>
+
+    <tbody id="desktopCallBody">
+
+        @foreach (var prospect in prospects)
+        {
+            <tr class="call-record"
+                data-id="@prospect.Id"
+                data-business="@prospect.BusinessName"
+                data-category="@(prospect.Category ?? "")"
+                data-citytext="@(prospect.City ?? "")"
+                data-districttext="@(prospect.District ?? "")"
+                data-phonetext="@(prospect.Phone ?? "")"
+                data-lastcontact="@(prospect.LastContactDate.HasValue ? prospect.LastContactDate.Value.ToString("dd.MM.yyyy HH:mm") : "Henüz aranmadı")"
+                data-statustext="@prospect.Status"
+                data-name="@prospect.BusinessName.ToLowerInvariant()"
+                data-city="@(prospect.City?.ToLowerInvariant() ?? "")"
+                data-district="@(prospect.District?.ToLowerInvariant() ?? "")"
+                data-phone="@(prospect.Phone?.ToLowerInvariant() ?? "")"
+                data-status="@prospect.Status.ToLowerInvariant()">
+
+                <td>
+                    <div class="business-name">
+                        @prospect.BusinessName
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(prospect.Category))
+                    {
+                        <div class="business-category">
+                            @prospect.Category
+                        </div>
+                    }
+                </td>
+
+                <td>
+                    @(string.IsNullOrWhiteSpace(prospect.City)
+                        ? "-"
+                        : prospect.City)
+
+                    @if (!string.IsNullOrWhiteSpace(prospect.District))
+                    {
+                        <span> / @prospect.District</span>
+                    }
+                </td>
+
+                <td>
+                    @if (!string.IsNullOrWhiteSpace(prospect.Phone))
+                    {
+                        <span class="phone-link">
+                            <i class="bi bi-telephone"></i>
+                            @prospect.Phone
+                        </span>
+                    }
+                    else
+                    {
+                        <span>-</span>
+                    }
+                </td>
+
+                <td>
+                    @(prospect.LastContactDate.HasValue
+                        ? prospect.LastContactDate.Value.ToString("dd.MM.yyyy HH:mm")
+                        : "Henüz aranmadı")
+                </td>
+
+                <td>
+                    <span class="status-pill">
+                        @prospect.Status
+                    </span>
+                </td>
+
+                <td>
+                    <div class="call-actions">
+
+                        <button type="button"
+                                class="action-button call open-call-panel">
+                            <i class="bi bi-telephone-fill"></i>
+                            Görüşme
+                        </button>
+
+                    </div>
+                </td>
+
+            </tr>
+        }
+
+    </tbody>
+</table>
+
+            <div class="mobile-call-list">
+
+                @foreach (var prospect in prospects)
+                {
+                    <div class="mobile-call-card call-record"
+                        data-id="@prospect.Id"
+                        data-business="@prospect.BusinessName"
+                        data-category="@(prospect.Category ?? "")"
+                        data-citytext="@(prospect.City ?? "")"
+                        data-districttext="@(prospect.District ?? "")"
+                        data-phonetext="@(prospect.Phone ?? "")"
+                        data-lastcontact="@(prospect.LastContactDate.HasValue ? prospect.LastContactDate.Value.ToString("dd.MM.yyyy HH:mm") : "Henüz aranmadı")"
+                        data-statustext="@prospect.Status"
+                        data-name="@prospect.BusinessName.ToLowerInvariant()"
+                        data-city="@(prospect.City?.ToLowerInvariant() ?? "")"
+                        data-district="@(prospect.District?.ToLowerInvariant() ?? "")"
+                        data-phone="@(prospect.Phone?.ToLowerInvariant() ?? "")"
+                        data-status="@prospect.Status.ToLowerInvariant()">
+
+                        <div class="mobile-call-top">
+
+                            <div>
+                                <div class="business-name">
+                                    @prospect.BusinessName
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(prospect.Category))
+                                {
+                                    <div class="business-category">
+                                        @prospect.Category
+                                    </div>
+                                }
+                            </div>
+
+                            <span class="status-pill">
+                                @prospect.Status
+                            </span>
+
+                        </div>
+
+                        <div class="mobile-call-info">
+
+                            <div>
+                                <div class="mobile-label">
+                                    Konum
+                                </div>
+
+                                <div class="mobile-value">
+                                    @(string.IsNullOrWhiteSpace(prospect.City)
+                                        ? "-"
+                                        : prospect.City)
+
+                                    @if (!string.IsNullOrWhiteSpace(prospect.District))
+                                    {
+                                        <span> / @prospect.District</span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="mobile-label">
+                                    Telefon
+                                </div>
+
+                                <div class="mobile-value">
+                                    @(string.IsNullOrWhiteSpace(prospect.Phone)
+                                        ? "-"
+                                        : prospect.Phone)
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="mobile-label">
+                                    Son Görüşme
+                                </div>
+
+                                <div class="mobile-value">
+                                    @(prospect.LastContactDate.HasValue
+                                        ? prospect.LastContactDate.Value.ToString("dd.MM.yyyy HH:mm")
+                                        : "Henüz aranmadı")
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="mobile-label">
+                                    Sorumlu
+                                </div>
+
+                                <div class="mobile-value">
+                                    @(string.IsNullOrWhiteSpace(prospect.ResponsiblePerson)
+                                        ? "-"
+                                        : prospect.ResponsiblePerson)
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="call-actions">
+
+                            <button type="button"
+                                 class="action-button call open-call-panel">
+                                <i class="bi bi-telephone-fill"></i>
+                                Görüşme
+                            </button>
+
+                            <a asp-controller="Prospects"
+                               asp-action="AddInteraction"
+                               asp-route-id="@prospect.Id"
+                               class="action-button">
+                                Görüşme Gir
+                            </a>
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+        }
+
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const searchInput = document.getElementById("callSearch");
+        const statusFilter = document.getElementById("statusFilter");
+        const cityFilter = document.getElementById("cityFilter");
+        const recordCount = document.getElementById("recordCount");
+
+        function normalize(value) {
+            return (value || "").toLocaleLowerCase("tr-TR").trim();
+        }
+
+        function applyFilters() {
+
+            const search = normalize(searchInput.value);
+            const status = normalize(statusFilter.value);
+            const city = normalize(cityFilter.value);
+
+            const desktopRows =
+                document.querySelectorAll("#desktopCallBody .call-record");
+
+            let visibleCount = 0;
+
+            desktopRows.forEach(function (row) {
+
+                const name = normalize(row.dataset.name);
+                const rowCity = normalize(row.dataset.city);
+                const district = normalize(row.dataset.district);
+                const phone = normalize(row.dataset.phone);
+                const rowStatus = normalize(row.dataset.status);
+
+                const searchMatch =
+                    !search ||
+                    name.includes(search) ||
+                    rowCity.includes(search) ||
+                    district.includes(search) ||
+                    phone.includes(search);
+
+                const statusMatch =
+                    !status || rowStatus === status;
+
+                const cityMatch =
+                    !city || rowCity === city;
+
+                const visible =
+                    searchMatch &&
+                    statusMatch &&
+                    cityMatch;
+
+                row.style.display =
+                    visible ? "" : "none";
+
+                if (visible) {
+                    visibleCount++;
+                }
+            });
+
+            const mobileCards =
+                document.querySelectorAll(".mobile-call-card");
+
+            mobileCards.forEach(function (card) {
+
+                const name = normalize(card.dataset.name);
+                const rowCity = normalize(card.dataset.city);
+                const district = normalize(card.dataset.district);
+                const phone = normalize(card.dataset.phone);
+                const rowStatus = normalize(card.dataset.status);
+
+                const searchMatch =
+                    !search ||
+                    name.includes(search) ||
+                    rowCity.includes(search) ||
+                    district.includes(search) ||
+                    phone.includes(search);
+
+                const statusMatch =
+                    !status || rowStatus === status;
+
+                const cityMatch =
+                    !city || rowCity === city;
+
+                const visible =
+                    searchMatch &&
+                    statusMatch &&
+                    cityMatch;
+
+                card.style.display =
+                    visible ? "" : "none";
+            });
+
+            if (recordCount) {
+                recordCount.textContent =
+                    visibleCount + " kayıt";
+            }
+        }
+
+        searchInput?.addEventListener("input", applyFilters);
+        statusFilter?.addEventListener("change", applyFilters);
+        cityFilter?.addEventListener("change", applyFilters);
+
+    });
+            // ==========================================
+        // AKTİF ARAMA PANELİ
+        // ==========================================
+
+        const startCallButton =
+            document.getElementById("startCallButton");
+
+        const activeCallPanel =
+            document.getElementById("activeCallPanel");
+
+        const closeCallPanel =
+            document.getElementById("closeCallPanel");
+
+        const activeProspectId =
+            document.getElementById("activeProspectId");
+
+        const selectedCallResult =
+            document.getElementById("selectedCallResult");
+
+        const saveCallButton =
+            document.getElementById("saveCallButton");
+
+        const followUpArea =
+            document.getElementById("followUpArea");
+
+        const nextFollowUpDate =
+            document.getElementById("nextFollowUpDate");
+
+        const callNotes =
+            document.getElementById("callNotes");
+            async function loadInteractionHistory(prospectId) {
+
+    const historyList =
+        document.getElementById("callHistoryList");
+
+    const historyEmpty =
+        document.getElementById("callHistoryEmpty");
+
+    const historyLoading =
+        document.getElementById("callHistoryLoading");
+
+    const historyCount =
+        document.getElementById("callHistoryCount");
+
+    historyList.innerHTML = "";
+    historyEmpty.style.display = "none";
+    historyLoading.style.display = "block";
+    historyCount.textContent = "0 kayıt";
+
+    try {
+
+        const response = await fetch(
+            "/CallList/GetInteractionHistory?prospectId=" +
+            encodeURIComponent(prospectId)
+        );
+
+        if (!response.ok) {
+            throw new Error("Görüşme geçmişi alınamadı.");
+        }
+
+        const interactions = await response.json();
+
+        historyLoading.style.display = "none";
+
+        historyCount.textContent =
+            interactions.length + " kayıt";
+
+        if (interactions.length === 0) {
+            historyEmpty.style.display = "block";
+            return;
+        }
+
+        interactions.forEach(function (interaction) {
+
+            const item =
+                document.createElement("div");
+
+            item.className = "call-history-item";
+
+            const top =
+                document.createElement("div");
+
+            top.className = "call-history-item-top";
+
+            const result =
+                document.createElement("span");
+
+            result.className = "call-history-result";
+            result.textContent =
+                interaction.result || "Görüşme";
+
+            const date =
+                document.createElement("span");
+
+            date.className = "call-history-date";
+            date.textContent =
+                formatCallHistoryDate(
+                    interaction.interactionDate
+                );
+
+            top.appendChild(result);
+            top.appendChild(date);
+            item.appendChild(top);
+
+            if (interaction.notes) {
+
+                const note =
+                    document.createElement("p");
+
+                note.className = "call-history-note";
+                note.textContent = interaction.notes;
+
+                item.appendChild(note);
+            }
+
+            const meta =
+                document.createElement("div");
+
+            meta.className = "call-history-meta";
+
+            if (interaction.interactionType) {
+
+                const type =
+                    document.createElement("span");
+
+                type.textContent =
+                    "Tür: " +
+                    interaction.interactionType;
+
+                meta.appendChild(type);
+            }
+
+            if (interaction.responsiblePerson) {
+
+                const responsible =
+                    document.createElement("span");
+
+                responsible.textContent =
+                    "Sorumlu: " +
+                    interaction.responsiblePerson;
+
+                meta.appendChild(responsible);
+            }
+
+            if (interaction.nextFollowUpDate) {
+
+                const followUp =
+                    document.createElement("span");
+
+                followUp.textContent =
+                    "Tekrar Ara: " +
+                    formatCallHistoryDate(
+                        interaction.nextFollowUpDate
+                    );
+
+                meta.appendChild(followUp);
+            }
+
+            if (meta.children.length > 0) {
+                item.appendChild(meta);
+            }
+
+            historyList.appendChild(item);
+        });
+
+    } catch (error) {
+
+        historyLoading.style.display = "none";
+        historyEmpty.style.display = "block";
+        historyEmpty.textContent =
+            "Görüşme geçmişi yüklenemedi.";
+    }
+}
+
+
+function formatCallHistoryDate(value) {
+
+    if (!value) {
+        return "-";
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+        return "-";
+    }
+
+    return date.toLocaleString(
+        "tr-TR",
+        {
+            day: "2-digit",
+            month: "2-digit",
+            year: "numeric",
+            hour: "2-digit",
+            minute: "2-digit"
+        }
+    );
+}
+
+
+        function openProspectInPanel(record) {
+
+            if (!record) {
+                return;
+            }
+
+            const id = record.dataset.id || "";
+            const name = record.dataset.business || "";
+            const category = record.dataset.category || "";
+            const city = record.dataset.citytext || "";
+            const district = record.dataset.districttext || "";
+            const phone = record.dataset.phonetext || "";
+            const lastContact = record.dataset.lastcontact || "";
+            const status = record.dataset.statustext || "";
+
+            activeProspectId.value = id;
+            loadInteractionHistory(id);
+
+            document.getElementById("activeBusinessName")
+                .textContent = name || "İşletme";
+
+            document.getElementById("activeBusinessInfo")
+                .textContent = category || "Potansiyel müşteri";
+
+            document.getElementById("activePhone")
+                .textContent = phone || "-";
+
+            let location = city;
+
+            if (district) {
+                location += location
+                    ? " / " + district
+                    : district;
+            }
+
+            document.getElementById("activeLocation")
+                .textContent = location || "-";
+
+            document.getElementById("activeLastContact")
+                .textContent = lastContact || "Henüz aranmadı";
+
+            document.getElementById("activeStatus")
+                .textContent = status || "-";
+
+            selectedCallResult.value = "";
+            saveCallButton.disabled = true;
+
+            callNotes.value = "";
+            nextFollowUpDate.value = "";
+            followUpArea.style.display = "none";
+
+            document.querySelectorAll(".result-option")
+                .forEach(function (button) {
+                    button.classList.remove("selected");
+                });
+
+            activeCallPanel.style.display = "block";
+
+            activeCallPanel.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
+// Kaydet ve Sonraki işleminden geldiysek
+// controller'ın gönderdiği işletmeyi otomatik aç.
+const openProspectId = '@openProspectId';
+
+if (openProspectId) {
+
+    const nextRecord =
+        document.querySelector(
+            '.call-record[data-id="' +
+            openProspectId +
+            '"]'
+        );
+
+    if (nextRecord) {
+
+        openProspectInPanel(nextRecord);
+
+    }
+}
+
+        startCallButton?.addEventListener(
+            "click",
+            function () {
+
+                const firstVisibleRecord =
+                    Array.from(
+                        document.querySelectorAll(
+                            "#desktopCallBody .call-record"
+                        )
+                    ).find(function (record) {
+                        return record.style.display !== "none";
+                    });
+
+                if (firstVisibleRecord) {
+                    openProspectInPanel(firstVisibleRecord);
+                }
+            }
+        );
+
+
+        document.querySelectorAll(".open-call-panel")
+            .forEach(function (button) {
+
+                button.addEventListener(
+                    "click",
+                    function () {
+
+                        const record =
+                            button.closest(".call-record");
+
+                        openProspectInPanel(record);
+                    }
+                );
+            });
+
+
+        closeCallPanel?.addEventListener(
+            "click",
+            function () {
+                activeCallPanel.style.display = "none";
+            }
+        );
+        // Arama Listesine Dön
+const backToCallList =
+    document.getElementById("backToCallList");
+
+backToCallList?.addEventListener(
+    "click",
+    function () {
+        activeCallPanel.style.display = "none";
+
+        const callListArea =
+            document.getElementById("desktopCallBody");
+
+        if (callListArea) {
+            callListArea.closest(".call-table")
+                ?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+        }
+    }
+);
+
+
+// ==========================================
+// İŞLETME HIZLI SEÇİM PENCERESİ
+// ==========================================
+
+const newCallButton =
+    document.getElementById("newCallButton");
+
+const businessPickerModal =
+    document.getElementById("businessPickerModal");
+
+const closeBusinessPicker =
+    document.getElementById("closeBusinessPicker");
+
+const businessPickerSearch =
+    document.getElementById("businessPickerSearch");
+
+const businessPickerCity =
+    document.getElementById("businessPickerCity");
+
+const businessPickerItems =
+    document.querySelectorAll(".business-picker-item");
+
+
+// İşletme Seç penceresini aç
+newCallButton?.addEventListener(
+    "click",
+    function () {
+
+        businessPickerModal.style.display = "flex";
+
+        businessPickerSearch.value = "";
+        businessPickerCity.value = "";
+
+        businessPickerItems.forEach(function (item) {
+            item.style.display = "";
+        });
+
+        setTimeout(function () {
+            businessPickerSearch.focus();
+        }, 100);
+    }
+);
+
+
+// İşletme Seç penceresini kapat
+closeBusinessPicker?.addEventListener(
+    "click",
+    function () {
+        businessPickerModal.style.display = "none";
+    }
+);
+
+
+// Koyu alana tıklanınca pencereyi kapat
+businessPickerModal?.addEventListener(
+    "click",
+    function (event) {
+
+        if (event.target === businessPickerModal) {
+            businessPickerModal.style.display = "none";
+        }
+    }
+);
+
+
+// İşletmeleri ara ve şehir filtresini uygula
+function filterBusinessPicker() {
+
+    const searchValue =
+        (businessPickerSearch.value || "")
+            .trim()
+            .toLowerCase();
+
+    const cityValue =
+        (businessPickerCity.value || "")
+            .trim()
+            .toLowerCase();
+
+    businessPickerItems.forEach(function (item) {
+
+        const searchText =
+            item.dataset.search || "";
+
+        const city =
+            item.dataset.city || "";
+
+        const searchMatches =
+            !searchValue ||
+            searchText.includes(searchValue);
+
+        const cityMatches =
+            !cityValue ||
+            city === cityValue;
+
+        item.style.display =
+            searchMatches && cityMatches
+                ? ""
+                : "none";
+    });
+}
+
+
+businessPickerSearch?.addEventListener(
+    "input",
+    filterBusinessPicker
+);
+
+businessPickerCity?.addEventListener(
+    "change",
+    filterBusinessPicker
+);
+
+
+// Seçilen gerçek işletmeyi görüşme paneline getir
+businessPickerItems.forEach(function (item) {
+
+    item.addEventListener(
+        "click",
+        function () {
+
+            businessPickerModal.style.display = "none";
+
+            openProspectInPanel(item);
+        }
+    );
+});
+
+
+        document.querySelectorAll(".result-option")
+            .forEach(function (button) {
+
+                button.addEventListener(
+                    "click",
+                    function () {
+
+                        document.querySelectorAll(".result-option")
+                            .forEach(function (item) {
+                                item.classList.remove("selected");
+                            });
+
+                        button.classList.add("selected");
+
+                        const result =
+                            button.dataset.result || "";
+
+                        selectedCallResult.value = result;
+                        saveCallButton.disabled = false;
+
+                        if (result === "Tekrar Ara") {
+                            followUpArea.style.display = "block";
+                            nextFollowUpDate.required = true;
+                        }
+                        else {
+                            followUpArea.style.display = "none";
+                            nextFollowUpDate.required = false;
+                            nextFollowUpDate.value = "";
+                        }
+                    }
+                );
+            });
+</script>

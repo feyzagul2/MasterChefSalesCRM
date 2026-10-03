@@ -1,0 +1,1047 @@
+/* =========================================================
+   MASTER CHEF CRM
+   POTANSİYEL MÜŞTERİLER
+   ========================================================= */
+
+.prospects-page {
+    width: 100%;
+    max-width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-x: hidden;
+}
+
+
+/* =========================================================
+   SAYFA BAŞLIĞI
+   ========================================================= */
+
+.prospects-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.prospects-heading h1 {
+    margin: 0;
+    color: #182230;
+    font-size: 22px;
+    line-height: 1.2;
+    font-weight: 750;
+    letter-spacing: -0.4px;
+}
+
+.prospects-heading p {
+    margin: 5px 0 0;
+    color: #7a8699;
+    font-size: 12px;
+}
+
+
+/* =========================================================
+   YENİ POTANSİYEL MÜŞTERİ
+   ========================================================= */
+
+.prospect-add-button {
+    height: 38px;
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    border: 0;
+    border-radius: 7px;
+
+    background: #155eef;
+    color: #ffffff;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.prospect-add-button:hover {
+    background: #004eeb;
+}
+
+.prospect-add-button i {
+    font-size: 13px;
+}
+
+
+/* =========================================================
+   FİLTRE PANELİ
+   ========================================================= */
+
+.prospects-filter-panel {
+    width: 100%;
+    padding: 10px;
+
+    display: grid;
+    grid-template-columns:
+        minmax(240px, 1.8fr)
+        minmax(105px, 0.7fr)
+        minmax(105px, 0.7fr)
+        minmax(125px, 0.8fr)
+        minmax(125px, 0.8fr);
+
+    gap: 8px;
+
+    background: #ffffff;
+    border: 1px solid #e8edf3;
+    border-radius: 9px;
+
+    box-shadow: 0 2px 8px rgba(16, 24, 40, 0.025);
+}
+
+
+/* ARAMA */
+
+.prospects-search {
+    height: 36px;
+
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 0 10px;
+
+    border: 1px solid #dfe5ec;
+    border-radius: 6px;
+
+    background: #ffffff;
+}
+
+.prospects-search:focus-within {
+    border-color: #84adff;
+    box-shadow: 0 0 0 2px rgba(21, 94, 239, 0.08);
+}
+
+.prospects-search i {
+    flex: 0 0 auto;
+    color: #98a2b3;
+    font-size: 13px;
+}
+
+.prospects-search input {
+    width: 100%;
+    min-width: 0;
+
+    padding: 0;
+    border: 0;
+    outline: none;
+
+    background: transparent;
+    color: #344054;
+
+    font-size: 11px;
+}
+
+.prospects-search input::placeholder {
+    color: #98a2b3;
+}
+
+
+/* SELECTLER */
+
+.prospect-filter {
+    width: 100%;
+    height: 36px;
+
+    padding: 0 28px 0 10px;
+
+    border: 1px solid #dfe5ec;
+    border-radius: 6px;
+    outline: none;
+
+    background: #ffffff;
+    color: #475467;
+
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.prospect-filter:focus {
+    border-color: #84adff;
+}
+
+
+/* =========================================================
+   ANA PANEL
+   ========================================================= */
+
+.prospects-panel {
+    width: 100%;
+    min-width: 0;
+
+    background: #ffffff;
+    border: 1px solid #e8edf3;
+    border-radius: 9px;
+
+    overflow: hidden;
+
+    box-shadow: 0 2px 8px rgba(16, 24, 40, 0.025);
+}
+
+
+/* PANEL BAŞLIĞI */
+
+.prospects-panel-header {
+    min-height: 58px;
+    padding: 11px 14px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    border-bottom: 1px solid #eaecf0;
+}
+
+.prospects-panel-header h2 {
+    margin: 0;
+
+    color: #344054;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.prospects-panel-header p {
+    margin: 3px 0 0;
+
+    color: #98a2b3;
+
+    font-size: 9px;
+}
+
+.prospects-record-count {
+    padding: 4px 8px;
+
+    border-radius: 20px;
+
+    background: #f2f4f7;
+    color: #667085;
+
+    font-size: 9px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+
+/* =========================================================
+   TABLO
+   ========================================================= */
+
+.prospects-table-area {
+    width: 100%;
+    max-width: 100%;
+
+    overflow-x: hidden;
+
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.prospects-table-area::-webkit-scrollbar {
+    display: none;
+}
+
+
+/* TABLO */
+
+.prospects-table {
+    width: 100%;
+
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+
+/* BAŞLIKLAR */
+
+.prospects-table th {
+    height: 37px;
+
+    padding: 7px 8px;
+
+    background: #f9fafb;
+
+    border-bottom: 1px solid #eaecf0;
+
+    color: #667085;
+
+    font-size: 8.5px;
+    font-weight: 600;
+
+    text-align: left;
+    white-space: nowrap;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+
+/* HÜCRELER */
+
+.prospects-table td {
+    height: 42px;
+
+    padding: 7px 8px;
+
+    border-bottom: 1px solid #f2f4f7;
+
+    color: #475467;
+
+    font-size: 9.5px;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.prospects-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.prospects-table tbody tr:not(.prospects-empty-row):hover {
+    background: #fcfcfd;
+}
+
+
+/* =========================================================
+   SÜTUN GENİŞLİKLERİ
+   ========================================================= */
+
+.prospects-table th:nth-child(1),
+.prospects-table td:nth-child(1) {
+    width: 15%;
+}
+
+.prospects-table th:nth-child(2),
+.prospects-table td:nth-child(2) {
+    width: 10%;
+}
+
+.prospects-table th:nth-child(3),
+.prospects-table td:nth-child(3) {
+    width: 7%;
+}
+
+.prospects-table th:nth-child(4),
+.prospects-table td:nth-child(4) {
+    width: 8%;
+}
+
+.prospects-table th:nth-child(5),
+.prospects-table td:nth-child(5) {
+    width: 11%;
+}
+
+.prospects-table th:nth-child(6),
+.prospects-table td:nth-child(6) {
+    width: 9%;
+}
+
+.prospects-table th:nth-child(7),
+.prospects-table td:nth-child(7) {
+    width: 10%;
+}
+
+.prospects-table th:nth-child(8),
+.prospects-table td:nth-child(8) {
+    width: 10%;
+}
+
+.prospects-table th:nth-child(9),
+.prospects-table td:nth-child(9) {
+    width: 12%;
+}
+
+.prospects-table th:nth-child(10),
+.prospects-table td:nth-child(10) {
+    width: 8%;
+}
+
+
+/* =========================================================
+   VERİ YOK
+   ========================================================= */
+
+.prospects-empty-row td {
+    height: auto;
+    padding: 0;
+}
+
+.prospects-empty-state {
+    min-height: 250px;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 30px;
+
+    color: #98a2b3;
+    text-align: center;
+}
+
+.prospects-empty-state i {
+    margin-bottom: 10px;
+
+    color: #d0d5dd;
+
+    font-size: 30px;
+}
+
+.prospects-empty-state strong {
+    color: #667085;
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.prospects-empty-state span {
+    margin-top: 5px;
+
+    color: #98a2b3;
+
+    font-size: 10px;
+}
+
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 1100px) {
+
+    .prospects-filter-panel {
+        grid-template-columns: 2fr 1fr 1fr;
+    }
+
+    .prospects-search {
+        grid-column: span 1;
+    }
+
+    .prospects-table th,
+    .prospects-table td {
+        padding-left: 5px;
+        padding-right: 5px;
+        font-size: 8px;
+    }
+}
+
+
+/* =========================================================
+   MOBİL
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    .prospects-page {
+        gap: 10px;
+    }
+
+    .prospects-heading {
+        align-items: flex-start;
+    }
+
+    .prospects-heading h1 {
+        font-size: 19px;
+    }
+
+    .prospects-heading p {
+        font-size: 10px;
+    }
+
+    .prospect-add-button {
+        height: 34px;
+        padding: 0 10px;
+        font-size: 0;
+    }
+
+    .prospect-add-button i {
+        font-size: 15px;
+    }
+
+
+    /* FİLTRELER */
+
+    .prospects-filter-panel {
+        padding: 8px;
+
+        grid-template-columns: 1fr 1fr;
+
+        gap: 7px;
+    }
+
+    .prospects-search {
+        grid-column: 1 / -1;
+    }
+
+
+    /* MOBİLDE TABLO YERİNE KART */
+
+    .prospects-table thead {
+        display: none;
+    }
+
+    .prospects-table,
+    .prospects-table tbody,
+    .prospects-table tr,
+    .prospects-table td {
+        display: block;
+        width: 100% !important;
+    }
+
+    .prospects-table tbody tr:not(.prospects-empty-row) {
+        padding: 10px;
+
+        border-bottom: 1px solid #eaecf0;
+    }
+
+    .prospects-table td {
+        position: relative;
+
+        height: auto;
+        min-height: 30px;
+
+        padding: 6px 5px 6px 42%;
+
+        border: 0;
+
+        font-size: 10px;
+
+        white-space: normal;
+        overflow: visible;
+    }
+
+
+    /* MOBİL ALAN BAŞLIKLARI */
+
+    .prospects-table td::before {
+        position: absolute;
+
+        top: 6px;
+        left: 5px;
+
+        width: 36%;
+
+        color: #98a2b3;
+
+        font-size: 9px;
+        font-weight: 500;
+    }
+
+    .prospects-table td:nth-child(1)::before {
+        content: "İşletme";
+    }
+
+    .prospects-table td:nth-child(2)::before {
+        content: "Kategori";
+    }
+
+    .prospects-table td:nth-child(3)::before {
+        content: "İl";
+    }
+
+    .prospects-table td:nth-child(4)::before {
+        content: "İlçe";
+    }
+
+    .prospects-table td:nth-child(5)::before {
+        content: "Telefon";
+    }
+
+    .prospects-table td:nth-child(6)::before {
+        content: "WhatsApp";
+    }
+
+    .prospects-table td:nth-child(7)::before {
+        content: "Durum";
+    }
+
+    .prospects-table td:nth-child(8)::before {
+        content: "Sorumlu";
+    }
+
+    .prospects-table td:nth-child(9)::before {
+        content: "Son Görüşme";
+    }
+
+    .prospects-table td:nth-child(10)::before {
+        content: "İşlem";
+    }
+
+
+    /* BOŞ DURUM */
+
+    .prospects-empty-row {
+        display: table-row;
+    }
+
+    .prospects-empty-row td {
+        display: table-cell;
+        width: 100% !important;
+        padding: 0;
+    }
+
+    .prospects-empty-row td::before {
+        display: none;
+    }
+
+    .prospects-empty-state {
+        min-height: 210px;
+    }
+}
+
+
+/* =========================================================
+   ÇOK KÜÇÜK TELEFON
+   ========================================================= */
+
+@media (max-width: 420px) {
+
+    .prospects-filter-panel {
+        grid-template-columns: 1fr;
+    }
+
+    .prospects-search {
+        grid-column: auto;
+    }
+}
+/* =========================================================
+   POTANSİYEL MÜŞTERİ - MOBİL / TABLET UYUMLULUK
+   ========================================================= */
+
+/* Tablet */
+@media (max-width: 900px) {
+
+    .prospects-page {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    /* Formdaki iki sütunlu yapı tek sütuna iner */
+    .prospects-panel form > div:nth-of-type(2) {
+        grid-template-columns: 1fr !important;
+    }
+
+    .prospects-panel form > div:nth-of-type(2) > div {
+        grid-column: 1 / -1 !important;
+        min-width: 0;
+    }
+
+    .prospects-panel input,
+    .prospects-panel select,
+    .prospects-panel textarea {
+        width: 100% !important;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+
+/* Telefon */
+@media (max-width: 700px) {
+
+    .prospects-page {
+        gap: 12px;
+        padding-bottom: 25px;
+    }
+
+    .prospects-heading {
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .prospects-heading h1 {
+        font-size: 21px;
+    }
+
+    .prospects-heading p {
+        font-size: 12px;
+    }
+
+    /* Form paneli */
+    .prospects-panel > div[style*="padding:24px"] {
+        padding: 16px !important;
+    }
+
+    .prospects-panel-header {
+        padding: 15px 16px;
+    }
+
+    .prospects-panel-header h2 {
+        font-size: 15px;
+    }
+
+    /* Form alanları */
+    .prospects-panel form > div:nth-of-type(2) {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 15px !important;
+    }
+
+    .prospects-panel form > div:nth-of-type(2) > div {
+        grid-column: 1 / -1 !important;
+        width: 100%;
+        min-width: 0;
+    }
+
+    .prospects-panel label {
+        font-size: 13px;
+    }
+
+    .prospects-panel input,
+    .prospects-panel select,
+    .prospects-panel textarea {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 44px;
+        font-size: 14px;
+        box-sizing: border-box;
+    }
+
+    .prospects-panel textarea {
+        min-height: 80px;
+    }
+
+    /* İptal / Kaydet alanı */
+    .prospects-panel form > div:last-child {
+        flex-direction: column-reverse !important;
+        width: 100%;
+        gap: 10px !important;
+    }
+
+    .prospects-panel form > div:last-child a,
+    .prospects-panel form > div:last-child button {
+        width: 100% !important;
+        min-height: 46px;
+        justify-content: center;
+        box-sizing: border-box;
+    }
+}
+
+
+/* Küçük telefonlar */
+@media (max-width: 420px) {
+
+    .prospects-heading h1 {
+        font-size: 19px;
+    }
+
+    .prospects-panel > div[style*="padding:24px"] {
+        padding: 13px !important;
+    }
+
+    .prospects-panel input,
+    .prospects-panel select,
+    .prospects-panel textarea {
+        font-size: 16px;
+    }
+}/* =========================================================
+   CREATE FORM - KESİN MOBİL DÜZEN
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    .prospects-panel form > div[style*="display:grid"] {
+        grid-template-columns: 1fr !important;
+        gap: 15px !important;
+    }
+
+    .prospects-panel form > div[style*="display:grid"] > div {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    .prospects-panel form input,
+    .prospects-panel form select,
+    .prospects-panel form textarea {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+}/* =========================================================
+   POTANSİYEL MÜŞTERİ - ÜÇ NOKTA İŞLEM MENÜSÜ
+   ========================================================= */
+
+.prospect-action-menu {
+    position: relative;
+    display: inline-flex;
+    justify-content: flex-end;
+}
+
+.prospect-action-button {
+    width: 34px;
+    height: 34px;
+    border: 1px solid #e4e7ec;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #475467;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.15s ease;
+}
+
+.prospect-action-button:hover {
+    background: #f9fafb;
+    color: #101828;
+    border-color: #d0d5dd;
+}
+
+.prospect-action-dropdown {
+    display: none;
+
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+
+    width: 210px;
+    padding: 6px;
+
+    background: #ffffff;
+    border: 1px solid #eaecf0;
+    border-radius: 10px;
+
+    box-shadow:
+        0 12px 24px rgba(16, 24, 40, 0.12),
+        0 2px 6px rgba(16, 24, 40, 0.06);
+
+    z-index: 1000;
+}
+
+.prospect-action-menu.open .prospect-action-dropdown {
+    display: block;
+}
+
+.prospect-action-item {
+    width: 100%;
+    min-height: 39px;
+
+    padding: 0 10px;
+
+    border: 0;
+    border-radius: 7px;
+
+    background: transparent;
+    color: #344054;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    text-align: left;
+    font-size: 13px;
+
+    cursor: pointer;
+}
+
+.prospect-action-item i {
+    width: 18px;
+    color: #667085;
+    font-size: 15px;
+}
+
+.prospect-action-item:hover {
+    background: #f2f4f7;
+    color: #101828;
+}
+
+.prospect-action-divider {
+    height: 1px;
+    margin: 5px 4px;
+    background: #eaecf0;
+}
+
+.prospect-action-delete {
+    color: #d92d20;
+}
+
+.prospect-action-delete i {
+    color: #d92d20;
+}
+
+.prospect-action-delete:hover {
+    background: #fef3f2;
+    color: #b42318;
+}
+
+
+/* Menü tablo tarafından kesilmesin */
+.prospects-panel,
+.prospects-table-area {
+    overflow: visible;
+}
+
+
+/* =========================================================
+   MOBİL
+   ========================================================= */
+
+@media (max-width: 700px) {
+
+    .prospect-action-menu {
+        width: 100%;
+        justify-content: flex-end;
+    }
+
+    .prospect-action-button {
+        width: 42px;
+        height: 42px;
+        font-size: 18px;
+    }
+
+    .prospect-action-dropdown {
+        width: min(230px, 75vw);
+        right: 0;
+    }
+
+    .prospect-action-item {
+        min-height: 44px;
+        font-size: 14px;
+    }
+}
+/* =========================================================
+   İŞLEM MENÜSÜ - MASAÜSTÜ GÖRÜNÜRLÜK DÜZELTMESİ
+   ========================================================= */
+
+@media (min-width: 701px) {
+
+    .prospects-panel {
+        overflow: visible !important;
+    }
+
+    .prospects-table-area {
+        overflow: visible !important;
+    }
+
+    .prospects-table {
+        overflow: visible !important;
+    }
+
+    .prospects-table tbody,
+    .prospects-table tr,
+    .prospects-table td {
+        overflow: visible !important;
+    }
+
+    .prospect-action-menu {
+        position: relative !important;
+        z-index: 50;
+    }
+
+    .prospect-action-menu.open {
+        z-index: 2000;
+    }
+
+    .prospect-action-dropdown {
+    position: absolute !important;
+    top: calc(100% + 8px) !important;
+    bottom: auto !important;
+    right: 0 !important;
+    z-index: 9999 !important;
+}
+}
+/* =========================================================
+   İŞLEM MENÜSÜ - MASAÜSTÜ SOLA AÇILMA
+   ========================================================= */
+
+@media (min-width: 701px) {
+
+    .prospect-action-menu {
+        position: relative !important;
+    }
+
+    .prospect-action-dropdown {
+        top: 50% !important;
+        bottom: auto !important;
+
+        right: calc(100% + 10px) !important;
+
+        transform: translateY(-50%);
+
+        width: 210px;
+        z-index: 9999 !important;
+    }
+}
+/* MASAÜSTÜ - KOMPAKT İŞLEM MENÜSÜ */
+@media (min-width: 701px) {
+
+    .prospect-action-dropdown {
+        width: 185px !important;
+        padding: 5px !important;
+
+        top: 50% !important;
+        bottom: auto !important;
+        right: calc(100% + 8px) !important;
+
+        transform: translateY(-50%) !important;
+    }
+
+    .prospect-action-item {
+        min-height: 32px !important;
+        padding: 0 8px !important;
+        gap: 8px !important;
+        font-size: 12.5px !important;
+    }
+
+    .prospect-action-item i {
+        width: 16px !important;
+        font-size: 14px !important;
+    }
+
+    .prospect-action-divider {
+        margin: 4px 3px !important;
+    }
+}
+/* =========================================================
+   MASAÜSTÜ - TABLODAN BAĞIMSIZ İŞLEM MENÜSÜ
+   ========================================================= */
+
+@media (min-width: 701px) {
+
+    .prospect-action-dropdown.desktop-floating-menu {
+        position: fixed !important;
+
+        right: auto !important;
+        bottom: auto !important;
+
+        transform: none !important;
+
+        width: 190px !important;
+        max-height: calc(100vh - 24px);
+
+        overflow-y: auto;
+
+        z-index: 99999 !important;
+
+        background: #ffffff;
+        border: 1px solid #eaecf0;
+        border-radius: 10px;
+
+        box-shadow:
+            0 12px 30px rgba(16, 24, 40, 0.14),
+            0 2px 6px rgba(16, 24, 40, 0.06);
+    }
+
+    .prospect-action-dropdown.desktop-floating-menu
+    .prospect-action-item {
+        min-height: 36px !important;
+        font-size: 13px !important;
+    }
+}

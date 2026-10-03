@@ -1,0 +1,416 @@
+@model MasterChefSalesCRM.Models.Customer
+
+@{
+    ViewData["Title"] = "Müşteri Düzenle";
+}
+
+<div class="customers-edit-page">
+
+    <div class="edit-heading">
+
+        <a asp-controller="Customers"
+           asp-action="Details"
+           asp-route-id="@Model.Id"
+           class="back-link">
+            <i class="bi bi-arrow-left"></i>
+            Müşteri Detayına Geri Dön
+        </a>
+
+        <h1>Müşteri Düzenle</h1>
+        <p>@Model.BusinessName</p>
+
+    </div>
+
+
+    <div class="edit-panel">
+
+        <div class="edit-panel-header">
+            <div>
+                <h2>Müşteri Bilgileri</h2>
+                <p>Müşteri bilgilerini güncelleyebilirsiniz.</p>
+            </div>
+        </div>
+
+
+        <form asp-controller="Customers"
+              asp-action="Edit"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input asp-for="Id" type="hidden" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="validation-summary">
+            </div>
+
+
+            <div class="edit-grid">
+
+                <div class="form-group form-full">
+
+                    <label asp-for="BusinessName">
+                        İşletme Adı *
+                    </label>
+
+                    <input asp-for="BusinessName"
+                           class="form-control"
+                           placeholder="İşletme adı" />
+
+                    <span asp-validation-for="BusinessName"
+                          class="validation-message">
+                    </span>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label asp-for="Category">
+                        Sektör / Kategori
+                    </label>
+
+                    <input asp-for="Category"
+                           class="form-control"
+                           placeholder="Örn: Çiğköfte" />
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label asp-for="Status">
+                        Müşteri Durumu
+                    </label>
+
+                    <select asp-for="Status"
+                            class="form-control">
+
+                        <option value="Aktif">Aktif</option>
+                        <option value="Pasif">Pasif</option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label asp-for="City">
+                        İl
+                    </label>
+
+                    <input asp-for="City"
+                           class="form-control"
+                           placeholder="İl" />
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label asp-for="District">
+                        İlçe
+                    </label>
+
+                    <input asp-for="District"
+                           class="form-control"
+                           placeholder="İlçe" />
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label asp-for="Phone">
+                        Telefon
+                    </label>
+
+                    <input asp-for="Phone"
+                           class="form-control"
+                           placeholder="Telefon numarası" />
+
+                </div>
+
+
+                <div class="form-group">
+
+                    <label asp-for="WhatsApp">
+                        WhatsApp
+                    </label>
+
+                    <input asp-for="WhatsApp"
+                           class="form-control"
+                           placeholder="WhatsApp numarası" />
+
+                </div>
+
+
+                <div class="form-group form-full">
+
+                    <label asp-for="ResponsiblePerson">
+                        Yetkili Kişi
+                    </label>
+
+                    <input asp-for="ResponsiblePerson"
+                           class="form-control"
+                           placeholder="Yetkili kişi adı" />
+
+                </div>
+
+
+                <div class="form-group form-full">
+
+                    <label asp-for="Address">
+                        Adres
+                    </label>
+
+                    <textarea asp-for="Address"
+                              rows="3"
+                              class="form-control"
+                              placeholder="İşletme adresi"></textarea>
+
+                </div>
+
+
+                <div class="form-group form-full">
+
+                    <label asp-for="Notes">
+                        Notlar
+                    </label>
+
+                    <textarea asp-for="Notes"
+                              rows="5"
+                              class="form-control"
+                              placeholder="Müşteriyle ilgili notlar"></textarea>
+
+                </div>
+
+            </div>
+
+
+            <div class="form-actions">
+
+                <a asp-controller="Customers"
+                   asp-action="Details"
+                   asp-route-id="@Model.Id"
+                   class="cancel-button">
+                    Vazgeç
+                </a>
+
+                <button type="submit"
+                        class="save-button">
+                    <i class="bi bi-check-lg"></i>
+                    Değişiklikleri Kaydet
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<style>
+
+    .customers-edit-page {
+        width: 100%;
+        max-width: 1150px;
+        margin: 0 auto;
+        padding: 4px 0 40px;
+    }
+
+    .edit-heading {
+        margin-bottom: 22px;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 12px;
+        color: #475467;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .back-link:hover {
+        color: #101828;
+    }
+
+    .edit-heading h1 {
+        margin: 0;
+        color: #101828;
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .edit-heading p {
+        margin: 6px 0 0;
+        color: #667085;
+        font-size: 14px;
+    }
+
+    .edit-panel {
+        background: #ffffff;
+        border: 1px solid #eaecf0;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .edit-panel-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid #eaecf0;
+    }
+
+    .edit-panel-header h2 {
+        margin: 0;
+        color: #101828;
+        font-size: 18px;
+        font-weight: 700;
+    }
+
+    .edit-panel-header p {
+        margin: 5px 0 0;
+        color: #667085;
+        font-size: 13px;
+    }
+
+    .edit-panel form {
+        padding: 24px;
+    }
+
+    .edit-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+    }
+
+    .form-full {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 7px;
+        color: #344054;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .form-control {
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 12px;
+        border: 1px solid #d0d5dd;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #101828;
+        font-size: 14px;
+        box-sizing: border-box;
+        outline: none;
+    }
+
+    .form-control:focus {
+        border-color: #98a2b3;
+        box-shadow: 0 0 0 3px rgba(152, 162, 179, .12);
+    }
+
+    textarea.form-control {
+        resize: vertical;
+    }
+
+    .validation-summary,
+    .validation-message {
+        color: #d92d20;
+        font-size: 12px;
+    }
+
+    .validation-summary {
+        margin-bottom: 18px;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 10px;
+        margin-top: 26px;
+        flex-wrap: wrap;
+    }
+
+    .cancel-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        padding: 0 18px;
+        border: 1px solid #d0d5dd;
+        border-radius: 8px;
+        background: #ffffff;
+        color: #344054;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .save-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 42px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 8px;
+        background: #101828;
+        color: #ffffff;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    @@media (max-width: 700px) {
+
+        .customers-edit-page {
+            padding-bottom: 25px;
+        }
+
+        .edit-heading h1 {
+            font-size: 23px;
+        }
+
+        .edit-panel-header,
+        .edit-panel form {
+            padding: 18px;
+        }
+
+        .edit-grid {
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .form-full {
+            grid-column: auto;
+        }
+
+        .form-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .cancel-button,
+        .save-button {
+            width: 100%;
+        }
+    }
+
+</style>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

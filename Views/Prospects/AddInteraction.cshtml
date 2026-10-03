@@ -1,0 +1,221 @@
+@model MasterChefSalesCRM.Models.ProspectInteraction
+
+@{
+    ViewData["Title"] = "Görüşme Ekle";
+    var prospect = ViewBag.Prospect as MasterChefSalesCRM.Models.Prospect;
+}
+
+<link rel="stylesheet" href="~/css/pages/prospects.css" />
+
+<div class="prospects-page">
+
+    <div class="prospects-heading">
+
+        <div>
+
+            <a asp-controller="Prospects"
+               asp-action="Details"
+               asp-route-id="@Model.ProspectId"
+               style="
+                    display:inline-flex;
+                    align-items:center;
+                    gap:7px;
+                    margin-bottom:12px;
+                    color:#475467;
+                    text-decoration:none;
+                    font-size:14px;
+                    font-weight:600;
+               ">
+                <i class="bi bi-arrow-left"></i>
+                Müşteri Detayına Geri Dön
+            </a>
+
+            <h1>Görüşme Ekle</h1>
+
+            <p>
+                @(prospect?.BusinessName ?? "Potansiyel Müşteri")
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="prospects-panel">
+
+        <div class="prospects-panel-header">
+
+            <div>
+                <h2>Görüşme Bilgileri</h2>
+                <p>Yapılan görüşmeyi satış geçmişine kaydedin.</p>
+            </div>
+
+        </div>
+
+
+        <form asp-controller="Prospects"
+              asp-action="AddInteraction"
+              method="post"
+              style="padding:24px;">
+
+            @Html.AntiForgeryToken()
+
+            <input asp-for="ProspectId" type="hidden" />
+
+
+            <div asp-validation-summary="ModelOnly"
+                 style="color:#d92d20;margin-bottom:18px;">
+            </div>
+
+
+            <div style="
+                display:grid;
+                grid-template-columns:repeat(2, minmax(0, 1fr));
+                gap:20px;
+            ">
+
+
+                <div>
+                    <label asp-for="InteractionDate"
+                           style="display:block;margin-bottom:7px;font-weight:600;">
+                        Görüşme Tarihi ve Saati *
+                    </label>
+                    <input asp-for="InteractionDate"
+                    asp-format="{0:yyyy-MM-ddTHH:mm}"
+                    type="datetime-local"
+                    step="60"
+                    class="form-control"
+                    style="width:100%;" />
+
+                    <span asp-validation-for="InteractionDate"
+                          style="color:#d92d20;font-size:12px;">
+                    </span>
+                </div>
+
+
+                <div>
+                    <label asp-for="InteractionType"
+                           style="display:block;margin-bottom:7px;font-weight:600;">
+                        Görüşme Türü *
+                    </label>
+
+                    <select asp-for="InteractionType"
+                            class="form-control"
+                            style="width:100%;">
+                        <option value="Telefon">Telefon</option>
+                        <option value="WhatsApp">WhatsApp</option>
+                        <option value="Ziyaret">Ziyaret</option>
+                        <option value="E-posta">E-posta</option>
+                        <option value="Diğer">Diğer</option>
+                    </select>
+                </div>
+
+
+                <div>
+                    <label asp-for="Result"
+                           style="display:block;margin-bottom:7px;font-weight:600;">
+                        Görüşme Sonucu *
+                    </label>
+
+                    <select asp-for="Result"
+                            class="form-control"
+                            style="width:100%;">
+
+                        <option value="">Seçiniz</option>
+                        <option value="Ulaşılamadı">Ulaşılamadı</option>
+                        <option value="Tekrar Aranacak">Tekrar Aranacak</option>
+                        <option value="İlgileniyor">İlgileniyor</option>
+                        <option value="Fiyat İstedi">Fiyat İstedi</option>
+                        <option value="Numune İstedi">Numune İstedi</option>
+                        <option value="Teklif İstedi">Teklif İstedi</option>
+                        <option value="Olumsuz">Olumsuz</option>
+                        <option value="Sipariş Verdi">Sipariş Verdi</option>
+
+                    </select>
+
+                    <span asp-validation-for="Result"
+                          style="color:#d92d20;font-size:12px;">
+                    </span>
+                </div>
+
+
+                <div>
+                    <label asp-for="ResponsiblePerson"
+                           style="display:block;margin-bottom:7px;font-weight:600;">
+                        Görüşmeyi Yapan
+                    </label>
+
+                    <input asp-for="ResponsiblePerson"
+                           class="form-control"
+                           placeholder="Satış personeli"
+                           style="width:100%;" />
+                </div>
+
+
+                <div>
+                    <label asp-for="NextFollowUpDate"
+                           style="display:block;margin-bottom:7px;font-weight:600;">
+                        Sonraki Takip Tarihi
+                    </label>
+
+                    <input asp-for="NextFollowUpDate"
+                    asp-format="{0:yyyy-MM-ddTHH:mm}"
+                    type="datetime-local"
+                    step="60"
+                    class="form-control"
+                    style="width:100%;" />
+                </div>
+
+
+                <div style="grid-column:1 / -1;">
+
+                    <label asp-for="Notes"
+                           style="display:block;margin-bottom:7px;font-weight:600;">
+                        Görüşme Notu
+                    </label>
+
+                    <textarea asp-for="Notes"
+                              rows="5"
+                              class="form-control"
+                              placeholder="Görüşmede konuşulanları yazın..."
+                              style="width:100%;"></textarea>
+
+                </div>
+
+            </div>
+
+
+            <div style="
+                display:flex;
+                justify-content:flex-end;
+                gap:10px;
+                margin-top:24px;
+                flex-wrap:wrap;
+            ">
+
+                <a asp-controller="Prospects"
+                   asp-action="Details"
+                   asp-route-id="@Model.ProspectId"
+                   class="btn btn-light">
+                    Vazgeç
+                </a>
+
+                <button type="submit"
+                        class="prospect-add-button"
+                        style="border:0;">
+                    <i class="bi bi-check-lg"></i>
+                    Görüşmeyi Kaydet
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

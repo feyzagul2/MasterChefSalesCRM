@@ -1,0 +1,461 @@
+@model IEnumerable<MasterChefSalesCRM.Models.Product>
+
+@{
+    ViewData["Title"] = "Ürünler";
+}
+
+<style>
+    .products-page {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    .products-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .products-header h1 {
+        margin: 0;
+        font-size: 28px;
+        font-weight: 700;
+        color: #172033;
+    }
+
+    .products-header p {
+        margin: 5px 0 0;
+        color: #7b8495;
+        font-size: 14px;
+    }
+
+    .btn-new-product {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 42px;
+        padding: 0 18px;
+        border-radius: 9px;
+        background: #172033;
+        color: #fff;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .btn-new-product:hover {
+        color: #fff;
+        opacity: .92;
+    }
+
+    .product-summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .summary-card {
+        background: #fff;
+        border: 1px solid #e8ebf1;
+        border-radius: 12px;
+        padding: 18px 20px;
+    }
+
+    .summary-label {
+        color: #7b8495;
+        font-size: 13px;
+        margin-bottom: 7px;
+    }
+
+    .summary-value {
+        color: #172033;
+        font-size: 25px;
+        font-weight: 700;
+    }
+
+    .products-panel {
+        background: #fff;
+        border: 1px solid #e8ebf1;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .products-panel-header {
+        padding: 18px 20px;
+        border-bottom: 1px solid #edf0f4;
+        font-weight: 700;
+        color: #172033;
+    }
+
+    .products-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .products-table-wrap::-webkit-scrollbar {
+        display: none;
+    }
+
+    .products-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .products-table th {
+        padding: 13px 16px;
+        text-align: left;
+        background: #f8f9fb;
+        color: #737d8f;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .products-table td {
+        padding: 15px 16px;
+        border-top: 1px solid #edf0f4;
+        color: #30394b;
+        font-size: 13px;
+        vertical-align: middle;
+    }
+
+    .product-name {
+        font-weight: 700;
+        color: #172033;
+    }
+
+    .product-code {
+        margin-top: 3px;
+        color: #8a93a3;
+        font-size: 12px;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 9px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .status-active {
+        background: #eaf8f0;
+        color: #268453;
+    }
+
+    .status-passive {
+        background: #f2f3f5;
+        color: #747d8b;
+    }
+
+    .edit-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 11px;
+        border: 1px solid #dfe3e9;
+        border-radius: 7px;
+        color: #344054;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .edit-link:hover {
+        background: #f7f8fa;
+        color: #172033;
+    }
+
+    .empty-products {
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+    .empty-products-title {
+        color: #172033;
+        font-size: 17px;
+        font-weight: 700;
+        margin-bottom: 6px;
+    }
+
+    .empty-products-text {
+        color: #8992a2;
+        font-size: 13px;
+    }
+
+    .mobile-product-list {
+        display: none;
+    }
+
+    @@media (max-width: 800px) {
+        .products-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .btn-new-product {
+            width: 100%;
+        }
+
+        .product-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .products-table-wrap {
+            display: none;
+        }
+
+        .mobile-product-list {
+            display: block;
+            padding: 12px;
+        }
+
+        .mobile-product-card {
+            padding: 15px;
+            border: 1px solid #e8ebf1;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .mobile-product-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .mobile-product-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            font-size: 12px;
+        }
+
+        .mobile-product-info span {
+            display: block;
+            color: #8a93a3;
+            margin-bottom: 3px;
+        }
+
+        .mobile-product-action {
+            margin-top: 13px;
+        }
+
+        .mobile-product-action .edit-link {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="products-page">
+
+    <div class="products-header">
+        <div>
+            <h1>Ürünler</h1>
+            <p>Satışlarda kullanılacak ürün kartlarını yönetin.</p>
+        </div>
+
+        <a asp-controller="Products"
+           asp-action="Create"
+           class="btn-new-product">
+            + Yeni Ürün
+        </a>
+    </div>
+
+    <div class="product-summary">
+        <div class="summary-card">
+            <div class="summary-label">Toplam Ürün</div>
+            <div class="summary-value">@Model.Count()</div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">Aktif Ürün</div>
+            <div class="summary-value">@Model.Count(x => x.IsActive)</div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-label">Pasif Ürün</div>
+            <div class="summary-value">@Model.Count(x => !x.IsActive)</div>
+        </div>
+    </div>
+
+    <div class="products-panel">
+
+        <div class="products-panel-header">
+            Ürün Listesi
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="empty-products">
+                <div class="empty-products-title">
+                    Henüz ürün bulunmuyor
+                </div>
+
+                <div class="empty-products-text">
+                    İlk ürününüzü eklemek için “Yeni Ürün” butonunu kullanabilirsiniz.
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="products-table-wrap">
+                <table class="products-table">
+                    <thead>
+                        <tr>
+                            <th>Ürün</th>
+                            <th>Kategori</th>
+                            <th>Ambalaj</th>
+                            <th>Koli İçi</th>
+                            <th>Satış Fiyatı</th>
+                            <th>KDV</th>
+                            <th>Durum</th>
+                            <th>İşlem</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var product in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="product-name">@product.Name</div>
+
+                                    @if (!string.IsNullOrWhiteSpace(product.ProductCode))
+                                    {
+                                        <div class="product-code">
+                                            @product.ProductCode
+                                        </div>
+                                    }
+                                </td>
+
+                                <td>@(product.Category ?? "-")</td>
+
+                                <td>@(product.PackageSize ?? "-")</td>
+
+                                <td>
+                                    @(product.UnitsPerCase.HasValue
+                                        ? product.UnitsPerCase.Value.ToString()
+                                        : "-")
+                                </td>
+
+                                <td>
+                                    @product.SalePrice.ToString("N2") TL
+                                </td>
+
+                                <td>
+                                    %@product.VatRate.ToString("N0")
+                                </td>
+
+                                <td>
+                                    @if (product.IsActive)
+                                    {
+                                        <span class="status-badge status-active">
+                                            Aktif
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-badge status-passive">
+                                            Pasif
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <a asp-controller="Products"
+                                       asp-action="Edit"
+                                       asp-route-id="@product.Id"
+                                       class="edit-link">
+                                        Düzenle
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mobile-product-list">
+                @foreach (var product in Model)
+                {
+                    <div class="mobile-product-card">
+
+                        <div class="mobile-product-top">
+                            <div>
+                                <div class="product-name">@product.Name</div>
+
+                                @if (!string.IsNullOrWhiteSpace(product.ProductCode))
+                                {
+                                    <div class="product-code">
+                                        @product.ProductCode
+                                    </div>
+                                }
+                            </div>
+
+                            @if (product.IsActive)
+                            {
+                                <span class="status-badge status-active">Aktif</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-passive">Pasif</span>
+                            }
+                        </div>
+
+                        <div class="mobile-product-info">
+
+                            <div>
+                                <span>Kategori</span>
+                                @(product.Category ?? "-")
+                            </div>
+
+                            <div>
+                                <span>Ambalaj</span>
+                                @(product.PackageSize ?? "-")
+                            </div>
+
+                            <div>
+                                <span>Koli İçi</span>
+                                @(product.UnitsPerCase.HasValue
+                                    ? product.UnitsPerCase.Value.ToString()
+                                    : "-")
+                            </div>
+
+                            <div>
+                                <span>Satış Fiyatı</span>
+                                @product.SalePrice.ToString("N2") TL
+                            </div>
+
+                            <div>
+                                <span>KDV</span>
+                                %@product.VatRate.ToString("N0")
+                            </div>
+
+                        </div>
+
+                        <div class="mobile-product-action">
+                            <a asp-controller="Products"
+                               asp-action="Edit"
+                               asp-route-id="@product.Id"
+                               class="edit-link">
+                                Düzenle
+                            </a>
+                        </div>
+
+                    </div>
+                }
+            </div>
+        }
+
+    </div>
+
+</div>

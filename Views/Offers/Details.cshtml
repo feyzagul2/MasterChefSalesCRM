@@ -1,0 +1,495 @@
+@model MasterChefSalesCRM.Models.Offer
+@using MasterChefSalesCRM.Models
+
+@{
+    ViewData["Title"] = "Teklif Detayı";
+
+    var items = ViewBag.Items as List<OfferItem> ?? new List<OfferItem>();
+}
+
+<div class="offer-details-page">
+
+    <div class="details-header">
+
+        <div>
+            <a asp-controller="Offers"
+               asp-action="Index"
+               class="back-link">
+                <i class="bi bi-arrow-left"></i>
+                Tekliflere Dön
+            </a>
+
+            <h1>Teklif Detayı</h1>
+
+            <p>
+                @Model.OfferNumber
+            </p>
+        </div>
+
+        <div class="status-badge">
+            @Model.Status
+        </div>
+
+    </div>
+
+
+    <div class="details-grid">
+
+        <div class="detail-panel">
+
+            <div class="panel-title">
+                <div class="title-icon">
+                    <i class="bi bi-building"></i>
+                </div>
+
+                <div>
+                    <h2>Firma Bilgileri</h2>
+                    <p>Teklifin hazırlandığı firma</p>
+                </div>
+            </div>
+
+            <div class="info-grid">
+
+                <div class="info-item">
+                    <span>İşletme</span>
+                    <strong>@Model.BusinessName</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Kategori</span>
+                    <strong>
+                        @(string.IsNullOrWhiteSpace(Model.Category)
+                            ? "-"
+                            : Model.Category)
+                    </strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Şehir / İlçe</span>
+                    <strong>
+                        @(string.IsNullOrWhiteSpace(Model.City)
+                            ? "-"
+                            : Model.City)
+
+                        @if (!string.IsNullOrWhiteSpace(Model.District))
+                        {
+                            <text> / @Model.District</text>
+                        }
+                    </strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Telefon</span>
+                    <strong>
+                        @(string.IsNullOrWhiteSpace(Model.Phone)
+                            ? "-"
+                            : Model.Phone)
+                    </strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Sorumlu</span>
+                    <strong>
+                        @(string.IsNullOrWhiteSpace(Model.ResponsiblePerson)
+                            ? "-"
+                            : Model.ResponsiblePerson)
+                    </strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Satış Temsilcisi</span>
+                    <strong>
+                        @(string.IsNullOrWhiteSpace(Model.SalesRepresentative)
+                            ? "-"
+                            : Model.SalesRepresentative)
+                    </strong>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="detail-panel">
+
+            <div class="panel-title">
+                <div class="title-icon">
+                    <i class="bi bi-file-earmark-text"></i>
+                </div>
+
+                <div>
+                    <h2>Teklif Bilgileri</h2>
+                    <p>Tarih ve geçerlilik bilgileri</p>
+                </div>
+            </div>
+
+            <div class="info-grid">
+
+                <div class="info-item">
+                    <span>Teklif No</span>
+                    <strong>@Model.OfferNumber</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Oluşturma Tarihi</span>
+                    <strong>@Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Geçerlilik Tarihi</span>
+                    <strong>
+                        @(Model.ValidUntil.HasValue
+                            ? Model.ValidUntil.Value.ToString("dd.MM.yyyy")
+                            : "-")
+                    </strong>
+                </div>
+
+                <div class="info-item">
+                    <span>Durum</span>
+                    <strong>@Model.Status</strong>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="detail-panel products-panel">
+
+        <div class="panel-title">
+            <div class="title-icon">
+                <i class="bi bi-box-seam"></i>
+            </div>
+
+            <div>
+                <h2>Teklif Ürünleri</h2>
+                <p>@items.Count ürün kalemi</p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="crm-table">
+
+                <thead>
+                    <tr>
+                        <th>Ürün</th>
+                        <th>Ambalaj</th>
+                        <th>Miktar</th>
+                        <th>Birim Fiyat</th>
+                        <th>İskonto</th>
+                        <th>KDV</th>
+                        <th>Toplam</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var item in items)
+                    {
+                        <tr>
+
+                            <td>
+                                <strong>@item.ProductName</strong>
+                            </td>
+
+                            <td>
+                                @(string.IsNullOrWhiteSpace(item.PackageSize)
+                                    ? "-"
+                                    : item.PackageSize)
+                            </td>
+
+                            <td>
+                                @item.Quantity.ToString("N2")
+                            </td>
+
+                            <td>
+                                @item.UnitPrice.ToString("N2") ₺
+                            </td>
+
+                            <td>
+                                %@item.DiscountRate.ToString("N2")
+                            </td>
+
+                            <td>
+                                %@item.VatRate.ToString("N2")
+                            </td>
+
+                            <td>
+                                <strong>
+                                    @item.TotalAmount.ToString("N2") ₺
+                                </strong>
+                            </td>
+
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <div class="offer-totals">
+
+            <div>
+                <span>Ara Toplam</span>
+                <strong>@Model.SubTotal.ToString("N2") ₺</strong>
+            </div>
+
+            <div>
+                <span>İskonto</span>
+                <strong>- @Model.DiscountAmount.ToString("N2") ₺</strong>
+            </div>
+
+            <div>
+                <span>KDV</span>
+                <strong>@Model.VatAmount.ToString("N2") ₺</strong>
+            </div>
+
+            <div class="grand-total">
+                <span>Genel Toplam</span>
+                <strong>@Model.TotalAmount.ToString("N2") ₺</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    @if (!string.IsNullOrWhiteSpace(Model.Notes))
+    {
+        <div class="detail-panel notes-panel">
+
+            <div class="panel-title">
+                <div class="title-icon">
+                    <i class="bi bi-sticky"></i>
+                </div>
+
+                <div>
+                    <h2>Notlar</h2>
+                </div>
+            </div>
+
+            <p>@Model.Notes</p>
+
+        </div>
+    }
+
+</div>
+
+
+<style>
+
+    .offer-details-page {
+        width: 100%;
+        max-width: 1500px;
+        margin: 0 auto;
+    }
+
+    .details-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 20px;
+        margin-bottom: 24px;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 14px;
+        text-decoration: none;
+        font-weight: 700;
+        color: #64748b;
+    }
+
+    .details-header h1 {
+        margin: 0;
+        font-size: 30px;
+        font-weight: 800;
+        color: #0f172a;
+    }
+
+    .details-header p {
+        margin: 6px 0 0;
+        color: #64748b;
+    }
+
+    .status-badge {
+        padding: 9px 15px;
+        border-radius: 999px;
+        background: #f1f5f9;
+        color: #334155;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .detail-panel {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 22px;
+    }
+
+    .panel-title {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .title-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f1f5f9;
+        color: #0f172a;
+        font-size: 18px;
+        flex: 0 0 auto;
+    }
+
+    .panel-title h2 {
+        margin: 0;
+        font-size: 17px;
+        color: #0f172a;
+    }
+
+    .panel-title p {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: #94a3b8;
+    }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+    }
+
+    .info-item {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-width: 0;
+    }
+
+    .info-item span {
+        font-size: 12px;
+        color: #94a3b8;
+        font-weight: 700;
+    }
+
+    .info-item strong {
+        color: #0f172a;
+        font-size: 14px;
+        overflow-wrap: anywhere;
+    }
+
+    .products-panel {
+        margin-bottom: 20px;
+    }
+
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .offer-totals {
+        width: min(100%, 390px);
+        margin-left: auto;
+        margin-top: 24px;
+        border-top: 1px solid #e2e8f0;
+        padding-top: 14px;
+    }
+
+    .offer-totals > div {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 8px 0;
+        color: #64748b;
+    }
+
+    .offer-totals strong {
+        color: #0f172a;
+    }
+
+    .offer-totals .grand-total {
+        margin-top: 7px;
+        padding-top: 15px;
+        border-top: 1px solid #e2e8f0;
+        font-size: 17px;
+        font-weight: 800;
+        color: #0f172a;
+    }
+
+    .offer-totals .grand-total strong {
+        font-size: 20px;
+    }
+
+    .notes-panel p {
+        margin: 0;
+        color: #475569;
+        line-height: 1.7;
+        white-space: pre-wrap;
+    }
+
+    @@media (max-width: 900px) {
+
+        .details-grid {
+            grid-template-columns: 1fr;
+        }
+
+    }
+
+    @@media (max-width: 700px) {
+
+        .offer-details-page {
+            overflow-x: hidden;
+        }
+
+        .details-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .details-header h1 {
+            font-size: 25px;
+        }
+
+        .detail-panel {
+            padding: 16px;
+            border-radius: 14px;
+        }
+
+        .info-grid {
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .offer-totals {
+            width: 100%;
+        }
+
+        .crm-table {
+            min-width: 720px;
+        }
+
+    }
+
+</style>

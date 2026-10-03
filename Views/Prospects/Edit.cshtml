@@ -1,0 +1,240 @@
+@model MasterChefSalesCRM.Models.Prospect
+
+@{
+    ViewData["Title"] = "Potansiyel Müşteri Düzenle";
+}
+
+<link rel="stylesheet" href="~/css/pages/prospects.css" />
+
+<div class="prospects-page">
+
+    <div class="prospects-heading">
+
+    <div>
+        <a asp-controller="Prospects"
+           asp-action="Details"
+           asp-route-id="@Model.Id"
+           style="
+                display:inline-flex;
+                align-items:center;
+                gap:7px;
+                margin-bottom:12px;
+                color:#475467;
+                text-decoration:none;
+                font-size:14px;
+                font-weight:600;
+           ">
+            <i class="bi bi-arrow-left"></i>
+            Müşteri Detayına Geri Dön
+        </a>
+
+        <h1>Potansiyel Müşteriyi Düzenle</h1>
+        <p>@Model.BusinessName</p>
+    </div>
+
+</div>
+
+
+    <div class="prospects-panel">
+
+        <div class="prospects-panel-header">
+            <div>
+                <h2>İşletme Bilgileri</h2>
+                <p>Potansiyel müşteri bilgilerini güncelleyin.</p>
+            </div>
+        </div>
+
+
+        <form asp-controller="Prospects"
+              asp-action="Edit"
+              asp-route-id="@Model.Id"
+              method="post"
+              style="padding:24px;">
+
+            @Html.AntiForgeryToken()
+
+            <input asp-for="Id" type="hidden" />
+
+
+            <div asp-validation-summary="ModelOnly"
+                 style="color:#d92d20;margin-bottom:18px;">
+            </div>
+
+
+            <div style="
+                display:grid;
+                grid-template-columns:repeat(2, minmax(0, 1fr));
+                gap:20px;
+            ">
+
+                <div>
+                    <label asp-for="BusinessName"
+                           style="display:block;margin-bottom:7px;font-weight:600;">
+                        İşletme Adı *
+                    </label>
+
+                    <input asp-for="BusinessName"
+                           class="form-control"
+                           style="width:100%;" />
+
+                    <span asp-validation-for="BusinessName"
+                          style="color:#d92d20;font-size:12px;">
+                    </span>
+                </div>
+
+
+                <div>
+                    <label asp-for="Category"
+                           style="display:block;margin-bottom:7px;font-weight:600;">
+                        Kategori
+                    </label>
+
+                    <input asp-for="Category"
+                           class="form-control"
+                           style="width:100%;" />
+                </div>
+
+
+                <div>
+                    <label asp-for="City"
+                           style="display:block;margin-bottom:7px;font-weight:600;">
+                        İl
+                    </label>
+
+                    <input asp-for="City"
+                           class="form-control"
+                           style="width:100%;" />
+                </div>
+
+
+                <div>
+                    <label asp-for="District"
+                           style="display:block;margin-bottom:7px;font-weight:600;">
+                        İlçe
+                    </label>
+
+                    <input asp-for="District"
+                           class="form-control"
+                           style="width:100%;" />
+                </div>
+
+
+                <div>
+                    <label asp-for="Phone"
+                           style="display:block;margin-bottom:7px;font-weight:600;">
+                        Telefon
+                    </label>
+
+                    <input asp-for="Phone"
+                           class="form-control"
+                           style="width:100%;" />
+                </div>
+
+
+                <div>
+                    <label asp-for="WhatsApp"
+                           style="display:block;margin-bottom:7px;font-weight:600;">
+                        WhatsApp
+                    </label>
+
+                    <input asp-for="WhatsApp"
+                           class="form-control"
+                           style="width:100%;" />
+                </div>
+
+
+                <div>
+                    <label asp-for="Status"
+                           style="display:block;margin-bottom:7px;font-weight:600;">
+                        Durum
+                    </label>
+
+                    <select asp-for="Status"
+                            class="form-control"
+                            style="width:100%;">
+
+                        <option value="Yeni">Yeni</option>
+                        <option value="Aranacak">Aranacak</option>
+                        <option value="Arandı">Arandı</option>
+                        <option value="İlgileniyor">İlgileniyor</option>
+                        <option value="Teklif Gönderildi">Teklif Gönderildi</option>
+                        <option value="Müşteri Oldu">Müşteri Oldu</option>
+                        <option value="Olumsuz">Olumsuz</option>
+
+                    </select>
+                </div>
+
+
+                <div>
+                    <label asp-for="ResponsiblePerson"
+                           style="display:block;margin-bottom:7px;font-weight:600;">
+                        Sorumlu
+                    </label>
+
+                    <input asp-for="ResponsiblePerson"
+                           class="form-control"
+                           style="width:100%;" />
+                </div>
+
+
+                <div style="grid-column:1 / -1;">
+                    <label asp-for="Address"
+                           style="display:block;margin-bottom:7px;font-weight:600;">
+                        Adres
+                    </label>
+
+                    <textarea asp-for="Address"
+                              rows="3"
+                              class="form-control"
+                              style="width:100%;"></textarea>
+                </div>
+
+
+                <div style="grid-column:1 / -1;">
+                    <label asp-for="Notes"
+                           style="display:block;margin-bottom:7px;font-weight:600;">
+                        Notlar
+                    </label>
+
+                    <textarea asp-for="Notes"
+                              rows="5"
+                              class="form-control"
+                              style="width:100%;"></textarea>
+                </div>
+
+            </div>
+
+
+            <div style="
+                display:flex;
+                justify-content:flex-end;
+                gap:10px;
+                margin-top:24px;
+            ">
+
+                <a asp-controller="Prospects"
+                   asp-action="Details"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-light">
+                    Vazgeç
+                </a>
+
+                <button type="submit"
+                        class="prospect-add-button"
+                        style="border:0;">
+                    <i class="bi bi-check-lg"></i>
+                    Değişiklikleri Kaydet
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

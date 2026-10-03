@@ -1,0 +1,38 @@
+# .NET derleme dosyaları
+bin/
+obj/
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Yerel veritabanı - gerçek CRM verileri GitHub'a gitmesin
+*.db
+*.db-shm
+*.db-wal
+
+# Log dosyaları
+*.log
+logs/
+
+# Geçici dosyalar
+*.tmp
+*.temp
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db
+
+# Gizli ayarlar / API anahtarları
+.env
+.env.*
+appsettings.Development.json
+
+# NuGet
+*.nupkg
+packages/
+
+# Yayın çıktıları
+publish/

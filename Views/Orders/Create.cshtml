@@ -1,0 +1,652 @@
+@model MasterChefSalesCRM.Models.Order
+
+@using MasterChefSalesCRM.Models
+
+@{
+    ViewData["Title"] = "Yeni Sipariş";
+
+    var customers = ViewBag.Customers as List<Customer> ?? new List<Customer>();
+    var products = ViewBag.Products as List<Product> ?? new List<Product>();
+}
+
+<style>
+    .order-create-page {
+        width: 100%;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding-bottom: 40px;
+    }
+
+    .order-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 18px;
+        color: #667085;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .order-back:hover {
+        color: #101828;
+    }
+
+    .order-page-header {
+        margin-bottom: 24px;
+    }
+
+    .order-page-header h1 {
+        margin: 0 0 6px;
+        color: #101828;
+        font-size: 28px;
+        font-weight: 800;
+    }
+
+    .order-page-header p {
+        margin: 0;
+        color: #667085;
+        font-size: 14px;
+    }
+
+    .order-card {
+        background: #fff;
+        border: 1px solid #eaecf0;
+        border-radius: 16px;
+        padding: 22px;
+        margin-bottom: 18px;
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .04);
+    }
+
+    .order-card-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 18px;
+        color: #101828;
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+    .order-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .order-field {
+        min-width: 0;
+    }
+
+    .order-field.full {
+        grid-column: 1 / -1;
+    }
+
+    .order-field label {
+        display: block;
+        margin-bottom: 7px;
+        color: #344054;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .order-field input,
+    .order-field select,
+    .order-field textarea {
+        width: 100%;
+        box-sizing: border-box;
+        border: 1px solid #d0d5dd;
+        border-radius: 9px;
+        background: #fff;
+        padding: 11px 12px;
+        color: #101828;
+        font: inherit;
+        outline: none;
+    }
+
+    .order-field input:focus,
+    .order-field select:focus,
+    .order-field textarea:focus {
+        border-color: #98a2b3;
+        box-shadow: 0 0 0 3px rgba(152, 162, 179, .15);
+    }
+
+    .product-toolbar {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(120px, 160px) auto;
+        gap: 12px;
+        align-items: end;
+    }
+
+    .add-product-button {
+        min-height: 43px;
+        border: 0;
+        border-radius: 9px;
+        padding: 0 18px;
+        background: #172033;
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .add-product-button:hover {
+        opacity: .92;
+    }
+
+    .order-empty {
+        margin-top: 18px;
+        border: 1px dashed #d0d5dd;
+        border-radius: 12px;
+        padding: 28px 18px;
+        text-align: center;
+        color: #667085;
+        font-size: 14px;
+    }
+
+    .order-total-box {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 20px;
+    }
+
+    .order-total {
+        width: min(100%, 360px);
+        background: #f9fafb;
+        border-radius: 12px;
+        padding: 18px;
+    }
+
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 6px 0;
+        color: #475467;
+        font-size: 14px;
+    }
+
+    .total-row.grand-total {
+        margin-top: 8px;
+        padding-top: 14px;
+        border-top: 1px solid #eaecf0;
+        color: #101828;
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+    .order-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .cancel-button,
+    .save-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 43px;
+        border-radius: 9px;
+        padding: 0 20px;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .cancel-button {
+        border: 1px solid #d0d5dd;
+        background: #fff;
+        color: #344054;
+    }
+
+    .save-button {
+        border: 0;
+        background: #172033;
+        color: #fff;
+        cursor: pointer;
+    }
+
+    .save-button:disabled {
+        opacity: .45;
+        cursor: not-allowed;
+    }
+
+    @@media (max-width: 700px) {
+        .order-create-page {
+            max-width: 100%;
+        }
+
+        .order-page-header h1 {
+            font-size: 23px;
+        }
+
+        .order-card {
+            padding: 16px;
+            border-radius: 13px;
+        }
+
+        .order-form-grid,
+        .product-toolbar {
+            grid-template-columns: 1fr;
+        }
+
+        .order-field.full {
+            grid-column: auto;
+        }
+
+        .add-product-button {
+            width: 100%;
+        }
+
+        .order-actions {
+            flex-direction: column-reverse;
+        }
+
+        .cancel-button,
+        .save-button {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+<div class="order-create-page">
+
+    <a asp-controller="Customers"
+       asp-action="Index"
+       class="order-back">
+        <i class="bi bi-arrow-left"></i>
+        Müşterilere Dön
+    </a>
+
+    <div class="order-page-header">
+        <h1>Yeni Sipariş</h1>
+        <p>Müşteriyi ve siparişe eklenecek ürünleri seçin.</p>
+    </div>
+
+    <form asp-controller="Orders"
+      asp-action="Create"
+      method="post"
+      id="orderForm">
+
+
+    @Html.AntiForgeryToken()
+       <input type="hidden"
+       name="opportunityId"
+       value="@ViewBag.OpportunityId" />
+        <div class="order-card">
+
+            <div class="order-card-title">
+                <i class="bi bi-person"></i>
+                Müşteri Bilgileri
+            </div>
+
+            <div class="order-form-grid">
+
+                <div class="order-field full">
+                    <label asp-for="CustomerId">Müşteri</label>
+
+                        <select asp-for="CustomerId"
+                id="customerSelect"
+                required>
+            <option value="0">Müşteri seçin</option>
+
+            @foreach (var customer in customers)
+            {
+                <option value="@customer.Id">
+                @customer.BusinessName
+                </option>
+            }
+        </select>
+                </div>
+
+                <div class="order-field">
+                    <label asp-for="OrderDate">Sipariş Tarihi</label>
+
+                    <input asp-for="OrderDate"
+                           type="datetime-local"
+                           asp-format="{0:yyyy-MM-ddTHH:mm}" />
+                </div>
+
+                <div class="order-field">
+                    <label asp-for="PaymentTerm">Ödeme Şekli / Vade</label>
+
+                    <input asp-for="PaymentTerm"
+                           placeholder="Örn: Peşin, 30 gün..." />
+                </div>
+
+                <div class="order-field full">
+                    <label asp-for="Notes">Sipariş Notu</label>
+
+                    <textarea asp-for="Notes"
+                              rows="3"
+                              placeholder="Siparişle ilgili not..."></textarea>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="order-card">
+
+            <div class="order-card-title">
+                <i class="bi bi-box-seam"></i>
+                Sipariş Ürünleri
+            </div>
+
+            <div class="product-toolbar">
+
+                <div class="order-field">
+                    <label>Ürün</label>
+
+                    <select id="productSelect">
+                        <option value="">Ürün seçin</option>
+
+                        @foreach (var product in products)
+                        {
+                            <option value="@product.Id"
+                                    data-name="@product.Name"
+                                    data-price="@product.SalePrice.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                    data-vat="@product.VatRate.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                                @product.Name
+                                @if (!string.IsNullOrWhiteSpace(product.PackageSize))
+                                {
+                                    <text> - @product.PackageSize</text>
+                                }
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="order-field">
+                    <label>Miktar</label>
+
+                   <input id="productQuantity"
+                    type="number"
+                    min="1"
+                    step="1"
+                    value="1" />
+                </div>
+
+                <button type="button"
+                        class="add-product-button"
+                        id="addProductButton">
+                    <i class="bi bi-plus-lg"></i>
+                    Ürün Ekle
+                </button>
+
+            </div>
+
+            <div class="order-empty" id="orderEmptyState">
+                Henüz siparişe ürün eklenmedi.
+            </div>
+
+            <div class="order-total-box">
+
+                <div class="order-total">
+
+                    <div class="total-row">
+                        <span>Ara Toplam</span>
+                        <strong id="subTotalText">0,00 TL</strong>
+                    </div>
+
+                    <div class="total-row">
+                        <span>KDV</span>
+                        <strong id="vatTotalText">0,00 TL</strong>
+                    </div>
+
+                    <div class="total-row grand-total">
+                        <span>Genel Toplam</span>
+                        <span id="grandTotalText">0,00 TL</span>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="order-actions">
+
+            <a asp-controller="Customers"
+               asp-action="Index"
+               class="cancel-button">
+                Vazgeç
+            </a>
+
+            <button type="submit"
+            class="save-button"
+            id="saveOrderButton">
+                <i class="bi bi-check-lg"></i>
+                Siparişi Kaydet
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+<script>
+    const productSelect = document.getElementById("productSelect");
+    const quantityInput = document.getElementById("productQuantity");
+    const addProductButton = document.getElementById("addProductButton");
+    const emptyState = document.getElementById("orderEmptyState");
+
+    const subTotalText = document.getElementById("subTotalText");
+    const vatTotalText = document.getElementById("vatTotalText");
+    const grandTotalText = document.getElementById("grandTotalText");
+
+    const orderItems = [];
+
+    function formatMoney(value) {
+        return value.toLocaleString("tr-TR", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        }) + " TL";
+    }
+
+    addProductButton.addEventListener("click", function () {
+
+        const selectedOption =
+            productSelect.options[productSelect.selectedIndex];
+
+        if (!selectedOption || !selectedOption.value) {
+            alert("Lütfen bir ürün seçin.");
+            return;
+        }
+
+        const quantity =
+            parseFloat(quantityInput.value);
+
+        if (!quantity || quantity <= 0) {
+            alert("Lütfen geçerli bir miktar girin.");
+            return;
+        }
+
+        const productId =
+            parseInt(selectedOption.value);
+
+        const productName =
+            selectedOption.dataset.name;
+
+        const unitPrice =
+            parseFloat(selectedOption.dataset.price || "0");
+
+        const vatRate =
+            parseFloat(selectedOption.dataset.vat || "0");
+
+        const subTotal =
+            quantity * unitPrice;
+
+        const vatAmount =
+            subTotal * (vatRate / 100);
+
+        const totalAmount =
+            subTotal + vatAmount;
+
+        orderItems.push({
+            productId,
+            productName,
+            quantity,
+            unitPrice,
+            vatRate,
+            subTotal,
+            vatAmount,
+            totalAmount
+        });
+
+        renderOrderItems();
+
+        productSelect.value = "";
+        quantityInput.value = "1";
+    });
+
+
+    function renderOrderItems() {
+
+        let container =
+            document.getElementById("orderItemsContainer");
+
+        if (!container) {
+
+            container = document.createElement("div");
+
+            container.id = "orderItemsContainer";
+
+            container.style.marginTop = "18px";
+
+            emptyState.insertAdjacentElement(
+                "afterend",
+                container
+            );
+        }
+
+        container.innerHTML = "";
+
+        if (orderItems.length === 0) {
+
+            emptyState.style.display = "block";
+            updateTotals();
+            return;
+        }
+
+        emptyState.style.display = "none";
+
+
+        orderItems.forEach(function (item, index) {
+
+            const row =
+                document.createElement("div");
+
+            row.style.display = "grid";
+            row.style.gridTemplateColumns =
+                "minmax(0,1fr) 100px 130px 130px 45px";
+
+            row.style.gap = "12px";
+            row.style.alignItems = "center";
+            row.style.padding = "14px";
+            row.style.marginBottom = "8px";
+            row.style.border = "1px solid #eaecf0";
+            row.style.borderRadius = "10px";
+            row.style.background = "#fff";
+
+
+            row.innerHTML = `
+                <div>
+                    <strong>${escapeHtml(item.productName)}</strong>
+                    <div style="font-size:12px;color:#667085;margin-top:3px;">
+                        KDV %${item.vatRate}
+                    </div>
+                </div>
+
+                <div>
+                    ${item.quantity}
+                </div>
+
+                <div>
+                    ${formatMoney(item.unitPrice)}
+                </div>
+
+                <div>
+                    <strong>${formatMoney(item.totalAmount)}</strong>
+                </div>
+
+                <button type="button"
+                        onclick="removeOrderItem(${index})"
+                        title="Ürünü kaldır"
+                        style="
+                            width:38px;
+                            height:38px;
+                            border:1px solid #fecdca;
+                            border-radius:8px;
+                            background:#fff;
+                            color:#d92d20;
+                            cursor:pointer;
+                        ">
+                    <i class="bi bi-trash"></i>
+                </button>
+            `;
+
+                // Controller'a gönderilecek gerçek sipariş verileri
+            row.insertAdjacentHTML("beforeend", `
+                <input type="hidden"
+                name="items[${index}].ProductId"
+                value="${item.productId}" />
+
+                <input type="hidden"
+                name="items[${index}].Quantity"
+                value="${item.quantity}" />
+            `);
+
+            container.appendChild(row);
+        });
+
+        updateTotals();
+    }
+
+
+    function removeOrderItem(index) {
+
+        orderItems.splice(index, 1);
+
+        renderOrderItems();
+    }
+
+
+    function updateTotals() {
+
+        let subTotal = 0;
+        let vatTotal = 0;
+        let grandTotal = 0;
+
+        orderItems.forEach(function (item) {
+            subTotal += item.subTotal;
+            vatTotal += item.vatAmount;
+            grandTotal += item.totalAmount;
+        });
+
+        subTotalText.textContent =
+            formatMoney(subTotal);
+
+        vatTotalText.textContent =
+            formatMoney(vatTotal);
+
+        grandTotalText.textContent =
+            formatMoney(grandTotal);
+    }
+
+
+    function escapeHtml(value) {
+
+        const div =
+            document.createElement("div");
+
+        div.textContent =
+            value ?? "";
+
+        return div.innerHTML;
+    }
+</script>

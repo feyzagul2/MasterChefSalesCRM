@@ -1,0 +1,30 @@
+﻿bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Gerçek CRM veritabani
+*.db
+*.db-shm
+*.db-wal
+
+# Gizli ve yerel ayarlar
+.env
+.env.*
+appsettings.Development.json
+
+# Log ve gecici dosyalar
+*.log
+logs/
+*.tmp
+*.temp
+
+# NuGet / publish
+*.nupkg
+packages/
+publish/
+
+.DS_Store
+Thumbs.db

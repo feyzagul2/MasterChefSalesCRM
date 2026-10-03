@@ -1,0 +1,537 @@
+@model MasterChefSalesCRM.Models.Order
+@using MasterChefSalesCRM.Models
+
+@{
+    ViewData["Title"] = "Sipariş Detayı";
+
+    var items = ViewBag.OrderItems as List<OrderItem>
+                ?? new List<OrderItem>();
+}
+
+<style>
+    .order-details-page {
+        width: 100%;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding-bottom: 40px;
+    }
+
+    .order-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-bottom: 18px;
+        color: #667085;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .order-back:hover {
+        color: #101828;
+    }
+
+    .details-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 20px;
+        margin-bottom: 24px;
+    }
+
+    .details-header h1 {
+        margin: 0 0 6px;
+        color: #101828;
+        font-size: 28px;
+        font-weight: 800;
+    }
+
+    .details-header p {
+        margin: 0;
+        color: #667085;
+        font-size: 14px;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 12px;
+        border-radius: 999px;
+        background: #f2f4f7;
+        color: #344054;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        margin-bottom: 18px;
+    }
+
+    .details-card {
+        min-width: 0;
+        background: #fff;
+        border: 1px solid #eaecf0;
+        border-radius: 16px;
+        padding: 22px;
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .04);
+    }
+
+    .card-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 18px;
+        color: #101828;
+        font-size: 17px;
+        font-weight: 800;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 10px 0;
+        border-bottom: 1px solid #f2f4f7;
+    }
+
+    .info-row:last-child {
+        border-bottom: 0;
+    }
+
+    .info-label {
+        color: #667085;
+        font-size: 13px;
+    }
+
+    .info-value {
+        min-width: 0;
+        color: #101828;
+        font-size: 14px;
+        font-weight: 700;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .products-card {
+        background: #fff;
+        border: 1px solid #eaecf0;
+        border-radius: 16px;
+        padding: 22px;
+        margin-bottom: 18px;
+    }
+
+    .products-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .products-table th {
+        padding: 11px 12px;
+        border-bottom: 1px solid #eaecf0;
+        color: #667085;
+        font-size: 12px;
+        font-weight: 700;
+        text-align: left;
+    }
+
+    .products-table td {
+        padding: 14px 12px;
+        border-bottom: 1px solid #f2f4f7;
+        color: #344054;
+        font-size: 14px;
+    }
+
+    .products-table th:not(:first-child),
+    .products-table td:not(:first-child) {
+        text-align: right;
+    }
+
+    .product-name {
+        color: #101828;
+        font-weight: 700;
+    }
+
+    .product-package {
+        margin-top: 3px;
+        color: #667085;
+        font-size: 12px;
+    }
+
+    .order-empty {
+        padding: 28px 16px;
+        border: 1px dashed #d0d5dd;
+        border-radius: 12px;
+        color: #667085;
+        text-align: center;
+        font-size: 14px;
+    }
+
+    .total-area {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 20px;
+    }
+
+    .total-box {
+        width: min(100%, 380px);
+        padding: 18px;
+        border-radius: 12px;
+        background: #f9fafb;
+    }
+
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 6px 0;
+        color: #475467;
+        font-size: 14px;
+    }
+
+    .total-row.grand {
+        margin-top: 8px;
+        padding-top: 14px;
+        border-top: 1px solid #eaecf0;
+        color: #101828;
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+    .notes-card {
+        background: #fff;
+        border: 1px solid #eaecf0;
+        border-radius: 16px;
+        padding: 22px;
+    }
+
+    .notes-text {
+        margin: 0;
+        color: #475467;
+        font-size: 14px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .mobile-products {
+        display: none;
+    }
+
+    @@media (max-width: 700px) {
+        .order-details-page {
+            max-width: 100%;
+        }
+
+        .details-header {
+            flex-direction: column;
+        }
+
+        .details-header h1 {
+            font-size: 23px;
+        }
+
+        .details-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .details-card,
+        .products-card,
+        .notes-card {
+            padding: 16px;
+            border-radius: 13px;
+        }
+
+        .info-row {
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .info-value {
+            text-align: left;
+        }
+
+        .products-table {
+            display: none;
+        }
+
+        .mobile-products {
+            display: block;
+        }
+
+        .mobile-product {
+            padding: 14px 0;
+            border-bottom: 1px solid #eaecf0;
+        }
+
+        .mobile-product:last-child {
+            border-bottom: 0;
+        }
+
+        .mobile-product-top {
+            margin-bottom: 10px;
+        }
+
+        .mobile-product-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .mobile-value {
+            margin-top: 3px;
+            color: #101828;
+            font-weight: 700;
+        }
+    }
+</style>
+
+<div class="order-details-page">
+
+    <a asp-controller="Orders"
+       asp-action="Index"
+       class="order-back">
+        <i class="bi bi-arrow-left"></i>
+        Siparişlere Dön
+    </a>
+
+    <div class="details-header">
+        <div>
+            <h1>Sipariş Detayı</h1>
+
+            <p>
+                Sipariş #@Model.Id
+            </p>
+        </div>
+
+        <span class="status-badge">
+            @Model.Status
+        </span>
+    </div>
+
+    <div class="details-grid">
+
+        <div class="details-card">
+            <div class="card-title">
+                <i class="bi bi-person"></i>
+                Müşteri
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Müşteri</span>
+                <span class="info-value">
+                    @(Model.Customer?.BusinessName ?? "-")
+                </span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Sipariş Tarihi</span>
+                <span class="info-value">
+                    @Model.OrderDate.ToString("dd.MM.yyyy HH:mm")
+                </span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Sipariş No</span>
+                <span class="info-value">
+                    @(string.IsNullOrWhiteSpace(Model.OrderNumber)
+                        ? "-"
+                        : Model.OrderNumber)
+                </span>
+            </div>
+        </div>
+
+        <div class="details-card">
+            <div class="card-title">
+                <i class="bi bi-credit-card"></i>
+                Ödeme
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Ödeme Şekli / Vade</span>
+                <span class="info-value">
+                    @(string.IsNullOrWhiteSpace(Model.PaymentTerm)
+                        ? "-"
+                        : Model.PaymentTerm)
+                </span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Ödeme Durumu</span>
+                <span class="info-value">
+                    @Model.PaymentStatus
+                </span>
+            </div>
+
+            <div class="info-row">
+                <span class="info-label">Sipariş Durumu</span>
+                <span class="info-value">
+                    @Model.Status
+                </span>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="products-card">
+
+        <div class="card-title">
+            <i class="bi bi-box-seam"></i>
+            Sipariş Ürünleri
+        </div>
+
+        @if (items.Count == 0)
+        {
+            <div class="order-empty">
+                Bu siparişe ait ürün bulunamadı.
+            </div>
+        }
+        else
+        {
+            <table class="products-table">
+                <thead>
+                    <tr>
+                        <th>Ürün</th>
+                        <th>Miktar</th>
+                        <th>Birim Fiyat</th>
+                        <th>KDV</th>
+                        <th>Toplam</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in items)
+                    {
+                        <tr>
+                            <td>
+                                <div class="product-name">
+                                    @item.ProductName
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(item.PackageSize))
+                                {
+                                    <div class="product-package">
+                                        @item.PackageSize
+                                    </div>
+                                }
+                            </td>
+
+                            <td>
+                                @item.Quantity.ToString("0.##")
+                            </td>
+
+                            <td>
+                                @item.UnitPrice.ToString("N2") TL
+                            </td>
+
+                            <td>
+                                %@item.VatRate.ToString("0.##")
+                            </td>
+
+                            <td>
+                                <strong>
+                                    @item.TotalAmount.ToString("N2") TL
+                                </strong>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div class="mobile-products">
+                @foreach (var item in items)
+                {
+                    <div class="mobile-product">
+
+                        <div class="mobile-product-top">
+                            <div class="product-name">
+                                @item.ProductName
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(item.PackageSize))
+                            {
+                                <div class="product-package">
+                                    @item.PackageSize
+                                </div>
+                            }
+                        </div>
+
+                        <div class="mobile-product-grid">
+                            <div>
+                                <div class="info-label">Miktar</div>
+                                <div class="mobile-value">
+                                    @item.Quantity.ToString("0.##")
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="info-label">Birim Fiyat</div>
+                                <div class="mobile-value">
+                                    @item.UnitPrice.ToString("N2") TL
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="info-label">KDV</div>
+                                <div class="mobile-value">
+                                    %@item.VatRate.ToString("0.##")
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="info-label">Toplam</div>
+                                <div class="mobile-value">
+                                    @item.TotalAmount.ToString("N2") TL
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                }
+            </div>
+
+           decimal subTotal = items.Sum(x => x.SubTotal);
+           decimal vatTotal = items.Sum(x => x.VatAmount);
+
+            <div class="total-area">
+                <div class="total-box">
+
+                    <div class="total-row">
+                        <span>Ara Toplam</span>
+                        <strong>@subTotal.ToString("N2") TL</strong>
+                    </div>
+
+                    <div class="total-row">
+                        <span>KDV</span>
+                        <strong>@vatTotal.ToString("N2") TL</strong>
+                    </div>
+
+                    <div class="total-row grand">
+                        <span>Genel Toplam</span>
+                        <span>@Model.TotalAmount.ToString("N2") TL</span>
+                    </div>
+
+                </div>
+            </div>
+        }
+
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Notes))
+    {
+        <div class="notes-card">
+
+            <div class="card-title">
+                <i class="bi bi-journal-text"></i>
+                Sipariş Notu
+            </div>
+
+            <p class="notes-text">@Model.Notes</p>
+
+        </div>
+    }
+
+</div>

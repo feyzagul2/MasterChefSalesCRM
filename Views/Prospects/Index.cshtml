@@ -1,0 +1,245 @@
+﻿@model IEnumerable<MasterChefSalesCRM.Models.Prospect>
+
+@{
+    ViewData["Title"] = "Potansiyel Müşteriler";
+    var prospectList = Model?.ToList() ?? new List<MasterChefSalesCRM.Models.Prospect>();
+}
+
+<link rel="stylesheet" href="~/css/pages/prospects.css" />
+
+<div class="prospects-page">
+
+    <!-- SAYFA BAŞLIĞI -->
+    <div class="prospects-heading">
+
+        <div>
+            <h1>Potansiyel Müşteriler</h1>
+            <p>Satış ekibinin ulaşacağı işletmeleri yönetin.</p>
+        </div>
+
+        <a asp-controller="Prospects"
+        asp-action="Create"
+        class="prospect-add-button"
+        style="text-decoration:none;">
+        <i class="bi bi-plus-lg"></i>
+        Yeni Potansiyel Müşteri
+       </a>
+
+    </div>
+
+    <!-- FİLTRELER -->
+    <div class="prospects-filter-panel">
+
+        <div class="prospects-search">
+            <i class="bi bi-search"></i>
+
+            <input type="text"
+                   placeholder="İşletme, telefon veya kategori ara..." />
+        </div>
+
+        <select class="prospect-filter">
+            <option value="">Tüm İller</option>
+        </select>
+
+        <select class="prospect-filter">
+            <option value="">Tüm İlçeler</option>
+        </select>
+
+        <select class="prospect-filter">
+            <option value="">Tüm Durumlar</option>
+        </select>
+
+        <select class="prospect-filter">
+            <option value="">Tüm Sorumlular</option>
+        </select>
+
+    </div>
+
+    <!-- LİSTE PANELİ -->
+    <div class="prospects-panel">
+
+        <div class="prospects-panel-header">
+
+            <div>
+                <h2>Potansiyel Müşteri Listesi</h2>
+                <p>CRM sistemindeki satış adayları</p>
+            </div>
+
+            <span class="prospects-record-count">
+                @prospectList.Count kayıt
+            </span>
+
+        </div>
+
+        <!-- TABLO -->
+        <div class="prospects-table-area">
+
+            <table class="prospects-table">
+
+                <thead>
+                    <tr>
+                        <th>İşletme Adı</th>
+                        <th>Kategori</th>
+                        <th>İl</th>
+                        <th>İlçe</th>
+                        <th>Telefon</th>
+                        <th>WhatsApp</th>
+                        <th>Durum</th>
+                        <th>Sorumlu</th>
+                        <th>Son Görüşme</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @if (prospectList.Count == 0)
+                    {
+                        <tr class="prospects-empty-row">
+                            <td colspan="10">
+                                <div class="prospects-empty-state">
+                                    <i class="bi bi-people"></i>
+                                    <strong>Henüz potansiyel müşteri bulunmuyor</strong>
+                                    <span>
+                                        İşletmeler sisteme eklendiğinde burada görüntülenecek.
+                                    </span>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var prospect in prospectList)
+                        {
+                            <tr>
+                                <td data-label="İşletme Adı">
+                                    @prospect.BusinessName
+                                </td>
+
+                                <td data-label="Kategori">
+                                    @(string.IsNullOrWhiteSpace(prospect.Category) ? "-" : prospect.Category)
+                                </td>
+
+                                <td data-label="İl">
+                                    @(string.IsNullOrWhiteSpace(prospect.City) ? "-" : prospect.City)
+                                </td>
+
+                                <td data-label="İlçe">
+                                    @(string.IsNullOrWhiteSpace(prospect.District) ? "-" : prospect.District)
+                                </td>
+
+                                <td data-label="Telefon">
+                                    @(string.IsNullOrWhiteSpace(prospect.Phone) ? "-" : prospect.Phone)
+                                </td>
+
+                                <td data-label="WhatsApp">
+                                    @(string.IsNullOrWhiteSpace(prospect.WhatsApp) ? "-" : prospect.WhatsApp)
+                                </td>
+
+                                <td data-label="Durum">
+                                    @prospect.Status
+                                </td>
+
+                                <td data-label="Sorumlu">
+                                    @(string.IsNullOrWhiteSpace(prospect.ResponsiblePerson) ? "-" : prospect.ResponsiblePerson)
+                                </td>
+
+                                <td data-label="Son Görüşme">
+                                    @(prospect.LastContactDate.HasValue
+                                        ? prospect.LastContactDate.Value.ToString("dd.MM.yyyy")
+                                        : "-")
+                                </td>
+
+                               <td data-label="İşlem">
+
+                                <div class="prospect-action-menu">
+
+                                <button type="button"
+                                    class="prospect-action-button"
+                                    aria-label="İşlemler"
+                                    aria-expanded="false"
+                                    data-prospect-menu-button>
+                                <i class="bi bi-three-dots"></i>
+                                </button>
+
+                                <div class="prospect-action-dropdown">
+
+                                <a asp-controller="Prospects"
+                                asp-action="Details"
+                                asp-route-id="@prospect.Id"
+                                class="prospect-action-item"
+                                style="text-decoration:none;">
+                                    <i class="bi bi-eye"></i>
+                                    <span>Görüntüle</span>
+                                </a>
+
+                                <a asp-controller="Prospects"
+                                asp-action="Edit"
+                                asp-route-id="@prospect.Id"
+                                class="prospect-action-item"
+                                style="text-decoration:none;">
+                                <i class="bi bi-pencil"></i>
+                                <span>Düzenle</span>
+                                </a>
+
+                                <a asp-controller="Prospects"
+                                asp-action="AddInteraction"
+                                asp-route-id="@prospect.Id"
+                                class="prospect-action-item"
+                                style="text-decoration:none;">
+                                    <i class="bi bi-telephone"></i>
+                                    <span>Görüşme Ekle</span>
+                                </a>
+
+                                <button type="button"
+                                        class="prospect-action-item">
+                                    <i class="bi bi-whatsapp"></i>
+                                    <span>WhatsApp</span>
+                                </button>
+
+                             <form asp-controller="Prospects"
+                                asp-action="ConvertToCustomer"
+                                asp-route-id="@prospect.Id"
+                                method="post"
+                                style="margin:0;"
+                                onsubmit="return confirm('Bu potansiyel müşteriyi müşteriye dönüştürmek istediğinize emin misiniz?');">
+
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit"
+                                        class="prospect-action-item">
+                                    <i class="bi bi-person-check"></i>
+                                    <span>Müşteriye Dönüştür</span>
+                                </button>
+
+                            </form>
+
+                                <div class="prospect-action-divider"></div>
+
+                                <button type="button"
+                                        class="prospect-action-item prospect-action-delete">
+                                    <i class="bi bi-trash"></i>
+                                    <span>Sil</span>
+                                </button>
+
+                            </div>
+
+                                </div>
+
+                                </td>
+                                            </tr>
+                                        }
+                                    }
+
+                                    </tbody>
+
+                                </table>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                    @section Scripts {
+    <script src="~/js/pages/prospects.js" asp-append-version="true"></script>
+}

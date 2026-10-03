@@ -1,0 +1,1092 @@
+﻿@model List<MasterChefSalesCRM.Models.Opportunity>
+
+@{
+    ViewData["Title"] = "Satış Fırsatları";
+
+    var stages = new[]
+    {
+        "İlgileniyor",
+        "Fiyat İstiyor",
+        "Teklif İstiyor",
+        "Numune İstiyor",
+        "Siparişe Hazır"
+    };
+
+    var activeOpportunities = Model
+    .Where(x =>
+        x.Stage != "Sipariş Verdi" &&
+        x.Stage != "İlgilenmiyor")
+    .ToList();
+
+    var completedOpportunities = Model
+    .Where(x => x.Stage == "Sipariş Verdi")
+    .OrderByDescending(x => x.ClosedAt ?? x.UpdatedAt ?? x.CreatedAt)
+    .ToList();
+    var uninterestedOpportunities = Model
+    .Where(x => x.Stage == "İlgilenmiyor")
+    .OrderByDescending(x => x.ClosedAt ?? x.UpdatedAt ?? x.CreatedAt)
+    .ToList();
+    var cities = Model
+        .Where(x => !string.IsNullOrWhiteSpace(x.City))
+        .Select(x => x.City!)
+        .Distinct()
+        .OrderBy(x => x)
+        .ToList();
+}
+
+<div class="opportunity-page">
+
+    <div class="page-heading">
+        <div>
+            <h1>Satış Fırsatları</h1>
+            <p>
+                Aktif fırsatları satış aşamalarına göre takip edin
+                ve siparişe doğru ilerletin.
+            </p>
+        </div>
+
+        <a asp-controller="Opportunities"
+        asp-action="Create"
+        class="primary-button"
+        id="addOpportunityButton">
+        <i class="bi bi-plus-lg"></i>
+            Fırsat Ekle
+        </a>
+    </div>
+
+    <!-- KPI -->
+    <div class="opportunity-stats">
+
+        <div class="opportunity-stat-card">
+            <div class="opportunity-stat-icon">
+                <i class="bi bi-briefcase"></i>
+            </div>
+            <div>
+                <span>Aktif Fırsat</span>
+                <strong>@ViewBag.ActiveCount</strong>
+            </div>
+        </div>
+
+        <div class="opportunity-stat-card">
+            <div class="opportunity-stat-icon">
+                <i class="bi bi-file-earmark-text"></i>
+            </div>
+            <div>
+                <span>Teklif Bekleyen</span>
+                <strong>@ViewBag.QuoteCount</strong>
+            </div>
+        </div>
+
+        <div class="opportunity-stat-card">
+            <div class="opportunity-stat-icon">
+                <i class="bi bi-box-seam"></i>
+            </div>
+            <div>
+                <span>Numune Sürecinde</span>
+                <strong>@ViewBag.SampleCount</strong>
+            </div>
+        </div>
+
+        <div class="opportunity-stat-card">
+            <div class="opportunity-stat-icon">
+                <i class="bi bi-cart-check"></i>
+            </div>
+            <div>
+                <span>Siparişe Hazır</span>
+                <strong>@ViewBag.ReadyToOrderCount</strong>
+            </div>
+        </div>
+
+        <div class="opportunity-stat-card opportunity-stat-wide">
+            <div class="opportunity-stat-icon">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+            <div>
+                <span>Potansiyel Satış</span>
+                <strong>
+                    @(((decimal)ViewBag.TotalEstimatedAmount).ToString("N2")) ₺
+                </strong>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FİLTRE / GÖRÜNÜM -->
+    <div class="opportunity-toolbar">
+
+        <div class="opportunity-search">
+            <i class="bi bi-search"></i>
+            <input type="text"
+                   id="opportunitySearch"
+                   placeholder="İşletme, şehir veya telefon ara..." />
+        </div>
+
+        <select id="opportunityCityFilter" class="select-control">
+            <option value="">Tüm Şehirler</option>
+
+            @foreach (var city in cities)
+            {
+                <option value="@city">@city</option>
+            }
+        </select>
+
+        <div class="opportunity-view-switch">
+            <button type="button"
+                    class="view-switch-button active"
+                    data-view="pipeline">
+                <i class="bi bi-kanban"></i>
+                Pipeline
+            </button>
+
+            <button type="button"
+                    class="view-switch-button"
+                    data-view="list">
+                <i class="bi bi-list-ul"></i>
+                Liste
+            </button>
+        </div>
+
+    </div>
+
+    <!-- PIPELINE -->
+    <div id="pipelineView" class="pipeline-view">
+
+        @foreach (var stage in stages)
+        {
+            var stageItems = activeOpportunities
+                .Where(x => x.Stage == stage)
+                .ToList();
+
+            <section class="pipeline-column"
+                     data-stage="@stage">
+
+                <div class="pipeline-column-header">
+                    <div>
+                        <span class="pipeline-stage-dot"></span>
+                        <strong>@stage</strong>
+                    </div>
+
+                    <span class="pipeline-count">
+                        @stageItems.Count
+                    </span>
+                </div>
+
+                <div class="pipeline-cards">
+
+                    @if (stageItems.Count == 0)
+                    {
+                        <div class="pipeline-empty">
+                            Bu aşamada fırsat yok.
+                        </div>
+                    }
+                    else
+                    {
+                        @foreach (var opportunity in stageItems)
+                        {
+                            <article class="opportunity-card"
+                                     data-name="@opportunity.BusinessName"
+                                     data-city="@opportunity.City"
+                                     data-phone="@opportunity.Phone">
+
+                                <div class="opportunity-card-top">
+                                    <div>
+                                        <h3>@opportunity.BusinessName</h3>
+
+                                        @if (!string.IsNullOrWhiteSpace(opportunity.Category))
+                                        {
+                                            <span>@opportunity.Category</span>
+                                        }
+                                    </div>
+
+                                    <a asp-controller="Opportunities"
+                                    asp-action="Edit"
+                                    asp-route-id="@opportunity.Id"
+                                    class="opportunity-menu-button"
+                                    title="Fırsatı Düzenle"
+                                    aria-label="Fırsatı Düzenle">
+                                    <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                </div>
+
+                                <div class="opportunity-card-info">
+
+                                    @if (!string.IsNullOrWhiteSpace(opportunity.City))
+                                    {
+                                        <div>
+                                            <i class="bi bi-geo-alt"></i>
+                                            <span>
+                                                @opportunity.City
+                                                @if (!string.IsNullOrWhiteSpace(opportunity.District))
+                                                {
+                                                    <text> / @opportunity.District</text>
+                                                }
+                                            </span>
+                                        </div>
+                                    }
+
+                                    @if (!string.IsNullOrWhiteSpace(opportunity.Phone))
+                                    {
+                                        <div>
+                                            <i class="bi bi-telephone"></i>
+                                            <span>@opportunity.Phone</span>
+                                        </div>
+                                    }
+
+                                    @if (!string.IsNullOrWhiteSpace(opportunity.ResponsiblePerson))
+                                    {
+                                        <div>
+                                            <i class="bi bi-person"></i>
+                                            <span>@opportunity.ResponsiblePerson</span>
+                                        </div>
+                                    }
+
+                                </div>
+
+                                @if (opportunity.EstimatedAmount.HasValue)
+                                {
+                                    <div class="opportunity-value">
+                                        <span>Potansiyel</span>
+                                        <strong>
+                                            @opportunity.EstimatedAmount.Value.ToString("N2") ₺
+                                        </strong>
+                                    </div>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(opportunity.NextAction) ||
+                                     opportunity.NextActionDate.HasValue)
+                                {
+                                    <div class="opportunity-next-action">
+                                        <span>SONRAKİ AKSİYON</span>
+
+                                        @if (!string.IsNullOrWhiteSpace(opportunity.NextAction))
+                                        {
+                                            <strong>@opportunity.NextAction</strong>
+                                        }
+
+                                        @if (opportunity.NextActionDate.HasValue)
+                                        {
+                                            <small>
+                                                @opportunity.NextActionDate.Value.ToString("dd.MM.yyyy HH:mm")
+                                            </small>
+                                        }
+                                    </div>
+                                }
+
+                            </article>
+                        }
+                    }
+
+                </div>
+
+            </section>
+        }
+
+    </div>
+
+    <!-- LİSTE -->
+    <div id="listView"
+         class="panel opportunity-list-view"
+         style="display:none;">
+
+        <div class="panel-header">
+            <div>
+                <h2>Fırsat Listesi</h2>
+                <p>Aktif satış fırsatları</p>
+            </div>
+
+            <span class="record-count">
+                @activeOpportunities.Count kayıt
+            </span>
+        </div>
+
+        @if (activeOpportunities.Count == 0)
+        {
+            <div class="empty-state">
+                <i class="bi bi-kanban"></i>
+                <strong>Henüz aktif satış fırsatı bulunmuyor</strong>
+                <span>
+                    Satış fırsatları oluştuğunda burada görüntülenecek.
+                </span>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="crm-table">
+                    <thead>
+                        <tr>
+                            <th>İşletme</th>
+                            <th>Aşama</th>
+                            <th>Şehir / İlçe</th>
+                            <th>Telefon</th>
+                            <th>Potansiyel</th>
+                            <th>Sonraki Aksiyon</th>
+                            <th>Sorumlu</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var opportunity in activeOpportunities)
+                        {
+                            <tr class="opportunity-list-row"
+                                data-name="@opportunity.BusinessName"
+                                data-city="@opportunity.City"
+                                data-phone="@opportunity.Phone">
+
+                                <td>
+                                    <strong>@opportunity.BusinessName</strong>
+                                </td>
+
+                                <td>
+                                    <span class="opportunity-stage-badge">
+                                        @opportunity.Stage
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @(opportunity.City ?? "-")
+                                    @if (!string.IsNullOrWhiteSpace(opportunity.District))
+                                    {
+                                        <text> / @opportunity.District</text>
+                                    }
+                                </td>
+
+                                <td>@(opportunity.Phone ?? "-")</td>
+
+                                <td>
+                                    @if (opportunity.EstimatedAmount.HasValue)
+                                    {
+                                        <strong>
+                                            @opportunity.EstimatedAmount.Value.ToString("N2") ₺
+                                        </strong>
+                                    }
+                                    else
+                                    {
+                                        <span>-</span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @(opportunity.NextAction ?? "-")
+                                </td>
+
+                                <td>
+                                    @(opportunity.ResponsiblePerson ?? "-")
+                                </td>
+
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+    </div>
+
+</div>
+    <!-- TAMAMLANAN FIRSATLAR -->
+    <div class="panel completed-opportunities">
+
+        <div class="panel-header">
+            <div>
+                <h2>
+                    <i class="bi bi-check-circle"></i>
+                    Tamamlanan Fırsatlar
+                </h2>
+                <p>Siparişe dönüşen satış fırsatları</p>
+            </div>
+
+            <span class="record-count">
+                @completedOpportunities.Count kayıt
+            </span>
+        </div>
+
+        @if (completedOpportunities.Count == 0)
+        {
+            <div class="completed-empty">
+                Henüz siparişe dönüşen bir satış fırsatı bulunmuyor.
+            </div>
+        }
+        else
+        {
+            <div class="completed-list">
+
+                @foreach (var opportunity in completedOpportunities)
+                {
+                    <div class="completed-item">
+
+                        <div class="completed-business">
+                            <div class="completed-icon">
+                                <i class="bi bi-check-lg"></i>
+                            </div>
+
+                            <div>
+                                <strong>@opportunity.BusinessName</strong>
+
+                                <span>
+                                    @(opportunity.City ?? "-")
+
+                                    @if (!string.IsNullOrWhiteSpace(opportunity.District))
+                                    {
+                                        <text> / @opportunity.District</text>
+                                    }
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="completed-status">
+                            <span>Sipariş Verdi</span>
+
+                            <small>
+                                @(opportunity.ClosedAt.HasValue
+                                    ? opportunity.ClosedAt.Value.ToString("dd.MM.yyyy HH:mm")
+                                    : "-")
+                            </small>
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+        }
+            <!-- SONUÇLANMAYAN FIRSATLAR -->
+    @if (uninterestedOpportunities.Count > 0)
+    {
+        <div class="panel completed-opportunities">
+
+            <div class="panel-header">
+                <div>
+                    <h2>
+                        <i class="bi bi-x-circle"></i>
+                        Sonuçlanmayan Fırsatlar
+                    </h2>
+                    <p>İlgilenmediğini belirten satış fırsatları</p>
+                </div>
+
+                <span class="record-count">
+                    @uninterestedOpportunities.Count kayıt
+                </span>
+            </div>
+
+            <div class="completed-list">
+
+                @foreach (var opportunity in uninterestedOpportunities)
+                {
+                    <div class="completed-item">
+
+                        <div class="completed-business">
+
+                            <div class="completed-icon">
+                                <i class="bi bi-x-lg"></i>
+                            </div>
+
+                            <div>
+                                <strong>@opportunity.BusinessName</strong>
+
+                                <span>
+                                    @(opportunity.City ?? "-")
+
+                                    @if (!string.IsNullOrWhiteSpace(opportunity.District))
+                                    {
+                                        <text> / @opportunity.District</text>
+                                    }
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <div class="completed-status">
+                            <span>İlgilenmiyor</span>
+
+                            <small>
+                                @(opportunity.ClosedAt.HasValue
+                                    ? opportunity.ClosedAt.Value.ToString("dd.MM.yyyy HH:mm")
+                                    : "-")
+                            </small>
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+    }
+
+    </div>
+
+<style>
+.completed-opportunities {
+    margin-top: 22px;
+    padding: 20px;
+}
+
+.completed-opportunities .panel-header {
+    margin-bottom: 16px;
+}
+
+.completed-opportunities .panel-header h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.completed-opportunities .panel-header h2 i {
+    font-size: 18px;
+}
+
+.completed-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.completed-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px;
+    border: 1px solid #e7ebf0;
+    border-radius: 11px;
+    background: #fff;
+}
+
+.completed-business {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+}
+
+.completed-icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #f2f5f9;
+}
+
+.completed-business strong,
+.completed-business span {
+    display: block;
+}
+
+.completed-business strong {
+    color: #182230;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.completed-business span {
+    margin-top: 3px;
+    color: #8a94a3;
+    font-size: 11px;
+}
+
+.completed-status {
+    flex-shrink: 0;
+    text-align: right;
+}
+
+.completed-status span,
+.completed-status small {
+    display: block;
+}
+
+.completed-status span {
+    font-size: 12px;
+    font-weight: 700;
+    color: #344054;
+}
+
+.completed-status small {
+    margin-top: 3px;
+    color: #8a94a3;
+    font-size: 10px;
+}
+
+.completed-empty {
+    padding: 20px;
+    border: 1px dashed #d5dae1;
+    border-radius: 10px;
+    text-align: center;
+    color: #98a2b3;
+    font-size: 12px;
+}
+
+    .opportunity-stats {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .opportunity-stat-card {
+        background: #fff;
+        border: 1px solid #e7ebf0;
+        border-radius: 14px;
+        padding: 18px;
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        min-width: 0;
+    }
+
+    .opportunity-stat-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 11px;
+        background: #f2f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 18px;
+    }
+
+    .opportunity-stat-card span {
+        display: block;
+        font-size: 12px;
+        color: #7a8492;
+        margin-bottom: 4px;
+    }
+
+    .opportunity-stat-card strong {
+        display: block;
+        font-size: 21px;
+        color: #182230;
+        overflow-wrap: anywhere;
+    }
+
+    .opportunity-toolbar {
+        background: #fff;
+        border: 1px solid #e7ebf0;
+        border-radius: 14px;
+        padding: 12px;
+        margin-bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .opportunity-search {
+        flex: 1;
+        min-width: 0;
+        position: relative;
+    }
+
+    .opportunity-search i {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #8a94a3;
+    }
+
+    .opportunity-search input {
+        width: 100%;
+        height: 42px;
+        border: 1px solid #dfe4ea;
+        border-radius: 9px;
+        padding: 0 14px 0 39px;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+    .opportunity-view-switch {
+        display: flex;
+        padding: 3px;
+        border-radius: 9px;
+        background: #f2f4f7;
+        flex-shrink: 0;
+    }
+
+    .view-switch-button {
+        border: 0;
+        background: transparent;
+        padding: 8px 12px;
+        border-radius: 7px;
+        cursor: pointer;
+        color: #667085;
+        font-weight: 600;
+    }
+
+    .view-switch-button.active {
+        background: #fff;
+        color: #172033;
+        box-shadow: 0 1px 3px rgba(16, 24, 40, .10);
+    }
+
+    .pipeline-view {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 12px;
+        align-items: start;
+        width: 100%;
+    }
+
+    .pipeline-column {
+        background: #f6f8fa;
+        border: 1px solid #e6eaf0;
+        border-radius: 14px;
+        padding: 10px;
+        min-width: 0;
+    }
+
+    .pipeline-column-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 5px 3px 12px;
+    }
+
+    .pipeline-column-header > div {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-width: 0;
+    }
+
+    .pipeline-column-header strong {
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .pipeline-stage-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #344054;
+        flex-shrink: 0;
+    }
+
+    .pipeline-count {
+        min-width: 24px;
+        height: 24px;
+        padding: 0 6px;
+        border-radius: 12px;
+        background: #fff;
+        border: 1px solid #e3e7ec;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    .pipeline-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .pipeline-empty {
+        border: 1px dashed #d5dae1;
+        border-radius: 10px;
+        padding: 18px 8px;
+        text-align: center;
+        color: #98a2b3;
+        font-size: 12px;
+    }
+
+    .opportunity-card {
+        background: #fff;
+        border: 1px solid #e5e9ef;
+        border-radius: 11px;
+        padding: 13px;
+        min-width: 0;
+    }
+
+    .opportunity-card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .opportunity-card-top h3 {
+        margin: 0 0 4px;
+        font-size: 14px;
+        color: #182230;
+        overflow-wrap: anywhere;
+    }
+
+    .opportunity-card-top span {
+        font-size: 11px;
+        color: #8a94a3;
+    }
+
+  .opportunity-menu-button {
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    color: #667085;
+    padding: 3px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.opportunity-menu-button:hover {
+    color: #182230;
+}
+
+    .opportunity-card-info {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 13px;
+    }
+
+    .opportunity-card-info > div {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        font-size: 11px;
+        color: #667085;
+        min-width: 0;
+    }
+
+    .opportunity-card-info span {
+        overflow-wrap: anywhere;
+    }
+
+    .opportunity-value {
+        margin-top: 12px;
+        padding-top: 10px;
+        border-top: 1px solid #eef1f4;
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 11px;
+    }
+
+    .opportunity-value span {
+        color: #8a94a3;
+    }
+
+    .opportunity-next-action {
+        margin-top: 11px;
+        background: #f8fafc;
+        border-radius: 8px;
+        padding: 9px;
+    }
+
+    .opportunity-next-action span,
+    .opportunity-next-action strong,
+    .opportunity-next-action small {
+        display: block;
+    }
+
+    .opportunity-next-action span {
+        color: #98a2b3;
+        font-size: 9px;
+        font-weight: 700;
+        margin-bottom: 3px;
+    }
+
+    .opportunity-next-action strong {
+        font-size: 11px;
+        color: #344054;
+    }
+
+    .opportunity-next-action small {
+        margin-top: 3px;
+        color: #667085;
+        font-size: 10px;
+    }
+
+    .opportunity-stage-badge {
+        display: inline-flex;
+        padding: 5px 8px;
+        border-radius: 999px;
+        background: #f2f4f7;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    @@media (max-width: 1200px) {
+
+        .opportunity-stats {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .pipeline-view {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+    }
+
+    @@media (max-width: 900px) {
+
+        .pipeline-view {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+    @@media (max-width: 700px) {
+
+        .page-heading {
+            align-items: stretch;
+        }
+
+        .page-heading .primary-button {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .opportunity-stats {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .opportunity-stat-wide {
+            grid-column: 1 / -1;
+        }
+
+        .opportunity-toolbar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .opportunity-view-switch {
+            width: 100%;
+        }
+
+        .view-switch-button {
+            flex: 1;
+        }
+
+        .pipeline-view {
+            grid-template-columns: 1fr;
+        }
+
+        .opportunity-list-view .table-responsive {
+            overflow-x: hidden;
+        }
+
+        .opportunity-list-view table,
+        .opportunity-list-view thead,
+        .opportunity-list-view tbody,
+        .opportunity-list-view tr,
+        .opportunity-list-view td {
+            display: block;
+            width: 100%;
+        }
+
+        .opportunity-list-view thead {
+            display: none;
+        }
+
+        .opportunity-list-view tr {
+            padding: 13px;
+            border-bottom: 1px solid #edf0f3;
+            box-sizing: border-box;
+        }
+
+        .opportunity-list-view td {
+            padding: 5px 0;
+            border: 0;
+            white-space: normal;
+        }
+        
+
+    }
+
+</style>
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const pipelineView =
+            document.getElementById("pipelineView");
+
+        const listView =
+            document.getElementById("listView");
+
+        const viewButtons =
+            document.querySelectorAll(".view-switch-button");
+
+        const searchInput =
+            document.getElementById("opportunitySearch");
+
+        const cityFilter =
+            document.getElementById("opportunityCityFilter");
+
+        viewButtons.forEach(function (button) {
+
+            button.addEventListener("click", function () {
+
+                viewButtons.forEach(function (item) {
+                    item.classList.remove("active");
+                });
+
+                button.classList.add("active");
+
+                if (button.dataset.view === "pipeline") {
+                    pipelineView.style.display = "grid";
+                    listView.style.display = "none";
+                }
+                else {
+                    pipelineView.style.display = "none";
+                    listView.style.display = "block";
+                }
+
+            });
+
+        });
+
+        function applyFilters() {
+
+            const search =
+                (searchInput.value || "").trim().toLocaleLowerCase("tr-TR");
+
+            const selectedCity =
+                cityFilter.value || "";
+
+            document
+                .querySelectorAll(".opportunity-card, .opportunity-list-row")
+                .forEach(function (item) {
+
+                    const name =
+                        (item.dataset.name || "").toLocaleLowerCase("tr-TR");
+
+                    const city =
+                        item.dataset.city || "";
+
+                    const phone =
+                        (item.dataset.phone || "").toLocaleLowerCase("tr-TR");
+
+                    const matchesSearch =
+                        !search ||
+                        name.includes(search) ||
+                        city.toLocaleLowerCase("tr-TR").includes(search) ||
+                        phone.includes(search);
+
+                    const matchesCity =
+                        !selectedCity ||
+                        city === selectedCity;
+
+                    item.style.display =
+                        matchesSearch && matchesCity
+                            ? ""
+                            : "none";
+
+                });
+
+        }
+
+        searchInput.addEventListener("input", applyFilters);
+        cityFilter.addEventListener("change", applyFilters);
+
+    });
+
+</script>

@@ -1,0 +1,679 @@
+/* =========================================================
+   MASTER CHEF CRM
+   DASHBOARD / GENEL BAKIŞ
+   Bu CSS yalnızca Dashboard sayfasına aittir.
+   ========================================================= */
+
+.dashboard-page {
+    width: 100%;
+    max-width: 100%;
+    height: calc(100vh - 132px);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow: hidden;
+}
+
+
+/* =========================================================
+   ÜST BAŞLIK
+   ========================================================= */
+
+.dashboard-header {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.dashboard-header h1 {
+    margin: 0;
+    color: #182230;
+    font-size: 22px;
+    line-height: 1.2;
+    font-weight: 750;
+    letter-spacing: -0.4px;
+}
+
+.dashboard-header p {
+    margin: 5px 0 0;
+    color: #7a8699;
+    font-size: 12px;
+}
+
+.dashboard-filters {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.date-filter {
+    height: 36px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 10px;
+    background: #ffffff;
+    border: 1px solid #e4e9f0;
+    border-radius: 7px;
+}
+
+.date-filter i {
+    color: #667085;
+    font-size: 13px;
+}
+
+.date-filter input {
+    width: 112px;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #475467;
+    font-size: 11px;
+}
+
+.date-filter span {
+    color: #98a2b3;
+    font-size: 11px;
+}
+
+.dashboard-filters select {
+    height: 36px;
+    min-width: 86px;
+    padding: 0 27px 0 10px;
+    border: 1px solid #e4e9f0;
+    border-radius: 7px;
+    outline: none;
+    background: #ffffff;
+    color: #475467;
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   6 İSTATİSTİK KARTI
+   ========================================================= */
+
+.metric-grid {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.metric-card {
+    position: relative;
+    min-width: 0;
+    min-height: 105px;
+    padding: 12px;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #e8edf3;
+    border-radius: 9px;
+    box-shadow: 0 2px 8px rgba(16, 24, 40, 0.025);
+}
+
+.metric-icon {
+    width: 26px;
+    height: 26px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+.metric-icon.blue {
+    color: #2970ff;
+    background: #eff4ff;
+}
+
+.metric-icon.green {
+    color: #12b76a;
+    background: #ecfdf3;
+}
+
+.metric-icon.orange {
+    color: #f79009;
+    background: #fff6ed;
+}
+
+.metric-icon.emerald {
+    color: #039855;
+    background: #ecfdf3;
+}
+
+.metric-icon.purple {
+    color: #7f56d9;
+    background: #f4f3ff;
+}
+
+.metric-icon.cyan {
+    color: #088ab2;
+    background: #ecfdff;
+}
+
+.metric-title {
+    overflow: hidden;
+    color: #667085;
+    font-size: 10px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.metric-value {
+    margin-top: 3px;
+    overflow: hidden;
+    color: #182230;
+    font-size: 20px;
+    line-height: 1.1;
+    font-weight: 750;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.metric-footer {
+    margin-top: 5px;
+    overflow: hidden;
+    color: #98a2b3;
+    font-size: 9px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+
+/* =========================================================
+   ALT GRAFİK ALANI
+   ========================================================= */
+
+.dashboard-bottom {
+    flex: 1 1 auto;
+    min-height: 220px;
+    max-height: 330px;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+    gap: 12px;
+}
+
+.dashboard-panel {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #e8edf3;
+    border-radius: 9px;
+    box-shadow: 0 2px 8px rgba(16, 24, 40, 0.025);
+}
+
+.panel-title-row {
+    flex: 0 0 auto;
+    min-height: 54px;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    border-bottom: 1px solid #f0f2f5;
+}
+
+.panel-title-row h2 {
+    margin: 0;
+    color: #344054;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.panel-title-row p {
+    margin: 3px 0 0;
+    color: #98a2b3;
+    font-size: 9px;
+}
+
+
+/* =========================================================
+   GRAFİK AÇIKLAMALARI
+   ========================================================= */
+
+.chart-legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 11px;
+    color: #667085;
+    font-size: 9px;
+}
+
+.chart-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.chart-legend span::before {
+    width: 6px;
+    height: 6px;
+    display: inline-block;
+    border-radius: 50%;
+    content: "";
+}
+
+.legend-call::before {
+    background: #2e90fa;
+}
+
+.legend-interest::before {
+    background: #12b76a;
+}
+
+.legend-offer::before {
+    background: #f79009;
+}
+
+.legend-customer::before {
+    background: #7f56d9;
+}
+
+
+/* =========================================================
+   ARAMA / DÖNÜŞÜM GRAFİĞİ
+   ========================================================= */
+
+.chart-container {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 12px 14px 8px;
+}
+
+.chart-container canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.chart-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: #98a2b3;
+    font-size: 11px;
+    text-align: center;
+}
+
+.chart-empty i {
+    color: #d0d5dd;
+    font-size: 25px;
+}
+
+
+/* =========================================================
+   SEKTÖR DAĞILIMI
+   ========================================================= */
+
+.sector-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(120px, 46%) minmax(120px, 54%);
+    align-items: center;
+    padding: 12px;
+}
+
+.sector-chart-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 180px;
+    aspect-ratio: 1 / 1;
+    justify-self: center;
+}
+
+.sector-chart-wrapper canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.sector-center {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.sector-center strong {
+    color: #182230;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.sector-center span {
+    margin-top: 4px;
+    color: #98a2b3;
+    font-size: 8px;
+}
+
+.sector-empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #98a2b3;
+    font-size: 10px;
+}
+
+.sector-legend {
+    min-width: 0;
+    padding-left: 10px;
+}
+
+.sector-legend-item {
+    display: grid;
+    grid-template-columns: 8px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 0;
+    color: #667085;
+    font-size: 9px;
+    border-bottom: 1px solid #f2f4f7;
+}
+
+.sector-legend-item:last-child {
+    border-bottom: 0;
+}
+
+.sector-color {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.sector-name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.sector-count {
+    color: #344054;
+    font-weight: 600;
+}
+
+.sector-percent {
+    width: 31px;
+    color: #98a2b3;
+    text-align: right;
+}
+
+.empty-sector-message {
+    color: #98a2b3;
+    font-size: 10px;
+    text-align: center;
+}
+
+
+/* =========================================================
+   ORTA BOY MASAÜSTÜ / TABLET
+   ========================================================= */
+
+@media (max-width: 1200px) {
+
+    .metric-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .metric-card {
+        min-height: 86px;
+        padding: 10px;
+    }
+
+    .metric-icon {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        margin: 0;
+    }
+
+    .metric-value {
+        font-size: 18px;
+    }
+
+    .dashboard-bottom {
+        grid-template-columns: minmax(0, 1.6fr) minmax(250px, 1fr);
+    }
+}
+
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 900px) {
+
+    .dashboard-page {
+        height: auto;
+        min-height: calc(100vh - 110px);
+        overflow: visible;
+    }
+
+    .dashboard-header {
+        align-items: flex-start;
+    }
+
+    .date-filter {
+        display: none;
+    }
+
+    .dashboard-bottom {
+        grid-template-columns: 1fr;
+    }
+
+    .conversion-panel {
+        height: 330px;
+    }
+
+    .sector-panel {
+        min-height: 280px;
+    }
+
+    .sector-content {
+        grid-template-columns: 180px 1fr;
+    }
+}
+
+
+/* =========================================================
+   TELEFON
+   ========================================================= */
+
+@media (max-width: 600px) {
+
+    .dashboard-page {
+        width: 100%;
+        height: auto;
+        gap: 10px;
+        overflow-x: hidden;
+    }
+
+    .dashboard-header {
+        display: flex;
+        align-items: center;
+    }
+
+    .dashboard-header h1 {
+        font-size: 19px;
+    }
+
+    .dashboard-header p {
+        max-width: 230px;
+        font-size: 10px;
+    }
+
+    .dashboard-filters select {
+        min-width: 75px;
+        height: 34px;
+    }
+
+    .metric-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .metric-card {
+        min-height: 88px;
+        padding: 10px;
+    }
+
+    .metric-title {
+        padding-right: 25px;
+        font-size: 9px;
+    }
+
+    .metric-value {
+        margin-top: 7px;
+        font-size: 18px;
+    }
+
+    .metric-footer {
+        font-size: 8px;
+    }
+
+    .metric-icon {
+        width: 24px;
+        height: 24px;
+        top: 9px;
+        right: 9px;
+        font-size: 11px;
+    }
+
+    .dashboard-bottom {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .conversion-panel {
+        width: 100%;
+        height: 310px;
+        flex: none;
+    }
+
+    .panel-title-row {
+        min-height: 50px;
+        padding: 10px;
+        align-items: flex-start;
+    }
+
+    .chart-legend {
+        max-width: 150px;
+        justify-content: flex-end;
+        gap: 5px 8px;
+        font-size: 8px;
+    }
+
+    .chart-container {
+        padding: 8px;
+    }
+
+    .sector-panel {
+        min-height: 310px;
+    }
+
+    .sector-content {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .sector-chart-wrapper {
+        width: 145px;
+    }
+
+    .sector-legend {
+        width: 100%;
+        padding: 0 10px;
+    }
+}
+
+
+/* =========================================================
+   ÇOK KÜÇÜK TELEFON
+   ========================================================= */
+
+@media (max-width: 380px) {
+
+    .metric-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .dashboard-header p {
+        display: none;
+    }
+
+    .chart-legend {
+        display: none;
+    }
+}
+
+/* =========================================================
+   DASHBOARD SAYFASI KAYDIRMA
+   Kaydırma çalışır, scrollbar görünmez
+   ========================================================= */
+
+html,
+body {
+    height: 100%;
+    overflow: hidden;
+}
+
+.main-area {
+    height: 100vh;
+    overflow: hidden;
+}
+
+.page-body {
+    height: calc(100vh - 72px);
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.page-body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+.dashboard-page {
+    height: auto !important;
+    max-height: none !important;
+    min-height: 100%;
+    overflow: visible !important;
+}
+
+/* Grafik alanının gereksiz büyümesini engelle */
+.dashboard-bottom {
+    height: 310px;
+    min-height: 310px;
+    max-height: 310px;
+}
+
+/* Alt müşteri tablosu */
+.recent-prospects-panel {
+    max-height: none !important;
+    overflow: visible !important;
+}

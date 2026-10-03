@@ -1,0 +1,642 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - MASTER CHEF CRM</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <link rel="stylesheet" href="~/css/crm.css" asp-append-version="true" />
+    <style>
+    .notification-wrapper {
+        position: relative;
+    }
+
+    .notification-wrapper .icon-button {
+        position: relative;
+    }
+
+    .notification-dot {
+        position: absolute;
+        top: 7px;
+        right: 7px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #ef4444;
+        border: 2px solid #ffffff;
+    }
+
+    .notification-menu {
+        position: absolute;
+        top: calc(100% + 12px);
+        right: 0;
+        width: 360px;
+        max-width: calc(100vw - 30px);
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 14px;
+        box-shadow: 0 18px 45px rgba(15, 23, 42, 0.16);
+        z-index: 9999;
+        overflow: hidden;
+    }
+
+    .notification-menu-header {
+        padding: 16px 18px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .notification-menu-header > div {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+    }
+
+    .notification-menu-header strong {
+        font-size: 15px;
+        color: #0f172a;
+    }
+
+    .notification-menu-header span {
+        font-size: 12px;
+        color: #64748b;
+    }
+
+    .notification-empty {
+        min-height: 120px;
+        padding: 25px 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 9px;
+        color: #94a3b8;
+        font-size: 13px;
+    }
+
+    .notification-empty i {
+        font-size: 22px;
+    }
+
+   @@media (max-width: 700px) {
+        .notification-menu {
+            position: fixed;
+            top: 70px;
+            left: 12px;
+            right: 12px;
+            width: auto;
+            max-width: none;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="mobile-sidebar-overlay" id="mobileSidebarOverlay"></div>
+
+<div class="crm-shell">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-mark">MC</div>
+
+            <div>
+                <div class="brand-title">MASTER CHEF</div>
+                <div class="brand-subtitle">SALES CRM</div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <div class="nav-section">ANA MENÜ</div>
+
+            <a asp-controller="Dashboard" asp-action="Index">
+                <i class="bi bi-grid"></i>
+                <span>Genel Bakış</span>
+            </a>
+
+            <a asp-controller="Customers" asp-action="Index">
+                <i class="bi bi-people"></i>
+                <span>Müşteriler</span>
+            </a>
+
+            <a asp-controller="Prospects" asp-action="Index">
+                <i class="bi bi-person-plus"></i>
+                <span>Potansiyel Müşteriler</span>
+            </a>
+
+            <a asp-controller="DataCollection" asp-action="Index">
+                <i class="bi bi-database-add"></i>
+                <span>Veri Toplama</span>
+            </a>
+
+            <div class="nav-section">SATIŞ</div>
+            <a asp-controller="Products" asp-action="Index">
+            <i class="bi bi-box-seam"></i>
+            <span>Ürünler</span>
+            </a>
+                <a asp-controller="Orders" asp-action="Index">
+                <i class="bi bi-cart-check"></i>
+            <span>Siparişler</span>
+            </a>
+                    <a asp-controller="CallList" asp-action="Index">
+                <i class="bi bi-telephone"></i>
+                <span>Arama Listesi</span>
+            </a>
+
+            <a asp-controller="Opportunities" asp-action="Index">
+                <i class="bi bi-graph-up-arrow"></i>
+                <span>Satış Fırsatları</span>
+            </a>
+
+            <a asp-controller="Offers" asp-action="Index">
+                <i class="bi bi-file-earmark-text"></i>
+                <span>Teklifler</span>
+            </a>
+
+            <div class="nav-section">PAZARLAMA</div>
+
+            <a asp-controller="WhatsApp" asp-action="Index">
+                <i class="bi bi-whatsapp"></i>
+                <span>WhatsApp</span>
+            </a>
+
+            <a asp-controller="Campaigns" asp-action="Index">
+                <i class="bi bi-megaphone"></i>
+                <span>Kampanyalar</span>
+            </a>
+
+            <a asp-controller="Segments" asp-action="Index">
+                <i class="bi bi-funnel"></i>
+                <span>Segmentler</span>
+            </a>
+
+            <div class="nav-section">YÖNETİM</div>
+
+            <a asp-controller="Reports" asp-action="Index">
+                <i class="bi bi-bar-chart"></i>
+                <span>Raporlar</span>
+            </a>
+
+            <a asp-controller="Settings" asp-action="Index">
+                <i class="bi bi-gear"></i>
+                <span>Ayarlar</span>
+            </a>
+
+        </nav>
+
+        <div class="sidebar-user">
+            <div class="avatar">AŞ</div>
+
+            <div>
+                <strong>Abidin Şenol</strong>
+                <small>Yönetici</small>
+            </div>
+        </div>
+
+    </aside>
+
+    <main class="main-area">
+
+        <header class="topbar">
+        <button type="button"
+        class="mobile-menu-button"
+        id="mobileMenuButton"
+        aria-label="Menüyü aç">
+    <i class="bi bi-list"></i>
+    </button>
+
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text"
+                       placeholder="Müşteri, telefon veya firma ara..." />
+            </div>
+
+            <div class="top-actions">
+
+                <div class="notification-wrapper">
+
+    <button type="button"
+            class="icon-button"
+            id="notificationButton">
+        <i class="bi bi-bell"></i>
+
+        <span class="notification-dot"
+              id="notificationDot"
+              style="display:none;"></span>
+    </button>
+
+    <div class="notification-menu"
+         id="notificationMenu"
+         style="display:none;">
+
+        <div class="notification-menu-header">
+            <div>
+                <strong>Hatırlatmalar</strong>
+                <span id="notificationCount">0 bildirim</span>
+            </div>
+        </div>
+
+        <div id="notificationList">
+            <div class="notification-empty">
+                <i class="bi bi-bell"></i>
+                <span>Şu anda bekleyen hatırlatma yok.</span>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+                <div class="top-profile">
+                    <div class="avatar small">AŞ</div>
+
+                    <div>
+                        <strong>Abidin Şenol</strong>
+                        <small>Yönetici</small>
+                    </div>
+                </div>
+
+            </div>
+
+        </header>
+
+        <section class="page-body">
+            @RenderBody()
+        </section>
+
+    </main>
+
+</div>
+
+<script src="~/js/crm.js" asp-append-version="true"></script>
+
+@await RenderSectionAsync("Scripts", required: false)
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const notificationButton =
+            document.getElementById("notificationButton");
+
+        const notificationMenu =
+            document.getElementById("notificationMenu");
+
+        const notificationDot =
+            document.getElementById("notificationDot");
+
+        const notificationCount =
+            document.getElementById("notificationCount");
+
+        const notificationList =
+            document.getElementById("notificationList");
+
+        if (!notificationButton ||
+            !notificationMenu ||
+            !notificationDot ||
+            !notificationCount ||
+            !notificationList) {
+            return;
+        }
+
+        // --------------------------------------------------
+        // BİLDİRİM MENÜSÜNÜ AÇ / KAPAT
+        // --------------------------------------------------
+
+        notificationButton.addEventListener("click", function (event) {
+            event.stopPropagation();
+
+            const isOpen =
+                notificationMenu.style.display === "block";
+
+            notificationMenu.style.display =
+                isOpen ? "none" : "block";
+        });
+
+        document.addEventListener("click", function (event) {
+
+            if (!notificationMenu.contains(event.target) &&
+                !notificationButton.contains(event.target)) {
+
+                notificationMenu.style.display = "none";
+            }
+
+        });
+
+        // --------------------------------------------------
+        // TARİH / SAAT
+        // --------------------------------------------------
+
+        function formatDate(dateValue) {
+
+            const date = new Date(dateValue);
+
+            return date.toLocaleString("tr-TR", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+        }
+
+        // --------------------------------------------------
+        // GERÇEK BİLDİRİMLERİ YÜKLE
+        // --------------------------------------------------
+        // --------------------------------------------------
+// EKRANDA OTOMATİK HATIRLATMA GÖSTER
+// --------------------------------------------------
+
+function showReminderPopup(item) {
+
+    // Aynı randevuyu aynı sayfa açıkken tekrar tekrar gösterme.
+    const reminderKey =
+        "reminder_" +
+        item.prospectId +
+        "_" +
+        item.followUpDate;
+
+    if (sessionStorage.getItem(reminderKey)) {
+        return;
+    }
+
+    sessionStorage.setItem(reminderKey, "shown");
+
+    const popup = document.createElement("div");
+
+    popup.style.position = "fixed";
+    popup.style.top = "90px";
+    popup.style.right = "20px";
+    popup.style.width = "340px";
+    popup.style.maxWidth = "calc(100vw - 24px)";
+    popup.style.background = "#ffffff";
+    popup.style.border = "1px solid #e2e8f0";
+    popup.style.borderRadius = "14px";
+    popup.style.boxShadow =
+        "0 18px 45px rgba(15, 23, 42, 0.20)";
+    popup.style.padding = "18px";
+    popup.style.zIndex = "10000";
+
+    const title = document.createElement("strong");
+
+    title.style.display = "block";
+    title.style.fontSize = "14px";
+    title.style.marginBottom = "6px";
+
+    if (item.isOverdue) {
+        title.textContent = "🔴 Gecikmiş Görüşme";
+        title.style.color = "#dc2626";
+    } else {
+        title.textContent = "🔔 Yaklaşan Görüşme";
+        title.style.color = "#d97706";
+    }
+
+    const business = document.createElement("div");
+
+    business.textContent = item.businessName;
+    business.style.fontWeight = "700";
+    business.style.fontSize = "16px";
+    business.style.marginBottom = "6px";
+    business.style.color = "#0f172a";
+
+    const message = document.createElement("div");
+
+    message.style.fontSize = "13px";
+    message.style.color = "#475569";
+    message.style.marginBottom = "14px";
+
+    if (item.isOverdue) {
+
+        message.textContent =
+            "Görüşme zamanı geçti.";
+
+    } else {
+
+        const minutes =
+            Math.max(0, item.minutesRemaining);
+
+        if (minutes <= 1) {
+            message.textContent =
+                "Arama zamanı geldi.";
+        } else {
+            message.textContent =
+                minutes +
+                " dakika sonra aranacak.";
+        }
+    }
+
+    const button = document.createElement("a");
+
+  button.href =
+    "/CallList/Start?prospectId=" +
+    encodeURIComponent(item.prospectId);
+
+button.textContent = "📞 Aramayı Başlat";
+
+    button.style.display = "inline-block";
+    button.style.background = "#0f172a";
+    button.style.color = "#ffffff";
+    button.style.padding = "9px 14px";
+    button.style.borderRadius = "8px";
+    button.style.textDecoration = "none";
+    button.style.fontSize = "13px";
+    button.style.fontWeight = "700";
+
+    const close = document.createElement("button");
+
+    close.type = "button";
+    close.innerHTML = "&times;";
+
+    close.style.position = "absolute";
+    close.style.top = "8px";
+    close.style.right = "12px";
+    close.style.border = "0";
+    close.style.background = "transparent";
+    close.style.fontSize = "22px";
+    close.style.cursor = "pointer";
+    close.style.color = "#64748b";
+
+    close.addEventListener("click", function () {
+        popup.remove();
+    });
+
+    popup.appendChild(close);
+    popup.appendChild(title);
+    popup.appendChild(business);
+    popup.appendChild(message);
+    popup.appendChild(button);
+
+    document.body.appendChild(popup);
+
+    // 12 saniye sonra ekrandan kaldır.
+    setTimeout(function () {
+        popup.remove();
+    }, 12000);
+}
+
+        async function loadNotifications() {
+
+            try {
+
+                const response =
+                    await fetch("/CallList/GetNotifications", {
+                        method: "GET",
+                        cache: "no-store"
+                    });
+
+                if (!response.ok) {
+                    throw new Error("Bildirimler alınamadı.");
+                }
+
+                const notifications = await response.json();
+
+                notificationList.innerHTML = "";
+
+                // --------------------------------------------------
+                // BİLDİRİM YOK
+                // --------------------------------------------------
+
+                if (!notifications ||
+                    notifications.length === 0) {
+
+                    notificationDot.style.display = "none";
+
+                    notificationCount.textContent =
+                        "0 bildirim";
+
+                    const empty = document.createElement("div");
+                    empty.className = "notification-empty";
+
+                    const icon = document.createElement("i");
+                    icon.className = "bi bi-bell";
+
+                    const text = document.createElement("span");
+                    text.textContent =
+                        "Şu anda bekleyen hatırlatma yok.";
+
+                    empty.appendChild(icon);
+                    empty.appendChild(text);
+
+                    notificationList.appendChild(empty);
+
+                    return;
+                }
+
+                // --------------------------------------------------
+                // BİLDİRİM VAR
+                // --------------------------------------------------
+
+                notificationDot.style.display = "block";
+
+                notificationCount.textContent =
+                    notifications.length + " bildirim";
+
+                notifications.forEach(function (item) {
+                    showReminderPopup(item);
+
+                    const notification =
+                    document.createElement("a");
+
+                    notification.href =
+                    "/CallList/Start?prospectId=" +
+                    encodeURIComponent(item.prospectId);
+                    notification.style.display = "block";
+                    notification.style.padding = "14px 18px";
+                    notification.style.borderBottom =
+                        "1px solid #e2e8f0";
+                    notification.style.textDecoration = "none";
+                    notification.style.color = "#0f172a";
+
+                    // İşletme adı
+                    const businessName =
+                        document.createElement("strong");
+
+                    businessName.style.display = "block";
+                    businessName.style.fontSize = "14px";
+                    businessName.style.marginBottom = "5px";
+
+                    businessName.textContent =
+                        item.businessName;
+
+                    // Bildirim açıklaması
+                    const message =
+                        document.createElement("div");
+
+                    message.style.fontSize = "13px";
+                    message.style.marginBottom = "4px";
+
+                    if (item.isOverdue) {
+
+                        message.textContent =
+                            "Gecikmiş görüşme";
+
+                        message.style.color = "#dc2626";
+                        message.style.fontWeight = "700";
+
+                    } else {
+
+                        const minutes =
+                            Math.max(
+                                0,
+                                item.minutesRemaining
+                            );
+
+                        if (minutes <= 1) {
+
+                            message.textContent =
+                                "Arama zamanı geldi";
+
+                        } else {
+
+                            message.textContent =
+                                minutes +
+                                " dakika sonra aranacak";
+                        }
+
+                        message.style.color = "#d97706";
+                        message.style.fontWeight = "600";
+                    }
+
+                    // Tarih
+                    const dateText =
+                        document.createElement("small");
+
+                    dateText.style.display = "block";
+                    dateText.style.color = "#64748b";
+
+                    dateText.textContent =
+                        formatDate(item.followUpDate);
+
+                    notification.appendChild(businessName);
+                    notification.appendChild(message);
+                    notification.appendChild(dateText);
+
+                    notificationList.appendChild(notification);
+                });
+
+            } catch (error) {
+
+                console.error(
+                    "Bildirim sistemi hatası:",
+                    error
+                );
+            }
+        }
+
+        // Sayfa açıldığında hemen kontrol et.
+        loadNotifications();
+
+        // Sayfa açık kalsa bile her 60 saniyede kontrol et.
+        setInterval(loadNotifications, 60000);
+
+    });
+</script>
+
+</body>
+</html>

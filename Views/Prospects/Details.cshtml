@@ -1,0 +1,428 @@
+@model MasterChefSalesCRM.Models.Prospect
+@{
+    var interactions =
+        ViewBag.Interactions as List<MasterChefSalesCRM.Models.ProspectInteraction>
+        ?? new List<MasterChefSalesCRM.Models.ProspectInteraction>();
+}
+
+@{
+    ViewData["Title"] = "Potansiyel Müşteri Detayı";
+}
+
+<link rel="stylesheet" href="~/css/pages/prospects.css" />
+
+<div class="prospects-page">
+
+
+  <div class="prospects-heading">
+
+    <div>
+        <a asp-controller="Prospects"
+           asp-action="Index"
+           style="
+                display:inline-flex;
+                align-items:center;
+                gap:7px;
+                margin-bottom:12px;
+                color:#475467;
+                text-decoration:none;
+                font-size:14px;
+                font-weight:600;
+           ">
+            <i class="bi bi-arrow-left"></i>
+            Potansiyel Müşterilere Geri Dön
+        </a>
+
+        <h1>@Model.BusinessName</h1>
+        <p>Potansiyel müşteri bilgileri ve satış süreci</p>
+    </div>
+
+    <a asp-controller="Prospects"
+       asp-action="Edit"
+       asp-route-id="@Model.Id"
+       class="prospect-add-button"
+       style="text-decoration:none;">
+        <i class="bi bi-pencil"></i>
+        Düzenle
+    </a>
+
+</div>
+
+
+    <div class="prospects-panel">
+
+        <div class="prospects-panel-header">
+
+            <div>
+                <h2>İşletme Bilgileri</h2>
+                <p>CRM sistemindeki kayıtlı bilgiler</p>
+            </div>
+
+            <span class="prospects-record-count">
+                @Model.Status
+            </span>
+
+        </div>
+
+
+        <div style="
+            display:grid;
+            grid-template-columns:repeat(2, minmax(0, 1fr));
+            gap:22px;
+            padding:24px;
+        ">
+
+            <div>
+                <div style="font-size:12px;color:#98a2b3;margin-bottom:5px;">
+                    İşletme Adı
+                </div>
+
+                <strong>
+                    @Model.BusinessName
+                </strong>
+            </div>
+
+
+            <div>
+                <div style="font-size:12px;color:#98a2b3;margin-bottom:5px;">
+                    Kategori
+                </div>
+
+                <strong>
+                    @(string.IsNullOrWhiteSpace(Model.Category)
+                        ? "-"
+                        : Model.Category)
+                </strong>
+            </div>
+
+
+            <div>
+                <div style="font-size:12px;color:#98a2b3;margin-bottom:5px;">
+                    İl
+                </div>
+
+                <strong>
+                    @(string.IsNullOrWhiteSpace(Model.City)
+                        ? "-"
+                        : Model.City)
+                </strong>
+            </div>
+
+
+            <div>
+                <div style="font-size:12px;color:#98a2b3;margin-bottom:5px;">
+                    İlçe
+                </div>
+
+                <strong>
+                    @(string.IsNullOrWhiteSpace(Model.District)
+                        ? "-"
+                        : Model.District)
+                </strong>
+            </div>
+
+
+            <div>
+                <div style="font-size:12px;color:#98a2b3;margin-bottom:5px;">
+                    Telefon
+                </div>
+
+                <strong>
+                    @(string.IsNullOrWhiteSpace(Model.Phone)
+                        ? "-"
+                        : Model.Phone)
+                </strong>
+            </div>
+
+
+            <div>
+                <div style="font-size:12px;color:#98a2b3;margin-bottom:5px;">
+                    WhatsApp
+                </div>
+
+                <strong>
+                    @(string.IsNullOrWhiteSpace(Model.WhatsApp)
+                        ? "-"
+                        : Model.WhatsApp)
+                </strong>
+            </div>
+
+
+            <div>
+                <div style="font-size:12px;color:#98a2b3;margin-bottom:5px;">
+                    Durum
+                </div>
+
+                <strong>
+                    @Model.Status
+                </strong>
+            </div>
+
+
+            <div>
+                <div style="font-size:12px;color:#98a2b3;margin-bottom:5px;">
+                    Sorumlu
+                </div>
+
+                <strong>
+                    @(string.IsNullOrWhiteSpace(Model.ResponsiblePerson)
+                        ? "-"
+                        : Model.ResponsiblePerson)
+                </strong>
+            </div>
+
+
+            <div>
+                <div style="font-size:12px;color:#98a2b3;margin-bottom:5px;">
+                    Son Görüşme
+                </div>
+
+                <strong>
+                    @(Model.LastContactDate.HasValue
+                        ? Model.LastContactDate.Value.ToString("dd.MM.yyyy HH:mm")
+                        : "-")
+                </strong>
+            </div>
+
+
+            <div>
+                <div style="font-size:12px;color:#98a2b3;margin-bottom:5px;">
+                    Sisteme Eklenme
+                </div>
+
+                <strong>
+                    @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                </strong>
+            </div>
+
+
+            <div style="grid-column:1 / -1;">
+                <div style="font-size:12px;color:#98a2b3;margin-bottom:5px;">
+                    Adres
+                </div>
+
+                <strong>
+                    @(string.IsNullOrWhiteSpace(Model.Address)
+                        ? "-"
+                        : Model.Address)
+                </strong>
+            </div>
+
+
+            <div style="grid-column:1 / -1;">
+                <div style="font-size:12px;color:#98a2b3;margin-bottom:5px;">
+                    Notlar
+                </div>
+
+                <div style="
+                    padding:14px;
+                    background:#f9fafb;
+                    border:1px solid #eaecf0;
+                    border-radius:8px;
+                    min-height:70px;
+                    white-space:pre-wrap;
+                ">@(string.IsNullOrWhiteSpace(Model.Notes) ? "-" : Model.Notes)</div>
+            </div>
+
+        </div>
+
+    </div>
+
+<!-- GÖRÜŞME GEÇMİŞİ -->
+<div class="prospects-panel" style="margin-top:20px;">
+
+    <div class="prospects-panel-header">
+
+        <div>
+            <h2>Görüşme Geçmişi</h2>
+            <p>Bu işletmeyle yapılan tüm görüşmeler</p>
+        </div>
+
+        <a asp-controller="Prospects"
+           asp-action="AddInteraction"
+           asp-route-id="@Model.Id"
+           class="prospect-add-button"
+           style="text-decoration:none;">
+            <i class="bi bi-plus-lg"></i>
+            Görüşme Ekle
+        </a>
+
+    </div>
+
+    @if (interactions.Count == 0)
+    {
+        <div style="
+            padding:45px 20px;
+            text-align:center;
+            color:#667085;
+        ">
+
+            <i class="bi bi-chat-left-text"
+               style="
+                    display:block;
+                    font-size:32px;
+                    margin-bottom:12px;
+                    color:#98a2b3;
+               ">
+            </i>
+
+            <strong style="
+                display:block;
+                color:#344054;
+                margin-bottom:5px;
+            ">
+                Henüz görüşme kaydı bulunmuyor
+            </strong>
+
+            <span style="font-size:13px;">
+                İlk görüşmeyi eklediğinizde burada görüntülenecek.
+            </span>
+
+        </div>
+    }
+    else
+    {
+        <div style="padding:20px;">
+
+            @foreach (var interaction in interactions)
+            {
+                <div style="
+                    border:1px solid #eaecf0;
+                    border-radius:10px;
+                    padding:16px;
+                    margin-bottom:12px;
+                    background:#ffffff;
+                ">
+
+                    <div style="
+                        display:flex;
+                        justify-content:space-between;
+                        align-items:flex-start;
+                        gap:15px;
+                        flex-wrap:wrap;
+                        margin-bottom:12px;
+                    ">
+
+                        <div>
+                            <strong style="
+                                display:block;
+                                color:#101828;
+                                margin-bottom:4px;
+                            ">
+                                @interaction.InteractionType
+                            </strong>
+
+                            <span style="
+                                color:#667085;
+                                font-size:13px;
+                            ">
+                                @interaction.InteractionDate.ToString("dd.MM.yyyy HH:mm")
+                            </span>
+                        </div>
+
+                       <div style="
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+">
+
+    <span style="
+        display:inline-flex;
+        align-items:center;
+        padding:5px 10px;
+        border-radius:20px;
+        background:#f2f4f7;
+        color:#344054;
+        font-size:12px;
+        font-weight:600;
+    ">
+        @interaction.Result
+    </span>
+
+    <form asp-controller="Prospects"
+          asp-action="DeleteInteraction"
+          asp-route-id="@interaction.Id"
+          method="post"
+          style="margin:0;"
+          onsubmit="return confirm('Bu görüşme kaydını silmek istediğinize emin misiniz?');">
+
+        @Html.AntiForgeryToken()
+
+        <button type="submit"
+                title="Görüşmeyi Sil"
+                style="
+                    display:inline-flex;
+                    align-items:center;
+                    justify-content:center;
+                    width:32px;
+                    height:32px;
+                    border:1px solid #fecdca;
+                    border-radius:7px;
+                    background:#ffffff;
+                    color:#d92d20;
+                    cursor:pointer;
+                ">
+            <i class="bi bi-trash"></i>
+        </button>
+
+    </form>
+
+</div>
+
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(interaction.ResponsiblePerson))
+                    {
+                        <div style="
+                            margin-bottom:8px;
+                            font-size:13px;
+                            color:#475467;
+                        ">
+                            <strong>Görüşmeyi Yapan:</strong>
+                            @interaction.ResponsiblePerson
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(interaction.Notes))
+                    {
+                        <div style="
+                            padding:12px;
+                            background:#f9fafb;
+                            border-radius:8px;
+                            color:#344054;
+                            font-size:13px;
+                            white-space:pre-wrap;
+                            overflow-wrap:anywhere;
+                            margin-top:10px;
+                        ">@interaction.Notes</div>
+                    }
+
+                    @if (interaction.NextFollowUpDate.HasValue)
+                    {
+                        <div style="
+                            margin-top:12px;
+                            padding-top:12px;
+                            border-top:1px solid #eaecf0;
+                            color:#475467;
+                            font-size:13px;
+                        ">
+
+                            <i class="bi bi-calendar-event"></i>
+
+                            <strong>Sonraki Takip:</strong>
+
+                            @interaction.NextFollowUpDate.Value.ToString("dd.MM.yyyy HH:mm")
+
+                        </div>
+                    }
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>
+
+</div>

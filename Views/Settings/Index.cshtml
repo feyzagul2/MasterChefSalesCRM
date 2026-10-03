@@ -1,0 +1,103 @@
+﻿@{
+    ViewData["Title"] = "Ayarlar";
+}
+
+<div class="page-heading">
+
+    <div>
+        <h1>Ayarlar</h1>
+        <p>CRM kullanıcıları, entegrasyonlar ve sistem ayarları.</p>
+    </div>
+
+    <button class="primary-button">
+        <i class="bi bi-plus-lg"></i>
+        Kaydet
+    </button>
+
+</div>
+
+<div class="filter-panel">
+
+    <div class="filter-search">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Ara..." />
+    </div>
+
+    <select class="select-control">
+        <option>Tüm Durumlar</option>
+        <option>Yeni</option>
+        <option>Arandı</option>
+        <option>İlgileniyor</option>
+        <option>Teklif Gönderildi</option>
+        <option>Müşteri Oldu</option>
+    </select>
+
+    <select class="select-control">
+        <option>Tüm Şehirler</option>
+        <option>İstanbul</option>
+        <option>Ankara</option>
+        <option>İzmir</option>
+        <option>Hatay</option>
+        <option>Adana</option>
+    </select>
+
+</div>
+
+<div class="panel">
+
+    <div class="panel-header">
+
+        <div>
+            <h2>Ayarlar</h2>
+            <p>MASTER CHEF CRM kayıtları</p>
+        </div>
+
+        <span class="record-count">0 kayıt</span>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="crm-table">
+
+            <thead>
+                <tr>
+                    <th>İşletme</th>
+                    <th>Kategori</th>
+                    <th>Şehir / İlçe</th>
+                    <th>Telefon</th>
+                    <th>Durum</th>
+                    <th>Sorumlu</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr class="empty-row">
+
+                    <td colspan="7">
+
+                        <div class="empty-state">
+
+                            <i class="bi bi-inbox"></i>
+
+                            <strong>Henüz kayıt bulunmuyor</strong>
+
+                            <span>
+                                Veriler eklendiğinde burada görüntülenecek.
+                            </span>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

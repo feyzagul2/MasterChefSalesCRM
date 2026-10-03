@@ -1,0 +1,689 @@
+@model MasterChefSalesCRM.Models.Opportunity
+@using MasterChefSalesCRM.Models
+
+@{
+    ViewData["Title"] = "Yeni Satış Fırsatı";
+
+    List<Prospect> prospects =
+        ViewBag.Prospects as List<Prospect> ?? new List<Prospect>();
+}
+
+<div class="opportunity-create-page">
+
+    <div class="page-heading">
+        <div>
+            <a asp-controller="Opportunities"
+               asp-action="Index"
+               class="create-back-link">
+                <i class="bi bi-arrow-left"></i>
+                Satış Fırsatlarına Dön
+            </a>
+
+            <h1>Yeni Satış Fırsatı</h1>
+            <p>
+                Mevcut potansiyel müşterilerden yeni bir satış fırsatı oluşturun.
+            </p>
+        </div>
+    </div>
+
+    @if (prospects.Count == 0)
+    {
+        <div class="panel create-empty-state">
+
+            <div class="create-empty-icon">
+                <i class="bi bi-people"></i>
+            </div>
+
+            <h2>Fırsata dönüştürülebilecek işletme bulunmuyor</h2>
+
+            <p>
+                Uygun potansiyel müşteriler oluştuğunda burada seçim
+                yapabilirsiniz. Aktif satış fırsatı bulunan işletmeler
+                tekrar listelenmez.
+            </p>
+
+            <a asp-controller="Opportunities"
+               asp-action="Index"
+               class="create-secondary-button">
+                Satış Fırsatlarına Dön
+            </a>
+
+        </div>
+    }
+    else
+    {
+        <form asp-controller="Opportunities"
+              asp-action="Create"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div class="create-layout">
+
+                <div>
+
+                    <div class="panel create-panel">
+
+                        <div class="create-panel-heading">
+                            <div class="create-heading-icon">
+                                <i class="bi bi-building"></i>
+                            </div>
+
+                            <div>
+                                <h2>İşletme Seçimi</h2>
+                                <p>
+                                    Fırsat oluşturulacak potansiyel müşteriyi seçin.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="create-field">
+                            <label for="prospectId">
+                                Potansiyel Müşteri
+                            </label>
+
+                            <select id="prospectId"
+                                    name="prospectId"
+                                    class="create-control"
+                                    required>
+
+                                <option value="">
+                                    İşletme seçin
+                                </option>
+
+                                @foreach (var prospect in prospects)
+                                {
+                                    <option value="@prospect.Id"
+                                            data-category="@prospect.Category"
+                                            data-city="@prospect.City"
+                                            data-district="@prospect.District"
+                                            data-phone="@prospect.Phone"
+                                            data-responsible="@prospect.ResponsiblePerson">
+
+                                        @prospect.BusinessName
+                                    </option>
+                                }
+
+                            </select>
+                        </div>
+
+                        <div id="prospectPreview"
+                             class="prospect-preview"
+                             style="display:none;">
+
+                            <div class="preview-item">
+                                <span>Kategori</span>
+                                <strong id="previewCategory">-</strong>
+                            </div>
+
+                            <div class="preview-item">
+                                <span>Şehir / İlçe</span>
+                                <strong id="previewLocation">-</strong>
+                            </div>
+
+                            <div class="preview-item">
+                                <span>Telefon</span>
+                                <strong id="previewPhone">-</strong>
+                            </div>
+
+                            <div class="preview-item">
+                                <span>Mevcut Sorumlu</span>
+                                <strong id="previewResponsible">-</strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="panel create-panel">
+
+                        <div class="create-panel-heading">
+                            <div class="create-heading-icon">
+                                <i class="bi bi-kanban"></i>
+                            </div>
+
+                            <div>
+                                <h2>Fırsat Bilgileri</h2>
+                                <p>
+                                    Satış aşamasını ve potansiyel değeri belirleyin.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="create-grid">
+
+                            <div class="create-field">
+
+                                <label for="stage">
+                                    Satış Aşaması
+                                </label>
+
+                                <select id="stage"
+                                        name="stage"
+                                        class="create-control"
+                                        required>
+
+                                    <option value="İlgileniyor">
+                                        İlgileniyor
+                                    </option>
+
+                                    <option value="Fiyat İstiyor">
+                                        Fiyat İstiyor
+                                    </option>
+
+                                    <option value="Teklif İstiyor">
+                                        Teklif İstiyor
+                                    </option>
+
+                                    <option value="Numune İstiyor">
+                                        Numune İstiyor
+                                    </option>
+
+                                    <option value="Siparişe Hazır">
+                                        Siparişe Hazır
+                                    </option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="create-field">
+
+                                <label for="estimatedAmount">
+                                    Potansiyel Satış Tutarı
+                                </label>
+
+                                <div class="create-money-input">
+
+                                    <input id="estimatedAmount"
+                                           name="estimatedAmount"
+                                           type="number"
+                                           min="0"
+                                           step="0.01"
+                                           class="create-control"
+                                           placeholder="0,00" />
+
+                                    <span>₺</span>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="panel create-panel">
+
+                        <div class="create-panel-heading">
+                            <div class="create-heading-icon">
+                                <i class="bi bi-calendar-check"></i>
+                            </div>
+
+                            <div>
+                                <h2>Sonraki Aksiyon</h2>
+                                <p>
+                                    Fırsat için yapılacak sonraki işlemi planlayın.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="create-grid">
+
+                            <div class="create-field">
+
+                                <label for="nextAction">
+                                    Yapılacak İşlem
+                                </label>
+
+                                <input id="nextAction"
+                                       name="nextAction"
+                                       type="text"
+                                       maxlength="250"
+                                       class="create-control"
+                                       placeholder="Örn: Fiyat listesi gönderilecek" />
+
+                            </div>
+
+                            <div class="create-field">
+
+                                <label for="nextActionDate">
+                                    Aksiyon Tarihi
+                                </label>
+
+                                <input id="nextActionDate"
+                                       name="nextActionDate"
+                                       type="datetime-local"
+                                       step="60"
+                                       class="create-control" />
+
+                            </div>
+
+                            <div class="create-field create-full-field">
+
+                                <label for="responsiblePerson">
+                                    Sorumlu
+                                </label>
+
+                                <input id="responsiblePerson"
+                                       name="responsiblePerson"
+                                       type="text"
+                                       maxlength="150"
+                                       class="create-control"
+                                       placeholder="Satış sorumlusu" />
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="panel create-panel">
+
+                        <div class="create-panel-heading">
+                            <div class="create-heading-icon">
+                                <i class="bi bi-journal-text"></i>
+                            </div>
+
+                            <div>
+                                <h2>Notlar</h2>
+                                <p>
+                                    Satış fırsatıyla ilgili ek bilgileri kaydedin.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="create-field">
+
+                            <textarea id="notes"
+                                      name="notes"
+                                      maxlength="2000"
+                                      class="create-control create-textarea"
+                                      placeholder="Müşteri talebi, ürünler, fiyat beklentisi veya görüşme notları..."></textarea>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <aside>
+
+                    <div class="panel create-summary">
+
+                        <h2>Yeni Fırsat</h2>
+
+                        <p>
+                            Kaydettiğinizde işletme seçilen satış aşamasında
+                            Pipeline ekranına eklenecek.
+                        </p>
+
+                        <div class="create-summary-note">
+                            <i class="bi bi-info-circle"></i>
+
+                            <span>
+                                Aynı işletme için birden fazla aktif
+                                satış fırsatı oluşturulamaz.
+                            </span>
+                        </div>
+
+                        <button type="submit"
+                                class="primary-button create-save-button">
+
+                            <i class="bi bi-plus-lg"></i>
+                            Fırsatı Oluştur
+
+                        </button>
+
+                        <a asp-controller="Opportunities"
+                           asp-action="Index"
+                           class="create-cancel-button">
+                            Vazgeç
+                        </a>
+
+                    </div>
+
+                </aside>
+
+            </div>
+
+        </form>
+    }
+
+</div>
+
+<style>
+
+    .create-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 12px;
+        color: #667085;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .create-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 310px;
+        gap: 18px;
+        align-items: start;
+    }
+
+    .create-panel,
+    .create-summary {
+        padding: 20px;
+        margin-bottom: 18px;
+    }
+
+    .create-panel-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .create-heading-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 11px;
+        background: #f2f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 18px;
+    }
+
+    .create-panel-heading h2,
+    .create-summary h2 {
+        margin: 0;
+        color: #182230;
+        font-size: 17px;
+    }
+
+    .create-panel-heading p {
+        margin: 4px 0 0;
+        color: #8a94a3;
+        font-size: 12px;
+    }
+
+    .create-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .create-full-field {
+        grid-column: 1 / -1;
+    }
+
+    .create-field label {
+        display: block;
+        margin-bottom: 7px;
+        color: #344054;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .create-control {
+        width: 100%;
+        min-height: 43px;
+        border: 1px solid #dfe4ea;
+        border-radius: 9px;
+        padding: 9px 11px;
+        background: #fff;
+        color: #182230;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+    .create-control:focus {
+        border-color: #98a2b3;
+    }
+
+    .create-textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .create-money-input {
+        position: relative;
+    }
+
+    .create-money-input input {
+        padding-right: 38px;
+    }
+
+    .create-money-input span {
+        position: absolute;
+        right: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #667085;
+        font-weight: 700;
+    }
+
+    .prospect-preview {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .preview-item {
+        background: #f8fafc;
+        border-radius: 9px;
+        padding: 12px;
+        min-width: 0;
+    }
+
+    .preview-item span {
+        display: block;
+        color: #8a94a3;
+        font-size: 10px;
+        margin-bottom: 4px;
+    }
+
+    .preview-item strong {
+        color: #344054;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .create-summary {
+        position: sticky;
+        top: 90px;
+    }
+
+    .create-summary > p {
+        color: #667085;
+        font-size: 12px;
+        line-height: 1.6;
+        margin: 10px 0 18px;
+    }
+
+    .create-summary-note {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        background: #f8fafc;
+        border-radius: 9px;
+        padding: 12px;
+        color: #667085;
+        font-size: 11px;
+        line-height: 1.5;
+        margin-bottom: 18px;
+    }
+
+    .create-save-button {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .create-cancel-button,
+    .create-secondary-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        border: 1px solid #dfe4ea;
+        border-radius: 9px;
+        color: #475467;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .create-cancel-button {
+        margin-top: 9px;
+    }
+
+    .create-empty-state {
+        padding: 50px 20px;
+        text-align: center;
+    }
+
+    .create-empty-icon {
+        width: 55px;
+        height: 55px;
+        margin: 0 auto 15px;
+        border-radius: 14px;
+        background: #f2f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 23px;
+    }
+
+    .create-empty-state h2 {
+        margin: 0 0 8px;
+        font-size: 18px;
+        color: #182230;
+    }
+
+    .create-empty-state p {
+        max-width: 520px;
+        margin: 0 auto 20px;
+        color: #667085;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .create-secondary-button {
+        max-width: 220px;
+        margin: auto;
+    }
+
+    @@media (max-width: 900px) {
+
+        .create-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .create-summary {
+            position: static;
+        }
+
+    }
+
+    @@media (max-width: 700px) {
+
+        .create-grid,
+        .prospect-preview {
+            grid-template-columns: 1fr;
+        }
+
+        .create-full-field {
+            grid-column: auto;
+        }
+
+        .create-panel,
+        .create-summary {
+            padding: 15px;
+        }
+
+    }
+
+</style>
+
+<script>
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const prospectSelect =
+            document.getElementById("prospectId");
+
+        if (!prospectSelect) {
+            return;
+        }
+
+        const preview =
+            document.getElementById("prospectPreview");
+
+        const category =
+            document.getElementById("previewCategory");
+
+        const location =
+            document.getElementById("previewLocation");
+
+        const phone =
+            document.getElementById("previewPhone");
+
+        const responsible =
+            document.getElementById("previewResponsible");
+
+        const responsibleInput =
+            document.getElementById("responsiblePerson");
+
+        prospectSelect.addEventListener(
+            "change",
+            function () {
+
+                const option =
+                    prospectSelect.options[
+                        prospectSelect.selectedIndex
+                    ];
+
+                if (!prospectSelect.value) {
+                    preview.style.display = "none";
+                    return;
+                }
+
+                category.textContent =
+                    option.dataset.category || "-";
+
+                const city =
+                    option.dataset.city || "";
+
+                const district =
+                    option.dataset.district || "";
+
+                location.textContent =
+                    city && district
+                        ? city + " / " + district
+                        : city || district || "-";
+
+                phone.textContent =
+                    option.dataset.phone || "-";
+
+                responsible.textContent =
+                    option.dataset.responsible || "-";
+
+                if (!responsibleInput.value &&
+                    option.dataset.responsible) {
+
+                    responsibleInput.value =
+                        option.dataset.responsible;
+                }
+
+                preview.style.display = "grid";
+
+            }
+        );
+
+    });
+
+</script>

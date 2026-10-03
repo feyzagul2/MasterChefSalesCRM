@@ -1,0 +1,516 @@
+@model MasterChefSalesCRM.Models.Opportunity
+
+@{
+    ViewData["Title"] = "Satış Fırsatını Düzenle";
+}
+
+<div class="opportunity-edit-page">
+
+    <div class="page-heading">
+        <div>
+            <a asp-controller="Opportunities"
+               asp-action="Index"
+               class="opportunity-back-link">
+                <i class="bi bi-arrow-left"></i>
+                Satış Fırsatlarına Dön
+            </a>
+
+            <h1>Satış Fırsatını Düzenle</h1>
+            <p>
+                Satış aşamasını, potansiyel tutarı ve sonraki aksiyonu yönetin.
+            </p>
+        </div>
+    </div>
+
+    <form asp-controller="Opportunities"
+          asp-action="Edit"
+          method="post">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="Id" />
+
+        <div class="opportunity-edit-layout">
+
+            <!-- SOL TARAF -->
+            <div>
+
+                <div class="panel opportunity-business-card">
+
+                    <div class="opportunity-section-heading">
+                        <div class="opportunity-section-icon">
+                            <i class="bi bi-building"></i>
+                        </div>
+
+                        <div>
+                            <h2>@Model.BusinessName</h2>
+                            <p>İşletme bilgileri</p>
+                        </div>
+                    </div>
+
+                    <div class="opportunity-business-grid">
+
+                        <div class="opportunity-info-item">
+                            <span>Kategori</span>
+                            <strong>@(Model.Category ?? "-")</strong>
+                        </div>
+
+                        <div class="opportunity-info-item">
+                            <span>Şehir / İlçe</span>
+                            <strong>
+                                @(Model.City ?? "-")
+                                @if (!string.IsNullOrWhiteSpace(Model.District))
+                                {
+                                    <text> / @Model.District</text>
+                                }
+                            </strong>
+                        </div>
+
+                        <div class="opportunity-info-item">
+                            <span>Telefon</span>
+                            <strong>@(Model.Phone ?? "-")</strong>
+                        </div>
+
+                        <div class="opportunity-info-item">
+                            <span>Mevcut Aşama</span>
+                            <strong>@Model.Stage</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="panel opportunity-form-panel">
+
+                    <div class="opportunity-panel-title">
+                        <h2>Satış Süreci</h2>
+                        <p>Fırsatın mevcut durumunu ve değerini belirleyin.</p>
+                    </div>
+
+                    <div class="opportunity-form-grid">
+
+                        <div class="opportunity-field">
+                            <label asp-for="Stage">Satış Aşaması</label>
+                         
+                     <select asp-for="Stage"
+                        class="opportunity-control">
+                        <option value="İlgileniyor">İlgileniyor</option>
+                        <option value="Fiyat İstiyor">Fiyat İstiyor</option>
+                        <option value="Teklif İstiyor">Teklif İstiyor</option>
+                        <option value="Numune İstiyor">Numune İstiyor</option>
+                        <option value="Siparişe Hazır">Siparişe Hazır</option>
+                    </select>
+                                            </div>
+
+                        <div class="opportunity-field">
+                            <label asp-for="EstimatedAmount">
+                                Potansiyel Satış Tutarı
+                            </label>
+
+                            <div class="opportunity-money-input">
+                                <input asp-for="EstimatedAmount"
+                                       type="number"
+                                       min="0"
+                                       step="0.01"
+                                       class="opportunity-control"
+                                       placeholder="0,00" />
+                                <span>₺</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="panel opportunity-form-panel">
+
+                    <div class="opportunity-panel-title">
+                        <h2>Sonraki Aksiyon</h2>
+                        <p>Satış ekibinin bir sonraki yapacağı işlemi planlayın.</p>
+                    </div>
+
+                    <div class="opportunity-form-grid">
+
+                        <div class="opportunity-field">
+                            <label asp-for="NextAction">
+                                Yapılacak İşlem
+                            </label>
+
+                            <input asp-for="NextAction"
+                                   class="opportunity-control"
+                                   placeholder="Örn: Fiyat listesi gönderilecek" />
+                        </div>
+
+                        <div class="opportunity-field">
+                            <label asp-for="NextActionDate">
+                                Aksiyon Tarihi
+                            </label>
+
+                            <input asp-for="NextActionDate"
+                                   asp-format="{0:yyyy-MM-ddTHH:mm}"
+                                   type="datetime-local"
+                                   step="60"
+                                   class="opportunity-control" />
+                        </div>
+
+                        <div class="opportunity-field opportunity-full-field">
+                            <label asp-for="ResponsiblePerson">
+                                Sorumlu
+                            </label>
+
+                            <input asp-for="ResponsiblePerson"
+                                   class="opportunity-control"
+                                   placeholder="Satış sorumlusu" />
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="panel opportunity-form-panel">
+
+                    <div class="opportunity-panel-title">
+                        <h2>Notlar</h2>
+                        <p>Fırsatla ilgili satış notlarını saklayın.</p>
+                    </div>
+
+                    <div class="opportunity-field">
+                        <textarea asp-for="Notes"
+                                  class="opportunity-control opportunity-textarea"
+                                  placeholder="Görüşme, fiyat, ürün veya müşteri beklentileriyle ilgili notlar..."></textarea>
+                    </div>
+
+             
+                </div>
+
+            </div>
+
+            <!-- SAĞ TARAF -->
+            <aside>
+
+                <div class="panel opportunity-summary">
+
+                    <h2>Fırsat Özeti</h2>
+
+                    <div class="opportunity-summary-row">
+                        <span>Oluşturulma</span>
+                        <strong>
+                            @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")
+                        </strong>
+                    </div>
+
+                    <div class="opportunity-summary-row">
+                        <span>Son Güncelleme</span>
+                        <strong>
+                            @(Model.UpdatedAt.HasValue
+                                ? Model.UpdatedAt.Value.ToString("dd.MM.yyyy HH:mm")
+                                : "-")
+                        </strong>
+                    </div>
+
+                    <div class="opportunity-summary-row">
+                        <span>Potansiyel Değer</span>
+                        <strong>
+                            @(Model.EstimatedAmount.HasValue
+                                ? Model.EstimatedAmount.Value.ToString("N2") + " ₺"
+                                : "-")
+                        </strong>
+                    </div>
+
+                    <div class="opportunity-summary-divider"></div>
+
+                <button type="submit"
+                            class="primary-button opportunity-save-button">
+                        <i class="bi bi-check-lg"></i>
+                        Değişiklikleri Kaydet
+                    </button>
+
+                    @if (Model.Stage == "Siparişe Hazır")
+                    {
+                        <a asp-controller="Opportunities"
+                        asp-action="CreateOrder"
+                        asp-route-id="@Model.Id"
+                        class="opportunity-order-button">
+                            <i class="bi bi-cart-check"></i>
+                            Sipariş Oluştur
+                        </a>
+                    }
+
+                    <a asp-controller="Opportunities"
+                    asp-action="Index"
+                    class="opportunity-cancel-button">
+                        Vazgeç
+                    </a>
+
+                </div>
+
+            </aside>
+
+        </div>
+
+    </form>
+
+</div>
+
+<style>
+
+    .opportunity-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 12px;
+        color: #667085;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .opportunity-edit-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 310px;
+        gap: 18px;
+        align-items: start;
+    }
+
+    .opportunity-business-card,
+    .opportunity-form-panel,
+    .opportunity-summary {
+        padding: 20px;
+        margin-bottom: 18px;
+    }
+
+    .opportunity-section-heading {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .opportunity-section-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 11px;
+        background: #f2f5f9;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+    }
+
+    .opportunity-section-heading h2,
+    .opportunity-panel-title h2,
+    .opportunity-summary h2 {
+        margin: 0;
+        color: #182230;
+        font-size: 17px;
+    }
+
+    .opportunity-section-heading p,
+    .opportunity-panel-title p {
+        margin: 4px 0 0;
+        color: #8a94a3;
+        font-size: 12px;
+    }
+
+    .opportunity-business-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .opportunity-info-item {
+        padding: 13px;
+        background: #f8fafc;
+        border-radius: 9px;
+        min-width: 0;
+    }
+
+    .opportunity-info-item span {
+        display: block;
+        color: #8a94a3;
+        font-size: 11px;
+        margin-bottom: 4px;
+    }
+
+    .opportunity-info-item strong {
+        color: #344054;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .opportunity-panel-title {
+        margin-bottom: 18px;
+    }
+
+    .opportunity-form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
+
+    .opportunity-field {
+        min-width: 0;
+    }
+
+    .opportunity-full-field {
+        grid-column: 1 / -1;
+    }
+
+    .opportunity-field label {
+        display: block;
+        margin-bottom: 7px;
+        color: #344054;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .opportunity-control {
+        width: 100%;
+        min-height: 43px;
+        border: 1px solid #dfe4ea;
+        border-radius: 9px;
+        padding: 9px 11px;
+        background: #fff;
+        color: #182230;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+    .opportunity-control:focus {
+        border-color: #98a2b3;
+    }
+
+    .opportunity-textarea {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .opportunity-money-input {
+        position: relative;
+    }
+
+    .opportunity-money-input input {
+        padding-right: 38px;
+    }
+
+    .opportunity-money-input span {
+        position: absolute;
+        right: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #667085;
+        font-weight: 700;
+    }
+
+    .opportunity-lost-area {
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid #edf0f3;
+    }
+
+    .opportunity-summary {
+        position: sticky;
+        top: 90px;
+    }
+
+    .opportunity-summary h2 {
+        margin-bottom: 18px;
+    }
+
+    .opportunity-summary-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f2f5;
+    }
+
+    .opportunity-summary-row span {
+        color: #8a94a3;
+        font-size: 11px;
+    }
+
+    .opportunity-summary-row strong {
+        color: #344054;
+        font-size: 12px;
+        text-align: right;
+    }
+
+    .opportunity-summary-divider {
+        height: 1px;
+        background: #edf0f3;
+        margin: 17px 0;
+    }
+
+    .opportunity-save-button {
+        width: 100%;
+        justify-content: center;
+    }
+    .opportunity-order-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: 100%;
+    min-height: 43px;
+    margin-top: 9px;
+    border-radius: 9px;
+    background: #182230;
+    color: #fff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    box-sizing: border-box;
+}
+
+.opportunity-order-button:hover {
+    color: #fff;
+    opacity: .92;
+}
+
+    .opportunity-cancel-button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        margin-top: 9px;
+        border: 1px solid #dfe4ea;
+        border-radius: 9px;
+        color: #475467;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    @@media (max-width: 900px) {
+
+        .opportunity-edit-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .opportunity-summary {
+            position: static;
+        }
+
+    }
+
+    @@media (max-width: 700px) {
+
+        .opportunity-business-grid,
+        .opportunity-form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .opportunity-full-field {
+            grid-column: auto;
+        }
+
+        .opportunity-business-card,
+        .opportunity-form-panel,
+        .opportunity-summary {
+            padding: 15px;
+        }
+
+    }
+
+</style>

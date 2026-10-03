@@ -1,0 +1,773 @@
+@model MasterChefSalesCRM.Models.Product
+
+@{
+    ViewData["Title"] = "Yeni Ürün";
+}
+
+<style>
+    .product-form-page {
+        width: 100%;
+        max-width: 1050px;
+        margin: 0 auto;
+        overflow-x: hidden;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-bottom: 18px;
+        color: #667085;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .back-link:hover {
+        color: #172033;
+    }
+
+    .page-title {
+        margin-bottom: 22px;
+    }
+
+    .page-title h1 {
+        margin: 0;
+        color: #172033;
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    .page-title p {
+        margin: 6px 0 0;
+        color: #7b8495;
+        font-size: 14px;
+    }
+
+    .form-card {
+        background: #fff;
+        border: 1px solid #e7eaf0;
+        border-radius: 14px;
+        padding: 24px;
+        margin-bottom: 20px;
+    }
+
+    .form-card-title {
+        color: #172033;
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .form-group {
+        min-width: 0;
+    }
+
+    .form-group.full {
+        grid-column: 1 / -1;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 7px;
+        color: #475467;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .required {
+        color: #d92d20;
+    }
+
+    .form-control {
+        width: 100%;
+        box-sizing: border-box;
+        min-height: 44px;
+        border: 1px solid #d8dde6;
+        border-radius: 8px;
+        padding: 10px 12px;
+        background: #fff;
+        color: #172033;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .form-control:focus {
+        border-color: #98a2b3;
+        box-shadow: 0 0 0 3px rgba(152, 162, 179, .12);
+    }
+
+    textarea.form-control {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .field-validation-error {
+        display: block;
+        margin-top: 5px;
+        color: #d92d20;
+        font-size: 12px;
+    }
+
+    .photo-box {
+        border: 1px dashed #cfd5df;
+        border-radius: 12px;
+        padding: 20px;
+        background: #fafbfc;
+    }
+
+    .photo-layout {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .photo-preview {
+        width: 130px;
+        height: 130px;
+        flex: 0 0 130px;
+        border-radius: 12px;
+        border: 1px solid #e1e5eb;
+        background: #fff;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #98a2b3;
+        font-size: 12px;
+        text-align: center;
+    }
+
+    .photo-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: none;
+    }
+
+    .photo-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .photo-info strong {
+        display: block;
+        color: #344054;
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+
+    .photo-info p {
+        margin: 0 0 12px;
+        color: #7b8495;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .file-input {
+        width: 100%;
+        max-width: 420px;
+        font-size: 13px;
+    }
+
+    .active-box {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        padding: 0 12px;
+        border: 1px solid #d8dde6;
+        border-radius: 8px;
+        background: #fff;
+    }
+
+    .active-box input {
+        width: 17px;
+        height: 17px;
+    }
+
+    .active-box label {
+        margin: 0;
+        color: #344054;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .btn-cancel,
+    .btn-save {
+        min-height: 43px;
+        padding: 0 18px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+    .btn-cancel {
+        border: 1px solid #d8dde6;
+        background: #fff;
+        color: #475467;
+    }
+
+    .btn-save {
+        border: 0;
+        background: #172033;
+        color: #fff;
+    }
+
+    @@media (max-width: 700px) {
+        .product-form-page {
+            max-width: 100%;
+        }
+
+        .form-card {
+            padding: 17px;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-group.full {
+            grid-column: auto;
+        }
+
+        .photo-layout {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .photo-preview {
+            width: 100%;
+            height: 190px;
+            flex-basis: auto;
+        }
+
+        .file-input {
+            max-width: 100%;
+        }
+
+        .form-actions {
+            flex-direction: column-reverse;
+        }
+
+        .btn-cancel,
+        .btn-save {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="product-form-page">
+
+    <a asp-controller="Products"
+       asp-action="Index"
+       class="back-link">
+        ← Ürünlere Geri Dön
+    </a>
+
+    <div class="page-title">
+        <h1>Yeni Ürün</h1>
+        <p>Satışlarda kullanılacak yeni ürün kartını oluşturun.</p>
+    </div>
+
+    <form asp-controller="Products"
+          asp-action="Create"
+          method="post"
+          enctype="multipart/form-data">
+
+        @Html.AntiForgeryToken()
+
+        <div class="form-card">
+            <div class="form-card-title">Ürün Fotoğrafı</div>
+
+            <div class="photo-box">
+                <div class="photo-layout">
+
+                    <div class="photo-preview">
+                        <span id="photoPlaceholder">Fotoğraf önizleme</span>
+                        <img id="photoPreviewImage" alt="Ürün fotoğrafı önizleme" />
+                    </div>
+
+                    <div class="photo-info">
+                        <strong>Ürün fotoğrafı seçin</strong>
+                        <p>
+                            Bilgisayarınızdan veya telefonunuzdan ürün görseli seçebilirsiniz.
+                        </p>
+
+                        <input type="file"
+                               id="ProductImage"
+                               name="ProductImage"
+                               accept="image/jpeg,image/png,image/webp"
+                               class="file-input" />
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="form-card">
+            <div class="form-card-title">Ürün Bilgileri</div>
+
+            <div class="form-grid">
+            <div class="form-group">
+    <label asp-for="Name" class="form-label">
+        Ürün Adı
+    </label>
+
+    <input asp-for="Name"
+           class="form-control"
+           placeholder="Ürün adını yazın" />
+
+    <span asp-validation-for="Name"
+          class="text-danger"></span>
+</div>
+
+              <div class="form-group">
+    <label asp-for="Barcode" class="form-label">
+        Barkod
+    </label>
+
+    <div style="display:flex; gap:8px; align-items:stretch;">
+
+        <input asp-for="Barcode"
+               id="Barcode"
+               class="form-control"
+               inputmode="numeric"
+               autocomplete="off"
+               placeholder="Barkodu yazın veya okutun"
+               style="flex:1; min-width:0;" />
+
+        <button type="button"
+                id="scanBarcodeButton"
+                style="
+                    border:1px solid #d8dde6;
+                    background:#fff;
+                    color:#344054;
+                    border-radius:8px;
+                    padding:0 14px;
+                    font-size:13px;
+                    font-weight:600;
+                    white-space:nowrap;
+                    cursor:pointer;">
+            <i class="bi bi-upc-scan"></i>
+            Barkod Oku
+        </button>
+
+    </div>
+
+    <div style="margin-top:6px; color:#8a93a3; font-size:11px;">
+        Barkodu elle girebilir veya barkod okuyucu kullanabilirsiniz.
+    </div>
+        </div>
+                <div class="form-group">
+                    <label asp-for="ProductCode" class="form-label">
+                        Ürün Kodu
+                    </label>
+
+                    <input asp-for="ProductCode"
+                           class="form-control"
+                           autocomplete="off" />
+                </div>
+
+            
+
+                <div class="form-group">
+                    <label asp-for="Category" class="form-label">
+                        Kategori
+                    </label>
+
+                    <input asp-for="Category"
+                           class="form-control"
+                           autocomplete="off" />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="PackageSize" class="form-label">
+                        Gramaj / Ambalaj
+                    </label>
+
+                    <input asp-for="PackageSize"
+                           class="form-control"
+                           autocomplete="off" />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="UnitsPerCase" class="form-label">
+                        Koli İçi Adet
+                    </label>
+
+                    <input asp-for="UnitsPerCase"
+                           type="number"
+                           min="0"
+                           class="form-control" />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="SalePrice" class="form-label">
+                        Satış Fiyatı
+                    </label>
+
+                    <input asp-for="SalePrice"
+                           type="number"
+                           min="0"
+                           step="0.01"
+                           class="form-control" />
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="VatRate" class="form-label">
+                        KDV Oranı (%)
+                    </label>
+
+                    <input asp-for="VatRate"
+                           type="number"
+                           min="0"
+                           step="0.01"
+                           class="form-control" />
+                </div>
+
+                <div class="form-group full">
+                    <div class="active-box">
+                        <input asp-for="IsActive" />
+                        <label asp-for="IsActive">Ürün aktif</label>
+                    </div>
+                </div>
+
+                <div class="form-group full">
+                    <label asp-for="Notes" class="form-label">
+                        Notlar
+                    </label>
+
+                    <textarea asp-for="Notes"
+                              class="form-control"></textarea>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <a asp-controller="Products"
+               asp-action="Index"
+               class="btn-cancel">
+                Vazgeç
+            </a>
+
+            <button type="submit" class="btn-save">
+                Ürünü Kaydet
+            </button>
+        </div>
+
+    </form>
+
+</div>
+<!-- Kamera ile barkod okuma kütüphanesi -->
+<script src="https://unpkg.com/@@zxing/library@0.21.3/umd/index.min.js"></script>
+
+<script>
+    // --------------------------------------------------
+    // ÜRÜN FOTOĞRAFI ÖNİZLEME
+    // --------------------------------------------------
+
+    document.getElementById("ProductImage")
+        ?.addEventListener("change", function () {
+
+            const file = this.files && this.files[0];
+
+            if (!file) {
+                return;
+            }
+
+            const image =
+                document.getElementById("photoPreviewImage");
+
+            const placeholder =
+                document.getElementById("photoPlaceholder");
+
+            image.src = URL.createObjectURL(file);
+            image.style.display = "block";
+            placeholder.style.display = "none";
+        });
+
+
+    // --------------------------------------------------
+    // BARKOD OKUYUCU
+    // --------------------------------------------------
+
+    const scanBarcodeButton =
+        document.getElementById("scanBarcodeButton");
+
+    const barcodeInput =
+        document.getElementById("Barcode");
+
+    let codeReader = null;
+
+
+    scanBarcodeButton?.addEventListener("click", async function () {
+
+        // ZXing yüklenmiş mi?
+        if (typeof ZXing === "undefined") {
+
+            alert(
+                "Barkod okuyucu yüklenemedi. " +
+                "İnternet bağlantınızı kontrol edip sayfayı yenileyin."
+            );
+
+            return;
+        }
+
+
+        // --------------------------------------------------
+        // KAMERA PENCERESİ
+        // --------------------------------------------------
+
+        const overlay = document.createElement("div");
+
+        overlay.style.position = "fixed";
+        overlay.style.inset = "0";
+        overlay.style.zIndex = "99999";
+        overlay.style.background = "rgba(0,0,0,.94)";
+        overlay.style.display = "flex";
+        overlay.style.flexDirection = "column";
+        overlay.style.alignItems = "center";
+        overlay.style.justifyContent = "center";
+        overlay.style.padding = "20px";
+
+
+        const title = document.createElement("div");
+
+        title.textContent = "Barkodu kameraya gösterin";
+
+        title.style.color = "#fff";
+        title.style.fontSize = "18px";
+        title.style.fontWeight = "700";
+        title.style.marginBottom = "15px";
+
+
+        const cameraBox = document.createElement("div");
+
+        cameraBox.style.position = "relative";
+        cameraBox.style.width = "100%";
+        cameraBox.style.maxWidth = "520px";
+
+
+        const video = document.createElement("video");
+
+        video.id = "barcodeCamera";
+
+        video.setAttribute("playsinline", "true");
+
+        video.style.width = "100%";
+        video.style.maxHeight = "65vh";
+        video.style.objectFit = "cover";
+        video.style.borderRadius = "14px";
+        video.style.background = "#000";
+
+
+        // Barkod hedef çizgisi
+        const scanLine = document.createElement("div");
+
+        scanLine.style.position = "absolute";
+        scanLine.style.left = "10%";
+        scanLine.style.right = "10%";
+        scanLine.style.top = "50%";
+        scanLine.style.height = "2px";
+        scanLine.style.background = "#fff";
+        scanLine.style.boxShadow =
+            "0 0 8px rgba(255,255,255,.9)";
+
+
+        cameraBox.appendChild(video);
+        cameraBox.appendChild(scanLine);
+
+
+        const information = document.createElement("div");
+
+        information.textContent =
+            "Barkodu yatay olarak çizginin ortasına getirin.";
+
+        information.style.color = "#d0d5dd";
+        information.style.fontSize = "13px";
+        information.style.marginTop = "12px";
+        information.style.textAlign = "center";
+
+
+        const closeButton = document.createElement("button");
+
+        closeButton.type = "button";
+        closeButton.textContent = "Kapat";
+
+        closeButton.style.marginTop = "18px";
+        closeButton.style.padding = "11px 28px";
+        closeButton.style.border = "0";
+        closeButton.style.borderRadius = "9px";
+        closeButton.style.background = "#fff";
+        closeButton.style.color = "#172033";
+        closeButton.style.fontWeight = "700";
+        closeButton.style.cursor = "pointer";
+
+
+        overlay.appendChild(title);
+        overlay.appendChild(cameraBox);
+        overlay.appendChild(information);
+        overlay.appendChild(closeButton);
+
+        document.body.appendChild(overlay);
+
+
+        // --------------------------------------------------
+        // OKUYUCUYU KAPAT
+        // --------------------------------------------------
+
+        function closeScanner() {
+
+            try {
+                if (codeReader) {
+                    codeReader.reset();
+                }
+            }
+            catch (error) {
+                console.log(error);
+            }
+
+            overlay.remove();
+        }
+
+
+        closeButton.addEventListener(
+            "click",
+            closeScanner
+        );
+
+
+        // --------------------------------------------------
+        // KAMERAYI BAŞLAT
+        // --------------------------------------------------
+
+        try {
+
+            codeReader =
+                new ZXing.BrowserMultiFormatReader();
+
+
+            const videoDevices =
+                await codeReader.listVideoInputDevices();
+
+
+            if (!videoDevices ||
+                videoDevices.length === 0) {
+
+                closeScanner();
+
+                alert(
+                    "Bu cihazda kullanılabilir kamera bulunamadı."
+                );
+
+                return;
+            }
+
+
+            // Telefonda mümkün olduğunca arka kamerayı seç.
+            let selectedDeviceId =
+                videoDevices[0].deviceId;
+
+
+            const backCamera =
+                videoDevices.find(function (device) {
+
+                    const label =
+                        (device.label || "")
+                        .toLowerCase();
+
+                    return (
+                        label.includes("back") ||
+                        label.includes("rear") ||
+                        label.includes("environment") ||
+                        label.includes("arka")
+                    );
+                });
+
+
+            if (backCamera) {
+                selectedDeviceId =
+                    backCamera.deviceId;
+            }
+
+
+            codeReader.decodeFromVideoDevice(
+                selectedDeviceId,
+                video,
+                function (result, error) {
+
+                    if (result) {
+
+                        const barcode =
+                            result.getText();
+
+
+                        if (barcodeInput) {
+
+                            barcodeInput.value =
+                                barcode;
+
+                            barcodeInput.dispatchEvent(
+                                new Event(
+                                    "input",
+                                    {
+                                        bubbles: true
+                                    }
+                                )
+                            );
+                        }
+
+
+                        closeScanner();
+
+
+                        if (barcodeInput) {
+                            barcodeInput.focus();
+                        }
+                    }
+
+
+                    if (error &&
+                        !(error instanceof ZXing.NotFoundException)) {
+
+                        console.log(
+                            "Barkod okuma:",
+                            error
+                        );
+                    }
+                }
+            );
+
+        }
+        catch (error) {
+
+            console.error(error);
+
+            closeScanner();
+
+            alert(
+                "Kamera açılamadı. Tarayıcı kamera iznini kontrol edin."
+            );
+        }
+    });
+</script>

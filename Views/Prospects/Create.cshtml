@@ -1,0 +1,230 @@
+@model MasterChefSalesCRM.Models.Prospect
+
+@{
+    ViewData["Title"] = "Yeni Potansiyel Müşteri";
+}
+
+<link rel="stylesheet" href="~/css/pages/prospects.css" />
+
+<div class="prospects-page">
+
+    <div class="prospects-heading">
+        <div>
+            <h1>Yeni Potansiyel Müşteri</h1>
+            <p>Satış ekibinin takip edeceği yeni işletmeyi sisteme ekleyin.</p>
+        </div>
+
+        <a asp-controller="Prospects"
+           asp-action="Index"
+           class="prospect-add-button"
+           style="text-decoration:none;">
+            <i class="bi bi-arrow-left"></i>
+            Listeye Dön
+        </a>
+    </div>
+
+    <div class="prospects-panel">
+
+        <div class="prospects-panel-header">
+            <div>
+                <h2>İşletme Bilgileri</h2>
+                <p>Potansiyel müşteriye ait bilgileri girin.</p>
+            </div>
+        </div>
+
+        <div style="padding:24px;">
+
+            <form asp-controller="Prospects"
+                  asp-action="Create"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     style="color:#dc2626; margin-bottom:16px;">
+                </div>
+
+                <div style="
+                    display:grid;
+                    grid-template-columns:repeat(2, minmax(0, 1fr));
+                    gap:18px;
+                ">
+
+                    <!-- İŞLETME ADI -->
+                    <div>
+                        <label asp-for="BusinessName">
+                            İşletme Adı *
+                        </label>
+
+                        <input asp-for="BusinessName"
+                               class="prospect-filter"
+                               style="width:100%; margin-top:7px;"
+                               placeholder="İşletme adını girin" />
+
+                        <span asp-validation-for="BusinessName"
+                              style="color:#dc2626; font-size:12px;">
+                        </span>
+                    </div>
+
+                    <!-- KATEGORİ -->
+                    <div>
+                        <label asp-for="Category">
+                            Kategori
+                        </label>
+
+                        <input asp-for="Category"
+                               class="prospect-filter"
+                               style="width:100%; margin-top:7px;"
+                               placeholder="Örn: Çiğköfte" />
+                    </div>
+
+                    <!-- İL -->
+                    <div>
+                        <label asp-for="City">
+                            İl
+                        </label>
+
+                        <input asp-for="City"
+                               class="prospect-filter"
+                               style="width:100%; margin-top:7px;"
+                               placeholder="İl" />
+                    </div>
+
+                    <!-- İLÇE -->
+                    <div>
+                        <label asp-for="District">
+                            İlçe
+                        </label>
+
+                        <input asp-for="District"
+                               class="prospect-filter"
+                               style="width:100%; margin-top:7px;"
+                               placeholder="İlçe" />
+                    </div>
+
+                    <!-- TELEFON -->
+                    <div>
+                        <label asp-for="Phone">
+                            Telefon
+                        </label>
+
+                        <input asp-for="Phone"
+                               type="tel"
+                               class="prospect-filter"
+                               style="width:100%; margin-top:7px;"
+                               placeholder="Telefon numarası" />
+                    </div>
+
+                    <!-- WHATSAPP -->
+                    <div>
+                        <label asp-for="WhatsApp">
+                            WhatsApp
+                        </label>
+
+                        <input asp-for="WhatsApp"
+                               type="tel"
+                               class="prospect-filter"
+                               style="width:100%; margin-top:7px;"
+                               placeholder="WhatsApp numarası" />
+                    </div>
+
+                    <!-- DURUM -->
+                    <div>
+                        <label asp-for="Status">
+                            Durum
+                        </label>
+
+                        <select asp-for="Status"
+                                class="prospect-filter"
+                                style="width:100%; margin-top:7px;">
+                            <option value="Yeni">Yeni</option>
+                            <option value="Aranacak">Aranacak</option>
+                            <option value="Arandı">Arandı</option>
+                            <option value="İlgileniyor">İlgileniyor</option>
+                            <option value="Teklif Gönderildi">Teklif Gönderildi</option>
+                            <option value="Müşteri Oldu">Müşteri Oldu</option>
+                            <option value="Olumsuz">Olumsuz</option>
+                        </select>
+                    </div>
+
+                    <!-- SORUMLU -->
+                    <div>
+                        <label asp-for="ResponsiblePerson">
+                            Sorumlu
+                        </label>
+
+                        <input asp-for="ResponsiblePerson"
+                               class="prospect-filter"
+                               style="width:100%; margin-top:7px;"
+                               placeholder="Satış sorumlusu" />
+                    </div>
+
+                    <!-- ADRES -->
+                    <div style="grid-column:1 / -1;">
+                        <label asp-for="Address">
+                            Adres
+                        </label>
+
+                        <textarea asp-for="Address"
+                                  rows="3"
+                                  class="prospect-filter"
+                                  style="width:100%; height:auto; margin-top:7px;"
+                                  placeholder="İşletme adresi"></textarea>
+                    </div>
+
+                    <!-- NOTLAR -->
+                    <div style="grid-column:1 / -1;">
+                        <label asp-for="Notes">
+                            Notlar
+                        </label>
+
+                        <textarea asp-for="Notes"
+                                  rows="4"
+                                  class="prospect-filter"
+                                  style="width:100%; height:auto; margin-top:7px;"
+                                  placeholder="Satış ekibi için notlar"></textarea>
+                    </div>
+
+                </div>
+
+                <div style="
+                    display:flex;
+                    justify-content:flex-end;
+                    gap:12px;
+                    margin-top:24px;
+                    padding-top:20px;
+                    border-top:1px solid #e5e7eb;
+                ">
+
+                    <a asp-controller="Prospects"
+                       asp-action="Index"
+                       class="prospect-filter"
+                       style="
+                           text-decoration:none;
+                           display:flex;
+                           align-items:center;
+                           justify-content:center;
+                           padding:0 20px;
+                       ">
+                        İptal
+                    </a>
+
+                    <button type="submit"
+                            class="prospect-add-button">
+                        <i class="bi bi-check-lg"></i>
+                        Kaydet
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,191 @@
+﻿@model List<MasterChefSalesCRM.Models.Offer>
+@{
+    ViewData["Title"] = "Teklifler";
+}
+
+<div class="page-heading">
+
+    <div>
+        <h1>Teklifler</h1>
+        <p>Müşterilere gönderilen fiyat tekliflerini takip edin.</p>
+    </div>
+
+ <a asp-controller="Offers"
+   asp-action="Create"
+   class="primary-button">
+    <i class="bi bi-plus-lg"></i>
+    Yeni Teklif
+</a>
+
+</div>
+
+<div class="filter-panel">
+
+    <div class="filter-search">
+        <i class="bi bi-search"></i>
+        <input type="text" placeholder="Ara..." />
+    </div>
+
+    <select class="select-control">
+        <option>Tüm Durumlar</option>
+        <option>Yeni</option>
+        <option>Arandı</option>
+        <option>İlgileniyor</option>
+        <option>Teklif Gönderildi</option>
+        <option>Müşteri Oldu</option>
+    </select>
+
+    <select class="select-control">
+        <option>Tüm Şehirler</option>
+        <option>İstanbul</option>
+        <option>Ankara</option>
+        <option>İzmir</option>
+        <option>Hatay</option>
+        <option>Adana</option>
+    </select>
+
+</div>
+
+<div class="panel">
+
+    <div class="panel-header">
+
+        <div>
+            <h2>Teklifler</h2>
+            <p>MASTER CHEF CRM kayıtları</p>
+        </div>
+
+        <span class="record-count">@Model.Count kayıt</span>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="crm-table">
+
+       <thead>
+    <tr>
+        <th>İşletme</th>
+        <th>Kategori</th>
+        <th>Şehir / İlçe</th>
+        <th>Telefon</th>
+        <th>Durum</th>
+        <th>Sorumlu</th>
+        <th>Teklif Tutarı</th>
+        <th>İşlem</th>
+    </tr>
+</thead>
+
+           <tbody>
+
+    @if (Model.Count == 0)
+    {
+        <tr class="empty-row">
+            <td colspan="7">
+                <div class="empty-state">
+
+                    <i class="bi bi-inbox"></i>
+
+                    <strong>Henüz teklif bulunmuyor</strong>
+
+                    <span>
+                        Yeni teklif oluşturulduğunda burada görüntülenecek.
+                    </span>
+
+                </div>
+            </td>
+        </tr>
+    }
+    else
+    {
+        @foreach (var offer in Model)
+        {
+            <tr>
+
+                <td>
+                    <strong>@offer.BusinessName</strong>
+                </td>
+
+                <td>
+                    @(string.IsNullOrWhiteSpace(offer.Category)
+                        ? "-"
+                        : offer.Category)
+                </td>
+
+                <td>
+                    @if (!string.IsNullOrWhiteSpace(offer.City))
+                    {
+                        <span>@offer.City</span>
+
+                        @if (!string.IsNullOrWhiteSpace(offer.District))
+                        {
+                            <span> / @offer.District</span>
+                        }
+                    }
+                    else
+                    {
+                        <span>-</span>
+                    }
+                </td>
+
+                <td>
+                    @(string.IsNullOrWhiteSpace(offer.Phone)
+                        ? "-"
+                        : offer.Phone)
+                </td>
+
+                <td>
+                    <span>@offer.Status</span>
+                </td>
+
+                <td>
+                    @(string.IsNullOrWhiteSpace(offer.SalesRepresentative)
+                        ? "-"
+                        : offer.SalesRepresentative)
+                </td>
+
+                <td>
+                    <span>@offer.TotalAmount.ToString("N2") ₺</span>
+                </td>
+              <td>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+
+        <a asp-controller="Offers"
+           asp-action="Details"
+           asp-route-id="@offer.Id"
+           class="table-action-btn">
+            <i class="bi bi-eye"></i>
+            Görüntüle
+        </a>
+
+        <a asp-controller="Offers"
+           asp-action="Pdf"
+           asp-route-id="@offer.Id"
+           class="table-action-btn">
+            <i class="bi bi-file-earmark-pdf"></i>
+            PDF
+        </a>
+
+        <a asp-controller="Offers"
+           asp-action="SendWhatsApp"
+           asp-route-id="@offer.Id"
+           class="table-action-btn">
+            <i class="bi bi-whatsapp"></i>
+            WhatsApp
+        </a>
+
+    </div>
+</td>
+
+
+            </tr>
+        }
+    }
+
+</tbody>
+
+        </table>
+
+    </div>
+
+</div>
