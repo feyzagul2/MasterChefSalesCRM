@@ -31,7 +31,88 @@
         </div>
 
     </div>
+    <div class="offer-actions">
 
+        <div class="action-info">
+            <strong>Teklif Durumu</strong>
+            <span>Bu teklif için yapılacak işlemi seçin.</span>
+        </div>
+
+        <div class="action-buttons">
+
+            <a asp-controller="Offers"
+               asp-action="Pdf"
+               asp-route-id="@Model.Id"
+               class="offer-action-btn">
+                <i class="bi bi-file-earmark-pdf"></i>
+                PDF
+            </a>
+
+            <a asp-controller="Offers"
+               asp-action="SendWhatsApp"
+               asp-route-id="@Model.Id"
+               class="offer-action-btn whatsapp-btn">
+                <i class="bi bi-whatsapp"></i>
+                WhatsApp
+            </a>
+
+            @if (Model.Status == "Taslak")
+            {
+                <form asp-controller="Offers"
+                      asp-action="ChangeStatus"
+                      method="post">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="status" value="Gönderildi" />
+
+                    <button type="submit"
+                            class="offer-action-btn sent-btn">
+                        <i class="bi bi-send"></i>
+                        Gönderildi
+                    </button>
+                </form>
+            }
+
+            @if (Model.Status != "Kabul Edildi")
+            {
+                <form asp-controller="Offers"
+                      asp-action="ChangeStatus"
+                      method="post">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="status" value="Kabul Edildi" />
+
+                    <button type="submit"
+                            class="offer-action-btn accept-btn">
+                        <i class="bi bi-check-circle"></i>
+                        Kabul Edildi
+                    </button>
+                </form>
+            }
+
+            @if (Model.Status != "Reddedildi")
+            {
+                <form asp-controller="Offers"
+                      asp-action="ChangeStatus"
+                      method="post">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="status" value="Reddedildi" />
+
+                    <button type="submit"
+                            class="offer-action-btn reject-btn">
+                        <i class="bi bi-x-circle"></i>
+                        Reddedildi
+                    </button>
+                </form>
+            }
+
+        </div>
+
+    </div>
 
     <div class="details-grid">
 
@@ -448,6 +529,82 @@
         line-height: 1.7;
         white-space: pre-wrap;
     }
+            .offer-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 18px 20px;
+        margin-bottom: 20px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+    }
+
+    .action-info {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .action-info strong {
+        color: #0f172a;
+        font-size: 15px;
+    }
+
+    .action-info span {
+        color: #94a3b8;
+        font-size: 12px;
+    }
+
+    .action-buttons {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .action-buttons form {
+        margin: 0;
+    }
+
+    .offer-action-btn {
+        min-height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        padding: 8px 13px;
+        border: 1px solid #e2e8f0;
+        border-radius: 9px;
+        background: #ffffff;
+        color: #334155;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .offer-action-btn:hover {
+        background: #f8fafc;
+    }
+
+    .whatsapp-btn {
+        color: #15803d;
+    }
+
+    .sent-btn {
+        color: #2563eb;
+    }
+
+    .accept-btn {
+        color: #15803d;
+    }
+
+    .reject-btn {
+        color: #dc2626;
+    }
 
     @@media (max-width: 900px) {
 
@@ -458,6 +615,23 @@
     }
 
     @@media (max-width: 700px) {
+            .offer-actions {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 15px;
+        }
+
+        .action-buttons {
+            justify-content: flex-start;
+        }
+
+        .action-buttons form {
+            flex: 1 1 auto;
+        }
+
+        .action-buttons .offer-action-btn {
+            width: 100%;
+        }
 
         .offer-details-page {
             overflow-x: hidden;

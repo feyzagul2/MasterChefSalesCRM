@@ -17,20 +17,84 @@ namespace MasterChefSalesCRM.Controllers
             _context = context;
         }
 
-        [HttpGet]
-        public async Task<IActionResult> Index()
-        {
-            List<Offer> offers = await _context.Offers
-                .AsNoTracking()
-                .Include(o => o.Customer)
-                .Include(o => o.Prospect)
-                .Include(o => o.Opportunity)
-                .OrderByDescending(o => o.CreatedAt)
-                .ToListAsync();
+      [HttpGet]
+public async Task<IActionResult> Index(
+    string? search,
+    string? status,
+    string? city)
+{
+    IQueryable<Offer> query = _context.Offers
+        .AsNoTracking()
+        .Include(o => o.Customer)
+        .Include(o => o.Prospect)
+        .Include(o => o.Opportunity);
 
-            return View(offers);
-        }
+    // --------------------------------------------------
+    // ARAMA
+    // --------------------------------------------------
 
+    if (!string.IsNullOrWhiteSpace(search))
+    {
+        search = search.Trim();
+
+        query = query.Where(o =>
+            o.OfferNumber.Contains(search) ||
+            o.BusinessName.Contains(search) ||
+            (o.Phone != null && o.Phone.Contains(search)));
+    }
+
+    // --------------------------------------------------
+    // DURUM FİLTRESİ
+    // --------------------------------------------------
+
+    if (!string.IsNullOrWhiteSpace(status))
+    {
+        query = query.Where(o =>
+            o.Status == status);
+    }
+
+    // --------------------------------------------------
+    // ŞEHİR FİLTRESİ
+    // --------------------------------------------------
+
+    if (!string.IsNullOrWhiteSpace(city))
+    {
+        query = query.Where(o =>
+            o.City == city);
+    }
+
+    // --------------------------------------------------
+    // GERÇEK ŞEHİR LİSTESİ
+    // --------------------------------------------------
+
+    ViewBag.Cities = await _context.Offers
+        .AsNoTracking()
+        .Where(o =>
+            o.City != null &&
+            o.City != "")
+        .Select(o => o.City!)
+        .Distinct()
+        .OrderBy(c => c)
+        .ToListAsync();
+
+    // --------------------------------------------------
+    // SEÇİLİ FİLTRELERİ VIEW'A GÖNDER
+    // --------------------------------------------------
+
+    ViewBag.Search = search;
+    ViewBag.Status = status;
+    ViewBag.City = city;
+
+    // --------------------------------------------------
+    // TEKLİFLER
+    // --------------------------------------------------
+
+    List<Offer> offers = await query
+        .OrderByDescending(o => o.CreatedAt)
+        .ToListAsync();
+
+    return View(offers);
+}
         [HttpGet]
         public async Task<IActionResult> Create(
             int? prospectId,
@@ -703,8 +767,78 @@ message +=
     string whatsappUrl =
         $"https://wa.me/{phone}?text={Uri.EscapeDataString(message)}";
 
-    return Redirect(whatsappUrl);
+ return Redirect(whatsappUrl);
 }
 
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> ChangeStatus(int id, string status)
+{
+    Offer? offer = await _context.Offers
+        .FirstOrDefaultAsync(o => o.Id == id);
+
+    if (offer == null)
+    {
+        return NotFound();
     }
+
+    string[] allowedStatuses =
+    {
+        "Taslak",
+        "Gönderildi",
+        "Kabul Edildi",
+        "Reddedildi"
+    };
+
+    if (!allowedStatuses.Contains(status))
+    {
+        return BadRequest("Geçersiz teklif durumu.");
+    }
+
+    DateTime now = DateTime.Now;
+
+    offer.Status = status;
+    offer.UpdatedAt = now;
+
+    if (status == "Gönderildi")
+    {
+        offer.SentAt ??= now;
+        offer.AcceptedAt = null;
+        offer.RejectedAt = null;
+    }
+    else if (status == "Kabul Edildi")
+    {
+        offer.AcceptedAt = now;
+        offer.RejectedAt = null;
+
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction(
+            "Create",
+            "Orders",
+            new
+            {
+                customerId = offer.CustomerId,
+                opportunityId = offer.OpportunityId,
+                offerId = offer.Id
+            }
+        );
+    }
+    else if (status == "Reddedildi")
+    {
+        offer.RejectedAt = now;
+        offer.AcceptedAt = null;
+    }
+    else if (status == "Taslak")
+    {
+        offer.SentAt = null;
+        offer.AcceptedAt = null;
+        offer.RejectedAt = null;
+    }
+
+    await _context.SaveChangesAsync();
+
+    return RedirectToAction(nameof(Details), new { id = offer.Id });
+}
+}
 }

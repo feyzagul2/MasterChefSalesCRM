@@ -17,7 +17,6 @@ namespace MasterChefSalesCRM.Models
         public Product? Product { get; set; }
 
         // Sipariş anındaki ürün adını saklarız.
-        // Ürünün adı ileride değişse bile eski sipariş değişmez.
         [Required]
         [MaxLength(200)]
         public string ProductName { get; set; } = string.Empty;
@@ -29,13 +28,19 @@ namespace MasterChefSalesCRM.Models
         // Sipariş miktarı
         public decimal Quantity { get; set; }
 
-        // Sipariş verildiği andaki birim satış fiyatı
+        // Sipariş / teklif anındaki liste birim fiyatı
         public decimal UnitPrice { get; set; }
+
+        // İskonto oranı (%)
+        public decimal DiscountRate { get; set; }
+
+        // İskonto tutarı
+        public decimal DiscountAmount { get; set; }
 
         // Sipariş anındaki KDV oranı
         public decimal VatRate { get; set; }
 
-        // KDV hariç satır toplamı
+        // İskonto sonrası, KDV hariç tutar
         public decimal SubTotal { get; set; }
 
         // KDV tutarı

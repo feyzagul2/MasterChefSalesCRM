@@ -5,8 +5,23 @@
 @{
     ViewData["Title"] = "Yeni Sipariş";
 
-    var customers = ViewBag.Customers as List<Customer> ?? new List<Customer>();
-    var products = ViewBag.Products as List<Product> ?? new List<Product>();
+    var customers =
+        ViewBag.Customers as List<Customer> ??
+        new List<Customer>();
+
+    var products =
+        ViewBag.Products as List<Product> ??
+        new List<Product>();
+
+    var offerItems =
+        ViewBag.OfferItems as List<OfferItem> ??
+        new List<OfferItem>();
+
+    var sourceOffer =
+        ViewBag.SourceOffer as Offer;
+
+    bool isFromOffer =
+        sourceOffer != null;
 }
 
 <style>
@@ -275,6 +290,12 @@
        <input type="hidden"
        name="opportunityId"
        value="@ViewBag.OpportunityId" />
+       @if (isFromOffer)
+{
+    <input type="hidden"
+           name="offerId"
+           value="@sourceOffer!.Id" />
+}
         <div class="order-card">
 
             <div class="order-card-title">
@@ -439,7 +460,25 @@
     const vatTotalText = document.getElementById("vatTotalText");
     const grandTotalText = document.getElementById("grandTotalText");
 
-    const orderItems = [];
+   const orderItems = [
+    @foreach (var item in offerItems)
+    {
+        <text>
+        {
+            productId: @item.ProductId,
+            productName: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(item.ProductName)),
+            quantity: @item.Quantity.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            unitPrice: @item.UnitPrice.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            discountRate: @item.DiscountRate.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            discountAmount: @item.DiscountAmount.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            vatRate: @item.VatRate.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            subTotal: @item.SubTotal.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            vatAmount: @item.VatAmount.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            totalAmount: @item.TotalAmount.ToString(System.Globalization.CultureInfo.InvariantCulture)
+        },
+        </text>
+    }
+];
 
     function formatMoney(value) {
         return value.toLocaleString("tr-TR", {
@@ -649,4 +688,7 @@
 
         return div.innerHTML;
     }
+    if (orderItems.length > 0) {
+    renderOrderItems();
+}
 </script>

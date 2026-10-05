@@ -19,13 +19,84 @@
 
 </div>
 
-<div class="filter-panel">
+<form asp-controller="Offers"
+      asp-action="Index"
+      method="get"
+      class="filter-panel">
 
     <div class="filter-search">
         <i class="bi bi-search"></i>
-        <input type="text" placeholder="Ara..." />
+
+        <input type="text"
+               name="search"
+               value="@ViewBag.Search"
+               placeholder="Teklif no, işletme veya telefon ara..." />
     </div>
 
+    <select name="status"
+            class="select-control">
+
+        <option value="">Tüm Durumlar</option>
+
+        <option value="Taslak"
+                selected="@(ViewBag.Status == "Taslak")">
+            Taslak
+        </option>
+
+        <option value="Gönderildi"
+                selected="@(ViewBag.Status == "Gönderildi")">
+            Gönderildi
+        </option>
+
+        <option value="Kabul Edildi"
+                selected="@(ViewBag.Status == "Kabul Edildi")">
+            Kabul Edildi
+        </option>
+
+        <option value="Reddedildi"
+                selected="@(ViewBag.Status == "Reddedildi")">
+            Reddedildi
+        </option>
+
+    </select>
+
+    <select name="city"
+            class="select-control">
+
+        <option value="">Tüm Şehirler</option>
+
+        @if (ViewBag.Cities != null)
+        {
+            foreach (string city in ViewBag.Cities)
+            {
+                <option value="@city"
+                        selected="@(ViewBag.City == city)">
+                    @city
+                </option>
+            }
+        }
+
+    </select>
+
+    <button type="submit"
+            class="primary-button">
+        <i class="bi bi-funnel"></i>
+        Filtrele
+    </button>
+
+    @if (!string.IsNullOrWhiteSpace(ViewBag.Search as string) ||
+         !string.IsNullOrWhiteSpace(ViewBag.Status as string) ||
+         !string.IsNullOrWhiteSpace(ViewBag.City as string))
+    {
+        <a asp-controller="Offers"
+           asp-action="Index"
+           class="table-action-btn">
+            <i class="bi bi-x-lg"></i>
+            Temizle
+        </a>
+    }
+
+</form>
     <select class="select-control">
         <option>Tüm Durumlar</option>
         <option>Yeni</option>
@@ -81,7 +152,7 @@
     @if (Model.Count == 0)
     {
         <tr class="empty-row">
-            <td colspan="7">
+            <td colspan="8">
                 <div class="empty-state">
 
                     <i class="bi bi-inbox"></i>
