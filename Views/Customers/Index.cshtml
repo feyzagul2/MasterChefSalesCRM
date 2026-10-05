@@ -2,464 +2,244 @@
 
 @{
     ViewData["Title"] = "Müşteriler";
+
+    var customers =
+        Model?.ToList()
+        ?? new List<MasterChefSalesCRM.Models.Customer>();
+
+    var stats =
+        ViewBag.OrderStats
+        as Dictionary<int, MasterChefSalesCRM.Models.CustomerOrderSummary>
+        ?? new Dictionary<int, MasterChefSalesCRM.Models.CustomerOrderSummary>();
+
+    var tr =
+        System.Globalization.CultureInfo
+            .GetCultureInfo("tr-TR");
 }
 
 <style>
-    /* SADECE MÜŞTERİLER SAYFASI */
-
-    .customers-page {
-        width: 100%;
-        min-width: 0;
+    .customers-page { width:100%; }
+    .customer-toolbar {
+        display:flex;
+        justify-content:space-between;
+        gap:16px;
+        margin-bottom:20px;
+        flex-wrap:wrap;
     }
-
-    .customers-table-wrap {
-        width: 100%;
-        overflow: visible;
+    .customer-search {
+        min-width:280px;
+        flex:1;
+        padding:11px 14px;
+        border:1px solid #e5e7eb;
+        border-radius:10px;
+        background:#fff;
     }
-
-    .customers-table {
-        width: 100%;
-        border-collapse: collapse;
+    .customer-table-wrap {
+        overflow:auto;
+        background:#fff;
+        border:1px solid #e5e7eb;
+        border-radius:14px;
     }
-
-    .customers-table th {
-        padding: 14px 16px;
-        text-align: left;
-        font-size: 12px;
-        font-weight: 700;
-        color: #64748b;
-        border-bottom: 1px solid #e5e7eb;
-        white-space: nowrap;
+    .customer-table {
+        width:100%;
+        border-collapse:collapse;
     }
-
-    .customers-table td {
-        padding: 16px;
-        vertical-align: middle;
-        border-bottom: 1px solid #eef2f7;
-        font-size: 14px;
-        color: #1e293b;
+    .customer-table th {
+        text-align:left;
+        font-size:12px;
+        color:#64748b;
+        background:#f8fafc;
+        padding:13px 15px;
+        white-space:nowrap;
     }
-
-    .customer-business-name {
-        font-weight: 700;
-        color: #0f172a;
+    .customer-table td {
+        padding:14px 15px;
+        border-top:1px solid #eef2f7;
+        font-size:13px;
+        color:#334155;
+        vertical-align:middle;
     }
-
-    .customer-status {
-        display: inline-flex;
-        align-items: center;
-        padding: 5px 10px;
-        border-radius: 999px;
-        background: #ecfdf5;
-        color: #047857;
-        font-size: 12px;
-        font-weight: 700;
-        white-space: nowrap;
+    .customer-name {
+        font-weight:750;
+        color:#0f172a;
     }
-
-    .customer-action-cell {
-        position: relative;
-        width: 60px;
-        text-align: right;
+    .customer-source {
+        display:inline-flex;
+        padding:4px 8px;
+        border-radius:999px;
+        background:#f1f5f9;
+        font-size:11px;
+        font-weight:700;
     }
-
-    .customer-menu {
-        position: relative;
-        display: inline-block;
-    }
-
-    .customer-menu-button {
-        width: 36px;
-        height: 36px;
-        border: 0;
-        border-radius: 8px;
-        background: transparent;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 18px;
-        color: #475569;
-    }
-
-    .customer-menu-button:hover {
-        background: #f1f5f9;
-    }
-
-    .customer-menu-dropdown {
-        display: none;
-        position: absolute;
-        top: 40px;
-        right: 0;
-        width: 205px;
-        padding: 6px;
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        box-shadow: 0 12px 30px rgba(15, 23, 42, 0.15);
-        z-index: 9999;
-    }
-
-    .customer-menu-dropdown.open {
-        display: block;
-    }
-
-    .customer-menu-item {
-        width: 100%;
-        min-height: 40px;
-        padding: 9px 11px;
-        border: 0;
-        border-radius: 7px;
-        background: transparent;
-        color: #1e293b;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        text-align: left;
-        font-size: 14px;
-    }
-
-    .customer-menu-item:hover {
-        background: #f8fafc;
-    }
-
-    .customer-menu-item i {
-        width: 18px;
-        text-align: center;
-    }
-
-    .customers-empty {
-        padding: 55px 20px !important;
-        text-align: center;
-        color: #64748b;
-    }
-
-    /*
-       Mobilde yatay scrollbar oluşturmak yerine
-       tabloyu kart görünümüne çeviriyoruz.
-    */
-    @@media (max-width: 900px) {
-
-        .customers-table thead {
-            display: none;
-        }
-
-        .customers-table,
-        .customers-table tbody,
-        .customers-table tr,
-        .customers-table td {
-            display: block;
-            width: 100%;
-        }
-
-        .customers-table tr {
-            position: relative;
-            padding: 14px;
-            margin-bottom: 12px;
-            border: 1px solid #e5e7eb;
-            border-radius: 12px;
-            background: #ffffff;
-        }
-
-        .customers-table td {
-            border: 0;
-            padding: 6px 44px 6px 0;
-        }
-
-        .customers-table td::before {
-            content: attr(data-label);
-            display: block;
-            margin-bottom: 2px;
-            color: #94a3b8;
-            font-size: 11px;
-            font-weight: 700;
-        }
-
-        .customers-table .customer-action-cell {
-            position: absolute;
-            top: 8px;
-            right: 8px;
-            width: auto;
-            padding: 0;
-        }
-
-        .customers-table .customer-action-cell::before {
-            display: none;
-        }
-
-        .customer-menu-dropdown {
-            right: 0;
-        }
+    .customer-details {
+        text-decoration:none;
+        font-weight:700;
+        color:#0f172a;
     }
 </style>
-
 
 <div class="customers-page">
 
     <div class="page-heading">
-
         <div>
             <h1>Müşteriler</h1>
-            <p>Müşteriye dönüşen işletmelerinizi yönetin.</p>
+            <p>
+                Gerçek sipariş geçmişiyle müşteri değeri ve satın alma davranışı
+            </p>
         </div>
+    </div>
 
-        <button type="button" class="primary-button">
-            <i class="bi bi-plus-lg"></i>
-            Yeni Müşteri
-        </button>
+    <div class="customer-toolbar">
+
+        <input id="customerSearch"
+               class="customer-search"
+               type="search"
+               placeholder="Müşteri, e-posta veya telefon ara..." />
+
+        <div class="record-count">
+            @customers.Count müşteri
+        </div>
 
     </div>
 
 
-    <div class="filter-panel">
+    <div class="customer-table-wrap">
 
-        <div class="filter-search">
-            <i class="bi bi-search"></i>
+        <table class="customer-table"
+               id="customerTable">
 
-            <input type="text"
-                   placeholder="Müşteri, telefon veya firma ara..." />
-        </div>
+            <thead>
+                <tr>
+                    <th>Müşteri</th>
+                    <th>İletişim</th>
+                    <th>Sipariş</th>
+                    <th>Net Harcama</th>
+                    <th>Ort. Sepet</th>
+                    <th>Son Sipariş</th>
+                    <th>Kaynak</th>
+                    <th></th>
+                </tr>
+            </thead>
 
-        <select class="select-control">
-            <option value="">Tüm Durumlar</option>
-        </select>
+            <tbody>
 
-        <select class="select-control">
-            <option value="">Tüm Şehirler</option>
-        </select>
+                @foreach (var customer in customers)
+                {
+                    stats.TryGetValue(
+                        customer.Id,
+                        out var stat);
 
-    </div>
+                    var email =
+                        string.IsNullOrWhiteSpace(customer.Email)
+                            ? "-"
+                            : customer.Email;
 
+                    var phone =
+                        string.IsNullOrWhiteSpace(customer.Phone)
+                            ? "-"
+                            : customer.Phone;
 
-    <div class="panel">
+                    <tr data-search="@($"{customer.BusinessName} {customer.Email} {customer.Phone}".ToLowerInvariant())">
 
-        <div class="panel-header">
+                        <td>
+                            <div class="customer-name">
+                                @customer.BusinessName
+                            </div>
 
-            <div>
-                <h2>Müşteriler</h2>
-                <p>MASTER CHEF CRM müşteri kayıtları</p>
-            </div>
+                            @if (!string.IsNullOrWhiteSpace(customer.City))
+                            {
+                                <div style="margin-top:3px;color:#94a3b8;font-size:12px;">
+                                    @customer.City
+                                    @if (!string.IsNullOrWhiteSpace(customer.District))
+                                    {
+                                        <span>/ @customer.District</span>
+                                    }
+                                </div>
+                            }
+                        </td>
 
-            <span class="record-count">
-                @Model.Count() kayıt
-            </span>
+                        <td>
+                            <div>@email</div>
+                            <div style="color:#64748b;margin-top:3px;">
+                                @phone
+                            </div>
+                        </td>
 
-        </div>
+                        <td>
+                            <strong>
+                                @(stat?.OrderCount ?? 0)
+                            </strong>
+                        </td>
 
+                        <td>
+                            <strong>
+                                @((stat?.NetSpend ?? 0m)
+                                    .ToString("N2", tr)) TL
+                            </strong>
+                        </td>
 
-        <div class="customers-table-wrap">
+                        <td>
+                            @((stat?.AverageOrderValue ?? 0m)
+                                .ToString("N2", tr)) TL
+                        </td>
 
-            <table class="customers-table">
+                        <td>
+                            @(stat?.LastOrderDate.HasValue == true
+                                ? stat.LastOrderDate.Value
+                                    .ToString("dd.MM.yyyy")
+                                : "-")
+                        </td>
 
-                <thead>
-                    <tr>
-                        <th>İşletme</th>
-                        <th>Kategori</th>
-                        <th>Şehir / İlçe</th>
-                        <th>Telefon</th>
-                        <th>Durum</th>
-                        <th>Sorumlu</th>
-                        <th>Müşteri Olma Tarihi</th>
-                        <th>İşlem</th>
+                        <td>
+                            <span class="customer-source">
+                                @(string.IsNullOrWhiteSpace(customer.Source)
+                                    ? "CRM"
+                                    : customer.Source)
+                            </span>
+                        </td>
+
+                        <td>
+                            <a asp-controller="Customers"
+                               asp-action="Details"
+                               asp-route-id="@customer.Id"
+                               class="customer-details">
+                                Detay
+                            </a>
+                        </td>
+
                     </tr>
-                </thead>
+                }
 
-                <tbody>
+            </tbody>
 
-                    @if (!Model.Any())
-                    {
-                        <tr>
-                            <td colspan="8"
-                                class="customers-empty">
-
-                                <i class="bi bi-inbox"
-                                   style="font-size:28px;"></i>
-
-                                <div style="margin-top:8px; font-weight:700;">
-                                    Henüz müşteri bulunmuyor
-                                </div>
-
-                                <div style="margin-top:4px;">
-                                    Potansiyel müşteriler müşteriye dönüştürüldüğünde burada görüntülenecek.
-                                </div>
-
-                            </td>
-                        </tr>
-                    }
-                    else
-                    {
-                        @foreach (var customer in Model)
-                        {
-                            var location = string.Join(
-                                " / ",
-                                new[]
-                                {
-                                    customer.City,
-                                    customer.District
-                                }
-                                .Where(x => !string.IsNullOrWhiteSpace(x))
-                            );
-
-                            <tr>
-
-                                <td data-label="İşletme">
-                                    <span class="customer-business-name">
-                                        @customer.BusinessName
-                                    </span>
-                                </td>
-
-                                <td data-label="Kategori">
-                                    @(string.IsNullOrWhiteSpace(customer.Category)
-                                        ? "-"
-                                        : customer.Category)
-                                </td>
-
-                                <td data-label="Şehir / İlçe">
-                                    @(string.IsNullOrWhiteSpace(location)
-                                        ? "-"
-                                        : location)
-                                </td>
-
-                                <td data-label="Telefon">
-                                    @(string.IsNullOrWhiteSpace(customer.Phone)
-                                        ? "-"
-                                        : customer.Phone)
-                                </td>
-
-                                <td data-label="Durum">
-                                    <span class="customer-status">
-                                        @customer.Status
-                                    </span>
-                                </td>
-
-                                <td data-label="Sorumlu">
-                                    @(string.IsNullOrWhiteSpace(customer.ResponsiblePerson)
-                                        ? "-"
-                                        : customer.ResponsiblePerson)
-                                </td>
-
-                                <td data-label="Müşteri Olma Tarihi">
-                                    @customer.ConvertedAt.ToString("dd.MM.yyyy HH:mm")
-                                </td>
-
-                                <td class="customer-action-cell">
-
-                                    <div class="customer-menu">
-
-                                        <button type="button"
-                                                class="customer-menu-button"
-                                                aria-label="Müşteri işlemleri">
-                                            <i class="bi bi-three-dots"></i>
-                                        </button>
-
-                                        <div class="customer-menu-dropdown">
-                                                                                <a asp-controller="Customers"
-                                        asp-action="Details"
-                                        asp-route-id="@customer.Id"
-                                        class="customer-menu-item"
-                                        style="text-decoration:none;">
-                                        <i class="bi bi-eye"></i>
-                                        <span>Görüntüle</span>
-                                        </a>
-
-                                        <a asp-controller="Customers"
-                                        asp-action="Edit"
-                                        asp-route-id="@customer.Id"
-                                        class="customer-menu-item"
-                                        style="text-decoration:none;">
-                                            <i class="bi bi-pencil"></i>
-                                            <span>Düzenle</span>
-                                        </a>
-                                            <button type="button"
-                                                    class="customer-menu-item">
-                                                <i class="bi bi-clock-history"></i>
-                                                <span>Satış Geçmişi</span>
-                                            </button>
-
-                                            <button type="button"
-                                                    class="customer-menu-item">
-                                                <i class="bi bi-whatsapp"></i>
-                                                <span>WhatsApp</span>
-                                            </button>
-
-                                        </div>
-
-                                    </div>
-
-                                </td>
-
-                            </tr>
-                        }
-                    }
-
-                </tbody>
-
-            </table>
-
-        </div>
+        </table>
 
     </div>
 
 </div>
 
-
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
+    document
+        .getElementById("customerSearch")
+        .addEventListener(
+            "input",
+            function () {
 
-        const buttons =
-            document.querySelectorAll(".customer-menu-button");
-
-        buttons.forEach(function (button) {
-
-            button.addEventListener("click", function (event) {
-
-                event.stopPropagation();
-
-                const menu =
-                    button.parentElement.querySelector(
-                        ".customer-menu-dropdown"
-                    );
+                const query =
+                    this.value
+                        .trim()
+                        .toLowerCase();
 
                 document
-                    .querySelectorAll(".customer-menu-dropdown")
-                    .forEach(function (otherMenu) {
+                    .querySelectorAll(
+                        "#customerTable tbody tr")
+                    .forEach(function (row) {
 
-                        if (otherMenu !== menu) {
-                            otherMenu.classList.remove("open");
-                        }
-
+                        row.style.display =
+                            !query ||
+                            row.dataset.search.includes(query)
+                                ? ""
+                                : "none";
                     });
-
-                menu.classList.toggle("open");
-
             });
-
-        });
-
-
-        document.addEventListener("click", function () {
-
-            document
-                .querySelectorAll(".customer-menu-dropdown")
-                .forEach(function (menu) {
-
-                    menu.classList.remove("open");
-
-                });
-
-        });
-
-
-        document
-            .querySelectorAll(".customer-menu-dropdown")
-            .forEach(function (menu) {
-
-                menu.addEventListener("click", function (event) {
-                    event.stopPropagation();
-                });
-
-            });
-
-    });
 </script>

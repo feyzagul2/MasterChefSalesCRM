@@ -1,11 +1,28 @@
-@model MasterChefSalesCRM.Models.Customer
+﻿@model MasterChefSalesCRM.Models.Customer
 
 @{
     ViewData["Title"] = "Müşteri Detayı";
 
+    var orders =
+        ViewBag.Orders as List<MasterChefSalesCRM.Models.Order>
+        ?? new List<MasterChefSalesCRM.Models.Order>();
+
     var interactions =
         ViewBag.Interactions as List<MasterChefSalesCRM.Models.ProspectInteraction>
         ?? new List<MasterChefSalesCRM.Models.ProspectInteraction>();
+
+    var tr =
+        System.Globalization.CultureInfo
+            .GetCultureInfo("tr-TR");
+
+    decimal netSpend =
+        ViewBag.NetSpend ?? 0m;
+
+    decimal averageOrder =
+        ViewBag.AverageOrder ?? 0m;
+
+    decimal refund =
+        ViewBag.RefundAmount ?? 0m;
 }
 
 <div class="page-heading">
@@ -13,21 +30,65 @@
     <div>
         <a asp-controller="Customers"
            asp-action="Index"
-           style="
-                display:inline-flex;
-                align-items:center;
-                gap:6px;
-                margin-bottom:10px;
-                text-decoration:none;
-                color:#64748b;
-                font-size:14px;
-           ">
+           style="text-decoration:none;color:#64748b;">
             <i class="bi bi-arrow-left"></i>
             Müşterilere Geri Dön
         </a>
 
-        <h1>@Model.BusinessName</h1>
-        <p>Müşteri bilgileri ve satış öncesi görüşme geçmişi</p>
+        <h1 style="margin-top:12px;">
+            @Model.BusinessName
+        </h1>
+
+        <p>
+            Müşteri bilgileri, satış değeri ve sipariş geçmişi
+        </p>
+    </div>
+
+</div>
+
+
+<div style="
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:14px;
+    margin-bottom:20px;">
+
+    <div class="panel" style="padding:18px;">
+        <div style="font-size:12px;color:#64748b;">
+            Sipariş
+        </div>
+        <div style="font-size:25px;font-weight:800;margin-top:6px;">
+            @(ViewBag.OrderCount ?? 0)
+        </div>
+    </div>
+
+    <div class="panel" style="padding:18px;">
+        <div style="font-size:12px;color:#64748b;">
+            Net Harcama
+        </div>
+        <div style="font-size:23px;font-weight:800;margin-top:6px;">
+            @netSpend.ToString("N2", tr) TL
+        </div>
+    </div>
+
+    <div class="panel" style="padding:18px;">
+        <div style="font-size:12px;color:#64748b;">
+            Ortalama Sepet
+        </div>
+        <div style="font-size:23px;font-weight:800;margin-top:6px;">
+            @averageOrder.ToString("N2", tr) TL
+        </div>
+    </div>
+
+    <div class="panel" style="padding:18px;">
+        <div style="font-size:12px;color:#64748b;">
+            Son Sipariş
+        </div>
+        <div style="font-size:18px;font-weight:800;margin-top:8px;">
+            @(ViewBag.LastOrderDate is DateTime lastDate
+                ? lastDate.ToString("dd.MM.yyyy")
+                : "-")
+        </div>
     </div>
 
 </div>
@@ -38,279 +99,214 @@
     <div class="panel-header">
         <div>
             <h2>Müşteri Bilgileri</h2>
-            <p>CRM'de kayıtlı güncel müşteri bilgileri</p>
+            <p>CRM ve IdeaSoft'tan gelen güncel bilgiler</p>
         </div>
-
-        <span style="
-            display:inline-flex;
-            align-items:center;
-            padding:6px 12px;
-            border-radius:999px;
-            background:#ecfdf5;
-            color:#047857;
-            font-size:12px;
-            font-weight:700;
-        ">
-            @Model.Status
-        </span>
     </div>
-
 
     <div style="
         display:grid;
-        grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+        grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
         gap:20px;
-        padding:20px;
-    ">
+        padding:20px;">
 
         <div>
-            <div style="font-size:12px;color:#94a3b8;margin-bottom:5px;">
-                İşletme
-            </div>
-            <strong>@Model.BusinessName</strong>
-        </div>
-
-        <div>
-            <div style="font-size:12px;color:#94a3b8;margin-bottom:5px;">
-                Kategori
-            </div>
-            <strong>
-                @(string.IsNullOrWhiteSpace(Model.Category) ? "-" : Model.Category)
-            </strong>
-        </div>
-
-        <div>
-            <div style="font-size:12px;color:#94a3b8;margin-bottom:5px;">
-                Şehir
-            </div>
-            <strong>
-                @(string.IsNullOrWhiteSpace(Model.City) ? "-" : Model.City)
-            </strong>
-        </div>
-
-        <div>
-            <div style="font-size:12px;color:#94a3b8;margin-bottom:5px;">
-                İlçe
-            </div>
-            <strong>
-                @(string.IsNullOrWhiteSpace(Model.District) ? "-" : Model.District)
-            </strong>
-        </div>
-
-        <div>
-            <div style="font-size:12px;color:#94a3b8;margin-bottom:5px;">
-                Telefon
-            </div>
-            <strong>
-                @(string.IsNullOrWhiteSpace(Model.Phone) ? "-" : Model.Phone)
-            </strong>
-        </div>
-
-        <div>
-            <div style="font-size:12px;color:#94a3b8;margin-bottom:5px;">
-                WhatsApp
-            </div>
-            <strong>
-                @(string.IsNullOrWhiteSpace(Model.WhatsApp) ? "-" : Model.WhatsApp)
-            </strong>
-        </div>
-
-        <div>
-            <div style="font-size:12px;color:#94a3b8;margin-bottom:5px;">
-                Sorumlu
-            </div>
-            <strong>
-                @(string.IsNullOrWhiteSpace(Model.ResponsiblePerson)
+            <small style="color:#94a3b8;">E-posta</small>
+            <div>
+                @(string.IsNullOrWhiteSpace(Model.Email)
                     ? "-"
-                    : Model.ResponsiblePerson)
-            </strong>
+                    : Model.Email)
+            </div>
         </div>
 
         <div>
-            <div style="font-size:12px;color:#94a3b8;margin-bottom:5px;">
-                Müşteri Olma Tarihi
+            <small style="color:#94a3b8;">Telefon</small>
+            <div>
+                @(string.IsNullOrWhiteSpace(Model.Phone)
+                    ? "-"
+                    : Model.Phone)
             </div>
-            <strong>
-                @Model.ConvertedAt.ToString("dd.MM.yyyy HH:mm")
-            </strong>
         </div>
 
         <div>
-            <div style="font-size:12px;color:#94a3b8;margin-bottom:5px;">
-                Son Görüşme
+            <small style="color:#94a3b8;">Şehir / İlçe</small>
+            <div>
+                @(string.Join(
+                    " / ",
+                    new[] { Model.City, Model.District }
+                        .Where(x => !string.IsNullOrWhiteSpace(x)))
+                    is var loc && !string.IsNullOrWhiteSpace(loc)
+                        ? loc
+                        : "-")
             </div>
+        </div>
 
-            <strong>
-                @(Model.LastContactDate.HasValue
-                    ? Model.LastContactDate.Value.ToString("dd.MM.yyyy HH:mm")
-                    : "-")
-            </strong>
+        <div>
+            <small style="color:#94a3b8;">Kaynak</small>
+            <div>
+                @(string.IsNullOrWhiteSpace(Model.Source)
+                    ? "CRM"
+                    : Model.Source)
+            </div>
+        </div>
+
+        <div>
+            <small style="color:#94a3b8;">SMS İzni</small>
+            <div>@(Model.SmsPermission ? "Var" : "Yok")</div>
+        </div>
+
+        <div>
+            <small style="color:#94a3b8;">E-posta İzni</small>
+            <div>@(Model.EmailPermission ? "Var" : "Yok")</div>
+        </div>
+
+        <div>
+            <small style="color:#94a3b8;">Telefon İzni</small>
+            <div>@(Model.PhonePermission ? "Var" : "Yok")</div>
+        </div>
+
+        <div>
+            <small style="color:#94a3b8;">KVKK Onayı</small>
+            <div>@(Model.KvkkApproved ? "Var" : "Yok")</div>
         </div>
 
     </div>
 
-
     @if (!string.IsNullOrWhiteSpace(Model.Address))
     {
-        <div style="padding:0 20px 20px 20px;">
-            <div style="font-size:12px;color:#94a3b8;margin-bottom:5px;">
-                Adres
-            </div>
-
-            <div>
-                @Model.Address
-            </div>
-        </div>
-    }
-
-
-    @if (!string.IsNullOrWhiteSpace(Model.Notes))
-    {
-        <div style="padding:0 20px 20px 20px;">
-            <div style="font-size:12px;color:#94a3b8;margin-bottom:5px;">
-                Notlar
-            </div>
-
-            <div>
-                @Model.Notes
-            </div>
+        <div style="padding:0 20px 20px;">
+            <small style="color:#94a3b8;">Adres</small>
+            <div style="margin-top:4px;">@Model.Address</div>
         </div>
     }
 
 </div>
 
 
-<div class="panel">
+<div class="panel" style="margin-bottom:20px;">
 
     <div class="panel-header">
-
         <div>
-            <h2>Görüşme Geçmişi</h2>
-            <p>Müşteriye dönüşmeden önce yapılan görüşmeler</p>
+            <h2>Sipariş Geçmişi</h2>
+            <p>Müşterinin geçmiş satış hareketleri</p>
         </div>
 
         <span class="record-count">
-            @interactions.Count kayıt
+            @orders.Count sipariş
         </span>
+    </div>
+
+    <div style="overflow:auto;">
+
+        <table style="
+            width:100%;
+            border-collapse:collapse;">
+
+            <thead>
+                <tr style="background:#f8fafc;">
+                    <th style="padding:12px;text-align:left;">Sipariş</th>
+                    <th style="padding:12px;text-align:left;">Tarih</th>
+                    <th style="padding:12px;text-align:left;">Durum</th>
+                    <th style="padding:12px;text-align:right;">Net Tutar</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @if (!orders.Any())
+                {
+                    <tr>
+                        <td colspan="4"
+                            style="padding:30px;text-align:center;color:#64748b;">
+                            Bu müşteriye ait sipariş bulunmuyor.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var order in orders)
+                    {
+                        var orderNet =
+                            order.NetAmount != 0m ||
+                            order.RefundAmount != 0m
+                                ? order.NetAmount
+                                : order.TotalAmount;
+
+                        <tr style="border-top:1px solid #eef2f7;">
+
+                            <td style="padding:12px;">
+                                <a asp-controller="Orders"
+                                   asp-action="Details"
+                                   asp-route-id="@order.Id"
+                                   style="font-weight:700;text-decoration:none;color:#0f172a;">
+                                    @(string.IsNullOrWhiteSpace(order.ReferenceNo)
+                                        ? $"#{order.IdeaSoftOrderId ?? order.Id}"
+                                        : order.ReferenceNo)
+                                </a>
+                            </td>
+
+                            <td style="padding:12px;">
+                                @order.OrderDate.ToString("dd.MM.yyyy HH:mm")
+                            </td>
+
+                            <td style="padding:12px;">
+                                @order.Status
+                            </td>
+
+                            <td style="padding:12px;text-align:right;font-weight:700;">
+                                @orderNet.ToString("N2", tr) TL
+                            </td>
+
+                        </tr>
+                    }
+                }
+
+            </tbody>
+
+        </table>
 
     </div>
 
+</div>
 
-    <div style="padding:20px;">
 
-        @if (!interactions.Any())
-        {
-            <div style="
-                text-align:center;
-                padding:35px 15px;
-                color:#64748b;
-            ">
+@if (interactions.Any())
+{
+    <div class="panel">
 
-                <i class="bi bi-chat-left-text"
-                   style="font-size:28px;"></i>
-
-                <div style="
-                    margin-top:10px;
-                    font-weight:700;
-                    color:#334155;
-                ">
-                    Görüşme kaydı bulunmuyor
-                </div>
-
-                <div style="margin-top:5px;font-size:13px;">
-                    Bu müşteriye ait geçmiş görüşme kaydı yok.
-                </div>
-
+        <div class="panel-header">
+            <div>
+                <h2>Görüşme Geçmişi</h2>
             </div>
-        }
-        else
-        {
+        </div>
+
+        <div style="padding:20px;">
+
             @foreach (var interaction in interactions)
             {
                 <div style="
-                    border:1px solid #e5e7eb;
-                    border-radius:12px;
-                    padding:16px;
-                    margin-bottom:12px;
-                    background:#ffffff;
-                ">
+                    padding:14px 0;
+                    border-bottom:1px solid #eef2f7;">
 
-                    <div style="
-                        display:flex;
-                        justify-content:space-between;
-                        gap:15px;
-                        flex-wrap:wrap;
-                        margin-bottom:10px;
-                    ">
+                    <strong>
+                        @interaction.InteractionType
+                    </strong>
 
-                        <div style="font-weight:700;color:#0f172a;">
-                            @interaction.InteractionType
-                        </div>
-
-                        <div style="font-size:13px;color:#64748b;">
-                            @interaction.InteractionDate.ToString("dd.MM.yyyy HH:mm")
-                        </div>
-
-                    </div>
-
-
-                    <div style="margin-bottom:8px;">
-                        <span style="color:#94a3b8;font-size:12px;">
-                            Sonuç
-                        </span>
-
-                        <div style="font-weight:600;">
-                            @interaction.Result
-                        </div>
-                    </div>
-
-
-                    @if (!string.IsNullOrWhiteSpace(interaction.ResponsiblePerson))
-                    {
-                        <div style="margin-bottom:8px;">
-                            <span style="color:#94a3b8;font-size:12px;">
-                                Sorumlu
-                            </span>
-
-                            <div>
-                                @interaction.ResponsiblePerson
-                            </div>
-                        </div>
-                    }
-
+                    <span style="color:#64748b;margin-left:8px;">
+                        @interaction.InteractionDate
+                            .ToString("dd.MM.yyyy HH:mm")
+                    </span>
 
                     @if (!string.IsNullOrWhiteSpace(interaction.Notes))
                     {
-                        <div style="margin-bottom:8px;">
-                            <span style="color:#94a3b8;font-size:12px;">
-                                Görüşme Notu
-                            </span>
-
-                            <div>
-                                @interaction.Notes
-                            </div>
-                        </div>
-                    }
-
-
-                    @if (interaction.NextFollowUpDate.HasValue)
-                    {
-                        <div>
-                            <span style="color:#94a3b8;font-size:12px;">
-                                Sonraki Takip
-                            </span>
-
-                            <div>
-                                @interaction.NextFollowUpDate.Value
-                                    .ToString("dd.MM.yyyy HH:mm")
-                            </div>
+                        <div style="margin-top:6px;">
+                            @interaction.Notes
                         </div>
                     }
 
                 </div>
             }
-        }
+
+        </div>
 
     </div>
-
-</div>
+}

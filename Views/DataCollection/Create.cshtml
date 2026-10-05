@@ -1,0 +1,157 @@
+﻿@model MasterChefSalesCRM.Models.Business
+
+@{
+    ViewData["Title"] = "Yeni İşletme Verisi";
+}
+
+<div class="page-heading">
+
+    <div>
+        <h1>Yeni İşletme Verisi</h1>
+        <p>Satış havuzuna yeni bir işletme ekleyin.</p>
+    </div>
+
+</div>
+
+
+<div class="panel">
+
+    <form asp-controller="DataCollection"
+          asp-action="Create"
+          method="post"
+          style="padding:24px;">
+
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly"
+             style="color:#dc2626;margin-bottom:15px;">
+        </div>
+
+
+        <div style="
+            display:grid;
+            grid-template-columns:repeat(2,minmax(0,1fr));
+            gap:18px;">
+
+            <div>
+                <label asp-for="Name">İşletme Adı *</label>
+                <input asp-for="Name"
+                       class="form-control" />
+                <span asp-validation-for="Name"
+                      style="color:#dc2626;font-size:12px;"></span>
+            </div>
+
+
+            <div>
+                <label asp-for="Category">Kategori</label>
+                <input asp-for="Category"
+                       class="form-control"
+                       placeholder="Örn: Çiğköfteci" />
+            </div>
+
+
+            <div>
+                <label asp-for="City">Şehir</label>
+                <input asp-for="City"
+                       class="form-control" />
+            </div>
+
+
+            <div>
+                <label asp-for="District">İlçe</label>
+                <input asp-for="District"
+                       class="form-control" />
+            </div>
+
+
+            <div>
+                <label asp-for="Phone">Telefon</label>
+                <input asp-for="Phone"
+                       class="form-control" />
+                <span asp-validation-for="Phone"
+                      style="color:#dc2626;font-size:12px;"></span>
+            </div>
+
+
+            <div>
+                <label asp-for="WhatsApp">WhatsApp</label>
+                <input asp-for="WhatsApp"
+                       class="form-control" />
+            </div>
+
+
+            <div>
+                <label asp-for="Email">E-posta</label>
+                <input asp-for="Email"
+                       type="email"
+                       class="form-control" />
+            </div>
+
+
+            <div>
+                <label asp-for="Website">Web Sitesi</label>
+                <input asp-for="Website"
+                       class="form-control" />
+            </div>
+
+
+            <div>
+                <label asp-for="Source">Kaynak</label>
+                <input asp-for="Source"
+                       class="form-control"
+                       placeholder="Manuel / API / CSV..." />
+            </div>
+
+
+            <div>
+                <label asp-for="Responsible">Sorumlu</label>
+                <input asp-for="Responsible"
+                       class="form-control" />
+            </div>
+
+
+            <div style="grid-column:1/-1;">
+                <label asp-for="Address">Adres</label>
+                <textarea asp-for="Address"
+                          rows="3"
+                          class="form-control"></textarea>
+            </div>
+
+
+            <div style="grid-column:1/-1;">
+                <label asp-for="Notes">Notlar</label>
+                <textarea asp-for="Notes"
+                          rows="4"
+                          class="form-control"></textarea>
+            </div>
+
+        </div>
+
+
+        <div style="
+            display:flex;
+            justify-content:flex-end;
+            gap:10px;
+            margin-top:22px;">
+
+            <a asp-controller="DataCollection"
+               asp-action="Index"
+               class="btn btn-light">
+                Vazgeç
+            </a>
+
+            <button type="submit"
+                    class="primary-button">
+                <i class="bi bi-check-lg"></i>
+                Kaydet
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

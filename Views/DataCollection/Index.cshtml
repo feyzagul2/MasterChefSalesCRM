@@ -1,64 +1,312 @@
-﻿@{
+﻿@model IEnumerable<MasterChefSalesCRM.Models.Business>
+
+@{
     ViewData["Title"] = "Veri Toplama";
+
+    var businesses =
+        Model?.ToList()
+        ?? new List<MasterChefSalesCRM.Models.Business>();
+
+    var cities =
+        businesses
+            .Where(x => !string.IsNullOrWhiteSpace(x.City))
+            .Select(x => x.City!)
+            .Distinct()
+            .OrderBy(x => x)
+            .ToList();
 }
+
+<style>
+    .data-metrics {
+        display:grid;
+        grid-template-columns:repeat(4,minmax(0,1fr));
+        gap:14px;
+        margin-bottom:20px;
+    }
+
+    .data-metric {
+        background:#fff;
+        border:1px solid #e5e7eb;
+        border-radius:13px;
+        padding:17px;
+    }
+
+    .data-metric-label {
+        color:#64748b;
+        font-size:12px;
+    }
+
+    .data-metric-value {
+        margin-top:6px;
+        font-size:25px;
+        font-weight:800;
+        color:#0f172a;
+    }
+
+    .source-badge,
+    .pool-status {
+        display:inline-flex;
+        padding:5px 9px;
+        border-radius:999px;
+        background:#f1f5f9;
+        color:#334155;
+        font-size:11px;
+        font-weight:700;
+    }
+
+    .pool-status.done {
+        background:#ecfdf5;
+        color:#047857;
+    }
+
+    .pool-action {
+        border:0;
+        background:#0f172a;
+        color:white;
+        padding:8px 11px;
+        border-radius:8px;
+        cursor:pointer;
+        font-weight:700;
+        white-space:nowrap;
+    }
+
+    @@media(max-width:800px) {
+        .data-metrics {
+            grid-template-columns:repeat(2,minmax(0,1fr));
+        }
+    }
+</style>
+
 
 <div class="page-heading">
 
     <div>
         <h1>Veri Toplama</h1>
-        <p>Yeni işletmeleri veri havuzuna ekleyin.</p>
+        <p>
+            Dış kaynaklardan bulunan işletmeleri satış havuzunda yönetin.
+        </p>
     </div>
 
-    <button class="primary-button">
+    <a asp-controller="DataCollection"
+       asp-action="Create"
+       class="primary-button"
+       style="text-decoration:none;">
         <i class="bi bi-plus-lg"></i>
-        Veri Topla
-    </button>
+        Veri Ekle
+    </a>
 
 </div>
 
+
+
+@if (TempData["DataCollectionMessage"] is string importMessage)
+{
+    <div style="
+        margin-bottom:16px;
+        padding:12px 15px;
+        border:1px solid #dbeafe;
+        border-radius:10px;
+        background:#eff6ff;
+        color:#1e40af;
+        font-size:13px;">
+        @importMessage
+    </div>
+}
+
+<div class="panel"
+     style="margin-bottom:20px;">
+
+    <div style="
+        padding:18px 20px;
+        display:flex;
+        align-items:center;
+        justify-content:space-between;
+        gap:18px;
+        flex-wrap:wrap;">
+
+        <div>
+            <strong style="
+                display:block;
+                color:#0f172a;
+                margin-bottom:4px;">
+                OpenStreetMap'ten Çiğköfteci Topla
+            </strong>
+
+            <span style="
+                color:#64748b;
+                font-size:12px;">
+                Şehir bazında işletmeleri veri havuzuna ekler.
+            </span>
+        </div>
+
+
+        <form id="osmCollectionForm"
+              asp-controller="DataCollection"
+              asp-action="CollectOpenStreetMap"
+              method="post"
+              style="
+                  display:flex;
+                  gap:9px;
+                  align-items:center;">
+
+            @Html.AntiForgeryToken()
+
+            <input type="text"
+                   name="city"
+                   value="Ankara"
+                   required
+                   class="form-control"
+                   style="width:210px;"
+                   placeholder="Şehir" />
+
+            <button type="submit"
+                    class="primary-button">
+                <i class="bi bi-cloud-download"></i>
+                OSM'den Topla
+            </button>
+
+        </form>
+
+    </div>
+
+    <div style="
+        padding:0 20px 15px;
+        font-size:11px;
+        color:#94a3b8;">
+        Veri kaynağı: OpenStreetMap · ODbL
+    </div>
+
+</div>
+<div class="data-metrics">
+
+    <div class="data-metric">
+        <div class="data-metric-label">
+            Toplam Veri
+        </div>
+        <div class="data-metric-value">
+            @(ViewBag.Total ?? 0)
+        </div>
+    </div>
+
+    <div class="data-metric">
+        <div class="data-metric-label">
+            Aktarılmayı Bekleyen
+        </div>
+        <div class="data-metric-value">
+            @(ViewBag.Pending ?? 0)
+        </div>
+    </div>
+
+    <div class="data-metric">
+        <div class="data-metric-label">
+            Potansiyele Aktarılan
+        </div>
+        <div class="data-metric-value">
+            @(ViewBag.Transferred ?? 0)
+        </div>
+    </div>
+
+    <div class="data-metric">
+        <div class="data-metric-label">
+            Telefonu Bulunan
+        </div>
+        <div class="data-metric-value">
+            @(ViewBag.WithPhone ?? 0)
+        </div>
+    </div>
+
+</div>
+
+
+
+<div style="
+    display:flex;
+    justify-content:flex-end;
+    margin-bottom:18px;">
+
+    <form asp-controller="DataCollection"
+          asp-action="TransferPhoneBusinessesToProspects"
+          method="post"
+          onsubmit="return confirm('Telefonu bulunan işletmeler Potansiyel Müşteriler listesine aktarılacak. Devam edilsin mi?');">
+
+        @Html.AntiForgeryToken()
+
+        <button type="submit"
+                class="primary-button">
+            <i class="bi bi-people"></i>
+            Telefonu Olanları Potansiyele Aktar
+        </button>
+
+    </form>
+
+</div>
 <div class="filter-panel">
 
     <div class="filter-search">
         <i class="bi bi-search"></i>
-        <input type="text" placeholder="Ara..." />
+
+        <input type="text"
+               id="dataSearch"
+               placeholder="İşletme, telefon, kategori veya şehir ara..." />
     </div>
 
-    <select class="select-control">
-        <option>Tüm Durumlar</option>
-        <option>Yeni</option>
-        <option>Arandı</option>
-        <option>İlgileniyor</option>
-        <option>Teklif Gönderildi</option>
-        <option>Müşteri Oldu</option>
+    <select class="select-control"
+            id="dataStatus">
+
+        <option value="">
+            Tüm Durumlar
+        </option>
+
+        <option value="pending">
+            Bekleyen
+        </option>
+
+        <option value="transferred">
+            Potansiyele Aktarılan
+        </option>
+
     </select>
 
-    <select class="select-control">
-        <option>Tüm Şehirler</option>
-        <option>İstanbul</option>
-        <option>Ankara</option>
-        <option>İzmir</option>
-        <option>Hatay</option>
-        <option>Adana</option>
+    <select class="select-control"
+            id="dataCity">
+
+        <option value="">
+            Tüm Şehirler
+        </option>
+
+        @foreach (var city in cities)
+        {
+            <option value="@city">
+                @city
+            </option>
+        }
+
     </select>
 
 </div>
+
 
 <div class="panel">
 
     <div class="panel-header">
 
         <div>
-            <h2>Veri Toplama</h2>
-            <p>MASTER CHEF CRM kayıtları</p>
+            <h2>İşletme Veri Havuzu</h2>
+            <p>Satış ekibine aktarılmadan önce kontrol edilen ham işletme verileri</p>
         </div>
 
-        <span class="record-count">0 kayıt</span>
+        <span class="record-count"
+              id="dataCount">
+            @businesses.Count kayıt
+        </span>
 
     </div>
 
+
     <div class="table-responsive">
 
-        <table class="crm-table">
+        <table class="crm-table"
+               id="dataTable">
 
             <thead>
                 <tr>
@@ -66,33 +314,155 @@
                     <th>Kategori</th>
                     <th>Şehir / İlçe</th>
                     <th>Telefon</th>
+                    <th>E-posta</th>
+                    <th>Kaynak</th>
                     <th>Durum</th>
-                    <th>Sorumlu</th>
                     <th>İşlem</th>
                 </tr>
             </thead>
 
             <tbody>
 
-                <tr class="empty-row">
-
-                    <td colspan="7">
+            @if (!businesses.Any())
+            {
+                <tr>
+                    <td colspan="8">
 
                         <div class="empty-state">
 
-                            <i class="bi bi-inbox"></i>
+                            <i class="bi bi-database-add"></i>
 
-                            <strong>Henüz kayıt bulunmuyor</strong>
+                            <strong>
+                                Henüz veri havuzunda işletme yok
+                            </strong>
 
                             <span>
-                                Veriler eklendiğinde burada görüntülenecek.
+                                Manuel veya dış kaynaktan eklenen işletmeler burada görüntülenecek.
                             </span>
 
                         </div>
 
                     </td>
-
                 </tr>
+            }
+            else
+            {
+                foreach (var business in businesses)
+                {
+                    var location =
+                        string.Join(
+                            " / ",
+                            new[]
+                            {
+                                business.City,
+                                business.District
+                            }
+                            .Where(x =>
+                                !string.IsNullOrWhiteSpace(x)));
+
+                    <tr
+                        data-search="@($"{business.Name} {business.Category} {business.City} {business.District} {business.Phone} {business.Email}".ToLowerInvariant())"
+                        data-city="@business.City"
+                        data-state="@(business.IsTransferredToProspect ? "transferred" : "pending")">
+
+                        <td>
+                            <strong>
+                                @business.Name
+                            </strong>
+
+                            @if (!string.IsNullOrWhiteSpace(business.Website))
+                            {
+                                <div style="margin-top:4px;font-size:11px;">
+                                    <a href="@business.Website"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+                                        Web sitesi
+                                    </a>
+                                </div>
+                            }
+                        </td>
+
+                        <td>
+                            @(string.IsNullOrWhiteSpace(business.Category)
+                                ? "-"
+                                : business.Category)
+                        </td>
+
+                        <td>
+                            @(string.IsNullOrWhiteSpace(location)
+                                ? "-"
+                                : location)
+                        </td>
+
+                        <td>
+                            @(string.IsNullOrWhiteSpace(business.Phone)
+                                ? "-"
+                                : business.Phone)
+                        </td>
+
+                        <td>
+                            @(string.IsNullOrWhiteSpace(business.Email)
+                                ? "-"
+                                : business.Email)
+                        </td>
+
+                        <td>
+                            <span class="source-badge">
+                                @business.Source
+                            </span>
+                        </td>
+
+                        <td>
+
+                            @if (business.IsTransferredToProspect)
+                            {
+                                <span class="pool-status done">
+                                    Potansiyelde
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="pool-status">
+                                    Bekliyor
+                                </span>
+                            }
+
+                        </td>
+
+                        <td>
+
+                            @if (!business.IsTransferredToProspect)
+                            {
+                                <form asp-controller="DataCollection"
+                                      asp-action="TransferToProspect"
+                                      asp-route-id="@business.Id"
+                                      method="post"
+                                      style="margin:0;">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit"
+                                            class="pool-action">
+                                        Potansiyele Aktar
+                                    </button>
+
+                                </form>
+                            }
+                            else if (business.ProspectId.HasValue)
+                            {
+                                <a asp-controller="Prospects"
+                                   asp-action="Details"
+                                   asp-route-id="@business.ProspectId"
+                                   style="font-weight:700;text-decoration:none;">
+                                    Potansiyeli Aç
+                                </a>
+                            }
+
+                        </td>
+
+                    </tr>
+                }
+            }
 
             </tbody>
 
@@ -101,3 +471,84 @@
     </div>
 
 </div>
+
+
+<script>
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            const search =
+                document.getElementById("dataSearch");
+
+            const status =
+                document.getElementById("dataStatus");
+
+            const city =
+                document.getElementById("dataCity");
+
+            const rows =
+                Array.from(
+                    document.querySelectorAll(
+                        "#dataTable tbody tr[data-search]"));
+
+            const count =
+                document.getElementById("dataCount");
+
+
+            function filterRows() {
+
+                const query =
+                    search.value
+                        .trim()
+                        .toLowerCase();
+
+                let visible =
+                    0;
+
+                rows.forEach(function (row) {
+
+                    const matchesSearch =
+                        !query ||
+                        row.dataset.search.includes(query);
+
+                    const matchesStatus =
+                        !status.value ||
+                        row.dataset.state === status.value;
+
+                    const matchesCity =
+                        !city.value ||
+                        row.dataset.city === city.value;
+
+                    const show =
+                        matchesSearch &&
+                        matchesStatus &&
+                        matchesCity;
+
+                    row.style.display =
+                        show ? "" : "none";
+
+                    if (show)
+                        visible++;
+                });
+
+                count.textContent =
+                    visible + " kayıt";
+            }
+
+
+            search.addEventListener(
+                "input",
+                filterRows);
+
+            status.addEventListener(
+                "change",
+                filterRows);
+
+            city.addEventListener(
+                "change",
+                filterRows);
+        });
+</script>
+
+

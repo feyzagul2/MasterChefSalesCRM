@@ -2,244 +2,775 @@
 
 @{
     ViewData["Title"] = "Potansiyel Müşteriler";
-    var prospectList = Model?.ToList() ?? new List<MasterChefSalesCRM.Models.Prospect>();
+
+    var prospects =
+        Model?.ToList()
+        ?? new List<MasterChefSalesCRM.Models.Prospect>();
+
+    var latestInteractions =
+        ViewBag.LatestInteractionByProspect
+        as Dictionary<int, MasterChefSalesCRM.Models.ProspectInteraction>
+        ?? new Dictionary<int, MasterChefSalesCRM.Models.ProspectInteraction>();
+
+    var nextFollowUps =
+        ViewBag.NextFollowUpByProspect
+        as Dictionary<int, DateTime?>
+        ?? new Dictionary<int, DateTime?>();
+
+    var today =
+        DateTime.Today;
+
+    var cities =
+        prospects
+            .Where(x => !string.IsNullOrWhiteSpace(x.City))
+            .Select(x => x.City!)
+            .Distinct()
+            .OrderBy(x => x)
+            .ToList();
+
+    var statuses =
+        prospects
+            .Where(x => !string.IsNullOrWhiteSpace(x.Status))
+            .Select(x => x.Status)
+            .Distinct()
+            .OrderBy(x => x)
+            .ToList();
 }
 
 <link rel="stylesheet" href="~/css/pages/prospects.css" />
 
+<style>
+    .prospect-metrics {
+        display:grid;
+        grid-template-columns:repeat(6,minmax(0,1fr));
+        gap:12px;
+        margin-bottom:20px;
+    }
+
+    .prospect-metric {
+        background:#fff;
+        border:1px solid #e5e7eb;
+        border-radius:13px;
+        padding:16px;
+        min-width:0;
+    }
+
+    .prospect-metric-label {
+        color:#64748b;
+        font-size:12px;
+        font-weight:600;
+    }
+
+    .prospect-metric-value {
+        color:#0f172a;
+        font-size:25px;
+        font-weight:800;
+        margin-top:5px;
+    }
+
+    .prospect-metric-danger .prospect-metric-value {
+        color:#dc2626;
+    }
+
+    .prospect-metric-warning .prospect-metric-value {
+        color:#d97706;
+    }
+
+    .prospects-smart-filter {
+        display:flex;
+        gap:10px;
+        flex-wrap:wrap;
+        margin-bottom:18px;
+    }
+
+    .prospect-smart-button {
+        border:1px solid #e2e8f0;
+        background:#fff;
+        color:#475569;
+        padding:8px 12px;
+        border-radius:999px;
+        font-size:12px;
+        font-weight:700;
+        cursor:pointer;
+    }
+
+    .prospect-smart-button.active {
+        background:#0f172a;
+        color:#fff;
+        border-color:#0f172a;
+    }
+
+    .prospect-status {
+        display:inline-flex;
+        padding:5px 9px;
+        border-radius:999px;
+        background:#f1f5f9;
+        color:#334155;
+        font-size:11px;
+        font-weight:700;
+        white-space:nowrap;
+    }
+
+    .followup-overdue {
+        color:#dc2626;
+        font-weight:700;
+    }
+
+    .followup-today {
+        color:#d97706;
+        font-weight:700;
+    }
+
+    .followup-future {
+        color:#475569;
+    }
+
+    .prospect-whatsapp-link {
+        color:#15803d;
+        text-decoration:none;
+        font-weight:700;
+    }
+
+    @@media(max-width:1200px) {
+        .prospect-metrics {
+            grid-template-columns:repeat(3,minmax(0,1fr));
+        }
+    }
+
+    @@media(max-width:700px) {
+        .prospect-metrics {
+            grid-template-columns:repeat(2,minmax(0,1fr));
+        }
+    }
+</style>
+
+
 <div class="prospects-page">
 
-    <!-- SAYFA BAŞLIĞI -->
     <div class="prospects-heading">
 
         <div>
             <h1>Potansiyel Müşteriler</h1>
-            <p>Satış ekibinin ulaşacağı işletmeleri yönetin.</p>
+            <p>Satış adaylarını, görüşmeleri ve takip tarihlerini yönetin.</p>
         </div>
 
         <a asp-controller="Prospects"
-        asp-action="Create"
-        class="prospect-add-button"
-        style="text-decoration:none;">
-        <i class="bi bi-plus-lg"></i>
-        Yeni Potansiyel Müşteri
-       </a>
+           asp-action="Create"
+           class="prospect-add-button"
+           style="text-decoration:none;">
+            <i class="bi bi-plus-lg"></i>
+            Yeni Potansiyel Müşteri
+        </a>
 
     </div>
 
-    <!-- FİLTRELER -->
+
+    <div class="prospect-metrics">
+
+        <div class="prospect-metric">
+            <div class="prospect-metric-label">
+                Toplam Potansiyel
+            </div>
+
+            <div class="prospect-metric-value">
+                @(ViewBag.TotalProspects ?? 0)
+            </div>
+        </div>
+
+
+        <div class="prospect-metric">
+            <div class="prospect-metric-label">
+                Yeni / Aranacak
+            </div>
+
+            <div class="prospect-metric-value">
+                @(ViewBag.NewProspects ?? 0)
+            </div>
+        </div>
+
+
+        <div class="prospect-metric prospect-metric-warning">
+            <div class="prospect-metric-label">
+                Bugün Takip
+            </div>
+
+            <div class="prospect-metric-value">
+                @(ViewBag.TodayFollowUps ?? 0)
+            </div>
+        </div>
+
+
+        <div class="prospect-metric prospect-metric-danger">
+            <div class="prospect-metric-label">
+                Geciken Takip
+            </div>
+
+            <div class="prospect-metric-value">
+                @(ViewBag.OverdueFollowUps ?? 0)
+            </div>
+        </div>
+
+
+        <div class="prospect-metric">
+            <div class="prospect-metric-label">
+                İlgileniyor / Teklif
+            </div>
+
+            <div class="prospect-metric-value">
+                @((ViewBag.Interested ?? 0) + (ViewBag.Offers ?? 0))
+            </div>
+        </div>
+
+
+        <div class="prospect-metric">
+            <div class="prospect-metric-label">
+                Bu Ay Dönüşen
+            </div>
+
+            <div class="prospect-metric-value">
+                @(ViewBag.ConvertedThisMonth ?? 0)
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="prospects-smart-filter">
+
+        <button type="button"
+                class="prospect-smart-button active"
+                data-smart-filter="all">
+            Tümü
+        </button>
+
+        <button type="button"
+                class="prospect-smart-button"
+                data-smart-filter="today">
+            Bugün Takip
+        </button>
+
+        <button type="button"
+                class="prospect-smart-button"
+                data-smart-filter="overdue">
+            Gecikenler
+        </button>
+
+        <button type="button"
+                class="prospect-smart-button"
+                data-smart-filter="hot">
+            İlgilenen / Teklif
+        </button>
+
+        <button type="button"
+                class="prospect-smart-button"
+                data-smart-filter="new">
+            Yeni / Aranacak
+        </button>
+
+    </div>
+
+
     <div class="prospects-filter-panel">
 
         <div class="prospects-search">
             <i class="bi bi-search"></i>
 
             <input type="text"
-                   placeholder="İşletme, telefon veya kategori ara..." />
+                   id="prospectSearch"
+                   placeholder="İşletme, telefon, kategori veya şehir ara..." />
         </div>
 
-        <select class="prospect-filter">
-            <option value="">Tüm İller</option>
+
+        <select class="prospect-filter"
+                id="cityFilter">
+
+            <option value="">
+                Tüm Şehirler
+            </option>
+
+            @foreach (var city in cities)
+            {
+                <option value="@city">
+                    @city
+                </option>
+            }
+
         </select>
 
-        <select class="prospect-filter">
-            <option value="">Tüm İlçeler</option>
-        </select>
 
-        <select class="prospect-filter">
-            <option value="">Tüm Durumlar</option>
-        </select>
+        <select class="prospect-filter"
+                id="statusFilter">
 
-        <select class="prospect-filter">
-            <option value="">Tüm Sorumlular</option>
+            <option value="">
+                Tüm Durumlar
+            </option>
+
+            @foreach (var status in statuses)
+            {
+                <option value="@status">
+                    @status
+                </option>
+            }
+
         </select>
 
     </div>
 
-    <!-- LİSTE PANELİ -->
+
     <div class="prospects-panel">
 
         <div class="prospects-panel-header">
 
             <div>
-                <h2>Potansiyel Müşteri Listesi</h2>
-                <p>CRM sistemindeki satış adayları</p>
+                <h2>Satış Adayları</h2>
+                <p>Aranacak işletmeler ve takip planı</p>
             </div>
 
-            <span class="prospects-record-count">
-                @prospectList.Count kayıt
+            <span class="prospects-record-count"
+                  id="visibleProspectCount">
+                @prospects.Count kayıt
             </span>
 
         </div>
 
-        <!-- TABLO -->
+
         <div class="prospects-table-area">
 
-            <table class="prospects-table">
+            <table class="prospects-table"
+                   id="prospectsTable">
 
                 <thead>
                     <tr>
-                        <th>İşletme Adı</th>
+                        <th>İşletme</th>
                         <th>Kategori</th>
-                        <th>İl</th>
-                        <th>İlçe</th>
+                        <th>Şehir / İlçe</th>
                         <th>Telefon</th>
-                        <th>WhatsApp</th>
                         <th>Durum</th>
-                        <th>Sorumlu</th>
                         <th>Son Görüşme</th>
+                        <th>Sonuç</th>
+                        <th>Sonraki Takip</th>
+                        <th>Sorumlu</th>
                         <th>İşlem</th>
                     </tr>
                 </thead>
 
                 <tbody>
 
-                    @if (prospectList.Count == 0)
+                @if (!prospects.Any())
+                {
+                    <tr>
+                        <td colspan="10"
+                            style="padding:45px;text-align:center;color:#64748b;">
+                            Henüz potansiyel müşteri bulunmuyor.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    foreach (var prospect in prospects)
                     {
-                        <tr class="prospects-empty-row">
-                            <td colspan="10">
-                                <div class="prospects-empty-state">
-                                    <i class="bi bi-people"></i>
-                                    <strong>Henüz potansiyel müşteri bulunmuyor</strong>
-                                    <span>
-                                        İşletmeler sisteme eklendiğinde burada görüntülenecek.
-                                    </span>
-                                </div>
-                            </td>
-                        </tr>
-                    }
-                    else
-                    {
-                        foreach (var prospect in prospectList)
+                        latestInteractions.TryGetValue(
+                            prospect.Id,
+                            out var latest);
+
+                        nextFollowUps.TryGetValue(
+                            prospect.Id,
+                            out var followUp);
+
+                        var location =
+                            string.Join(
+                                " / ",
+                                new[]
+                                {
+                                    prospect.City,
+                                    prospect.District
+                                }
+                                .Where(x =>
+                                    !string.IsNullOrWhiteSpace(x)));
+
+                        var followState =
+                            !followUp.HasValue
+                                ? "none"
+                                : followUp.Value.Date < today
+                                    ? "overdue"
+                                    : followUp.Value.Date == today
+                                        ? "today"
+                                        : "future";
+
+                        var isHot =
+                            prospect.Status == "İlgileniyor" ||
+                            prospect.Status == "Teklif Gönderildi";
+
+                        var isNew =
+                            prospect.Status == "Yeni" ||
+                            prospect.Status == "Aranacak";
+
+                        var whatsappDigits =
+                            new string(
+                                (prospect.WhatsApp ?? prospect.Phone ?? "")
+                                    .Where(char.IsDigit)
+                                    .ToArray());
+
+                        if (whatsappDigits.StartsWith("0") &&
+                            whatsappDigits.Length == 11)
                         {
-                            <tr>
-                                <td data-label="İşletme Adı">
+                            whatsappDigits =
+                                "90" + whatsappDigits[1..];
+                        }
+
+                        <tr
+                            data-search="@($"{prospect.BusinessName} {prospect.Category} {prospect.City} {prospect.District} {prospect.Phone}".ToLowerInvariant())"
+                            data-city="@prospect.City"
+                            data-status="@prospect.Status"
+                            data-follow="@followState"
+                            data-hot="@(isHot ? "true" : "false")"
+                            data-new="@(isNew ? "true" : "false")">
+
+                            <td data-label="İşletme">
+                                <a asp-controller="Prospects"
+                                   asp-action="Details"
+                                   asp-route-id="@prospect.Id"
+                                   style="
+                                       color:#0f172a;
+                                       text-decoration:none;
+                                       font-weight:750;">
                                     @prospect.BusinessName
-                                </td>
+                                </a>
+                            </td>
 
-                                <td data-label="Kategori">
-                                    @(string.IsNullOrWhiteSpace(prospect.Category) ? "-" : prospect.Category)
-                                </td>
+                            <td data-label="Kategori">
+                                @(string.IsNullOrWhiteSpace(prospect.Category)
+                                    ? "-"
+                                    : prospect.Category)
+                            </td>
 
-                                <td data-label="İl">
-                                    @(string.IsNullOrWhiteSpace(prospect.City) ? "-" : prospect.City)
-                                </td>
+                            <td data-label="Şehir / İlçe">
+                                @(string.IsNullOrWhiteSpace(location)
+                                    ? "-"
+                                    : location)
+                            </td>
 
-                                <td data-label="İlçe">
-                                    @(string.IsNullOrWhiteSpace(prospect.District) ? "-" : prospect.District)
-                                </td>
+                            <td data-label="Telefon">
 
-                                <td data-label="Telefon">
-                                    @(string.IsNullOrWhiteSpace(prospect.Phone) ? "-" : prospect.Phone)
-                                </td>
+                                <div>
+                                    @(string.IsNullOrWhiteSpace(prospect.Phone)
+                                        ? "-"
+                                        : prospect.Phone)
+                                </div>
 
-                                <td data-label="WhatsApp">
-                                    @(string.IsNullOrWhiteSpace(prospect.WhatsApp) ? "-" : prospect.WhatsApp)
-                                </td>
+                                @if (!string.IsNullOrWhiteSpace(whatsappDigits))
+                                {
+                                    <a href="https://wa.me/@whatsappDigits"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="prospect-whatsapp-link">
+                                        WhatsApp
+                                    </a>
+                                }
 
-                                <td data-label="Durum">
+                            </td>
+
+                            <td data-label="Durum">
+                                <span class="prospect-status">
                                     @prospect.Status
-                                </td>
+                                </span>
+                            </td>
 
-                                <td data-label="Sorumlu">
-                                    @(string.IsNullOrWhiteSpace(prospect.ResponsiblePerson) ? "-" : prospect.ResponsiblePerson)
-                                </td>
+                            <td data-label="Son Görüşme">
+                                @(prospect.LastContactDate.HasValue
+                                    ? prospect.LastContactDate.Value
+                                        .ToString("dd.MM.yyyy")
+                                    : "-")
+                            </td>
 
-                                <td data-label="Son Görüşme">
-                                    @(prospect.LastContactDate.HasValue
-                                        ? prospect.LastContactDate.Value.ToString("dd.MM.yyyy")
-                                        : "-")
-                                </td>
+                            <td data-label="Sonuç">
+                                @(latest == null ||
+                                  string.IsNullOrWhiteSpace(latest.Result)
+                                    ? "-"
+                                    : latest.Result)
+                            </td>
 
-                               <td data-label="İşlem">
+                            <td data-label="Sonraki Takip">
+
+                                @if (!followUp.HasValue)
+                                {
+                                    <span>-</span>
+                                }
+                                else
+                                {
+                                    var cssClass =
+                                        followState == "overdue"
+                                            ? "followup-overdue"
+                                            : followState == "today"
+                                                ? "followup-today"
+                                                : "followup-future";
+
+                                    <span class="@cssClass">
+                                        @followUp.Value
+                                            .ToString("dd.MM.yyyy HH:mm")
+                                    </span>
+                                }
+
+                            </td>
+
+                            <td data-label="Sorumlu">
+                                @(string.IsNullOrWhiteSpace(
+                                    prospect.ResponsiblePerson)
+                                        ? "-"
+                                        : prospect.ResponsiblePerson)
+                            </td>
+
+                            <td data-label="İşlem">
 
                                 <div class="prospect-action-menu">
 
-                                <button type="button"
-                                    class="prospect-action-button"
-                                    aria-label="İşlemler"
-                                    aria-expanded="false"
-                                    data-prospect-menu-button>
-                                <i class="bi bi-three-dots"></i>
-                                </button>
+                                    <button type="button"
+                                            class="prospect-action-button"
+                                            data-prospect-menu-button>
+                                        <i class="bi bi-three-dots"></i>
+                                    </button>
 
-                                <div class="prospect-action-dropdown">
 
-                                <a asp-controller="Prospects"
-                                asp-action="Details"
-                                asp-route-id="@prospect.Id"
-                                class="prospect-action-item"
-                                style="text-decoration:none;">
-                                    <i class="bi bi-eye"></i>
-                                    <span>Görüntüle</span>
-                                </a>
+                                    <div class="prospect-action-dropdown">
 
-                                <a asp-controller="Prospects"
-                                asp-action="Edit"
-                                asp-route-id="@prospect.Id"
-                                class="prospect-action-item"
-                                style="text-decoration:none;">
-                                <i class="bi bi-pencil"></i>
-                                <span>Düzenle</span>
-                                </a>
+                                        <a asp-controller="Prospects"
+                                           asp-action="Details"
+                                           asp-route-id="@prospect.Id"
+                                           class="prospect-action-item"
+                                           style="text-decoration:none;">
+                                            <i class="bi bi-eye"></i>
+                                            Detay
+                                        </a>
 
-                                <a asp-controller="Prospects"
-                                asp-action="AddInteraction"
-                                asp-route-id="@prospect.Id"
-                                class="prospect-action-item"
-                                style="text-decoration:none;">
-                                    <i class="bi bi-telephone"></i>
-                                    <span>Görüşme Ekle</span>
-                                </a>
 
-                                <button type="button"
-                                        class="prospect-action-item">
-                                    <i class="bi bi-whatsapp"></i>
-                                    <span>WhatsApp</span>
-                                </button>
+                                        <a asp-controller="Prospects"
+                                           asp-action="AddInteraction"
+                                           asp-route-id="@prospect.Id"
+                                           class="prospect-action-item"
+                                           style="text-decoration:none;">
+                                            <i class="bi bi-telephone"></i>
+                                            Görüşme Ekle
+                                        </a>
 
-                             <form asp-controller="Prospects"
-                                asp-action="ConvertToCustomer"
-                                asp-route-id="@prospect.Id"
-                                method="post"
-                                style="margin:0;"
-                                onsubmit="return confirm('Bu potansiyel müşteriyi müşteriye dönüştürmek istediğinize emin misiniz?');">
 
-                                @Html.AntiForgeryToken()
+                                        <a asp-controller="Prospects"
+                                           asp-action="Edit"
+                                           asp-route-id="@prospect.Id"
+                                           class="prospect-action-item"
+                                           style="text-decoration:none;">
+                                            <i class="bi bi-pencil"></i>
+                                            Düzenle
+                                        </a>
 
-                                <button type="submit"
-                                        class="prospect-action-item">
-                                    <i class="bi bi-person-check"></i>
-                                    <span>Müşteriye Dönüştür</span>
-                                </button>
 
-                            </form>
+                                        <form asp-controller="Prospects"
+                                              asp-action="ConvertToCustomer"
+                                              asp-route-id="@prospect.Id"
+                                              method="post"
+                                              style="margin:0;"
+                                              onsubmit="return confirm('Bu potansiyel müşteriyi müşteriye dönüştürmek istiyor musunuz?');">
 
-                                <div class="prospect-action-divider"></div>
+                                            @Html.AntiForgeryToken()
 
-                                <button type="button"
-                                        class="prospect-action-item prospect-action-delete">
-                                    <i class="bi bi-trash"></i>
-                                    <span>Sil</span>
-                                </button>
+                                            <button type="submit"
+                                                    class="prospect-action-item">
+                                                <i class="bi bi-person-check"></i>
+                                                Müşteriye Dönüştür
+                                            </button>
 
-                            </div>
+                                        </form>
+
+                                    </div>
 
                                 </div>
 
-                                </td>
-                                            </tr>
-                                        }
-                                    }
+                            </td>
 
-                                    </tbody>
+                        </tr>
+                    }
+                }
 
-                                </table>
+                </tbody>
 
-                            </div>
+            </table>
 
-                        </div>
+        </div>
 
-                    </div>
-                    @section Scripts {
-    <script src="~/js/pages/prospects.js" asp-append-version="true"></script>
-}
+    </div>
+
+</div>
+
+
+<script>
+    document.addEventListener(
+        "DOMContentLoaded",
+        function () {
+
+            const search =
+                document.getElementById("prospectSearch");
+
+            const city =
+                document.getElementById("cityFilter");
+
+            const status =
+                document.getElementById("statusFilter");
+
+            const rows =
+                Array.from(
+                    document.querySelectorAll(
+                        "#prospectsTable tbody tr[data-search]"));
+
+            const count =
+                document.getElementById(
+                    "visibleProspectCount");
+
+            let smartFilter =
+                "all";
+
+
+            function filterRows() {
+
+                const query =
+                    search.value
+                        .trim()
+                        .toLowerCase();
+
+                let visible =
+                    0;
+
+                rows.forEach(function (row) {
+
+                    const matchesSearch =
+                        !query ||
+                        row.dataset.search.includes(query);
+
+                    const matchesCity =
+                        !city.value ||
+                        row.dataset.city === city.value;
+
+                    const matchesStatus =
+                        !status.value ||
+                        row.dataset.status === status.value;
+
+                    let matchesSmart =
+                        true;
+
+                    if (smartFilter === "today") {
+                        matchesSmart =
+                            row.dataset.follow === "today";
+                    }
+
+                    if (smartFilter === "overdue") {
+                        matchesSmart =
+                            row.dataset.follow === "overdue";
+                    }
+
+                    if (smartFilter === "hot") {
+                        matchesSmart =
+                            row.dataset.hot === "true";
+                    }
+
+                    if (smartFilter === "new") {
+                        matchesSmart =
+                            row.dataset.new === "true";
+                    }
+
+                    const show =
+                        matchesSearch &&
+                        matchesCity &&
+                        matchesStatus &&
+                        matchesSmart;
+
+                    row.style.display =
+                        show ? "" : "none";
+
+                    if (show)
+                        visible++;
+                });
+
+                count.textContent =
+                    visible + " kayıt";
+            }
+
+
+            search.addEventListener(
+                "input",
+                filterRows);
+
+            city.addEventListener(
+                "change",
+                filterRows);
+
+            status.addEventListener(
+                "change",
+                filterRows);
+
+
+            document
+                .querySelectorAll(
+                    "[data-smart-filter]")
+                .forEach(function (button) {
+
+                    button.addEventListener(
+                        "click",
+                        function () {
+
+                            smartFilter =
+                                button.dataset.smartFilter;
+
+                            document
+                                .querySelectorAll(
+                                    "[data-smart-filter]")
+                                .forEach(x =>
+                                    x.classList.remove("active"));
+
+                            button.classList.add("active");
+
+                            filterRows();
+                        });
+                });
+
+
+            document
+                .querySelectorAll(
+                    "[data-prospect-menu-button]")
+                .forEach(function (button) {
+
+                    button.addEventListener(
+                        "click",
+                        function (event) {
+
+                            event.stopPropagation();
+
+                            const menu =
+                                button
+                                    .parentElement
+                                    .querySelector(
+                                        ".prospect-action-dropdown");
+
+                            document
+                                .querySelectorAll(
+                                    ".prospect-action-dropdown")
+                                .forEach(function (other) {
+
+                                    if (other !== menu)
+                                        other.classList.remove("open");
+                                });
+
+                            menu.classList.toggle("open");
+                        });
+                });
+
+
+            document.addEventListener(
+                "click",
+                function () {
+
+                    document
+                        .querySelectorAll(
+                            ".prospect-action-dropdown")
+                        .forEach(x =>
+                            x.classList.remove("open"));
+                });
+        });
+</script>

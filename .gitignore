@@ -28,3 +28,28 @@ publish/
 
 .DS_Store
 Thumbs.db
+
+# ===== MASTER CHEF CRM LOCAL / PRIVATE DATA =====
+masterchefcrm.db
+masterchefcrm.db-shm
+masterchefcrm.db-wal
+
+# Real imports and large OSM data
+Imports/
+*.osm.pbf
+*.pbf
+
+# Local backups
+Backups/
+
+# Temporary inspection files
+build-errors.txt
+crm-real-data-ui.txt
+data-collection-current.txt
+prospect-current.txt
+
+# Secrets / environment
+appsettings.Development.local.json
+
+# .NET / IDE
+.idea/

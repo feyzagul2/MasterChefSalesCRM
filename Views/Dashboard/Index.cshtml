@@ -1,217 +1,209 @@
 ﻿@{
     ViewData["Title"] = "Genel Bakış";
+
+    var tr =
+        System.Globalization.CultureInfo
+            .GetCultureInfo("tr-TR");
+
+    Func<decimal, string> money =
+        value =>
+            value.ToString("N2", tr) + " TL";
+
+    decimal netRevenue =
+        ViewBag.NetRevenue ?? 0m;
+
+    decimal grossRevenue =
+        ViewBag.GrossRevenue ?? 0m;
+
+    decimal refundAmount =
+        ViewBag.RefundAmount ?? 0m;
+
+    decimal averageOrderValue =
+        ViewBag.AverageOrderValue ?? 0m;
+
+    decimal thisMonthRevenue =
+        ViewBag.ThisMonthRevenue ?? 0m;
+
+    decimal repeatRate =
+        ViewBag.RepeatCustomerRate ?? 0m;
 }
 
 <link rel="stylesheet" href="~/css/pages/dashboard.css" />
+
+<style>
+    .money-metric-value {
+        font-size: clamp(18px, 1.55vw, 23px) !important;
+        line-height: 1.15;
+        letter-spacing: -0.6px;
+        white-space: nowrap;
+        overflow: visible !important;
+        text-overflow: clip !important;
+    }
+
+    @@media (max-width: 1200px) {
+        .money-metric-value {
+            font-size: 18px !important;
+        }
+    }
+</style>
 
 <div class="dashboard-page">
 
     <div class="dashboard-header">
         <div>
             <h1>Genel Bakış</h1>
-            <p>Satış sürecinizin genel durumu ve önemli metrikler</p>
+            <p>MASTER CHEF gerçek satış ve müşteri performansı</p>
         </div>
 
-        <div class="dashboard-filters">
-            <div class="date-filter">
-                <i class="bi bi-calendar3"></i>
-                <input type="date" id="startDate" />
-                <span>-</span>
-                <input type="date" id="endDate" />
-            </div>
-
-            <select id="periodFilter">
-                <option value="month">Bu Ay</option>
-                <option value="week">Bu Hafta</option>
-                <option value="year">Bu Yıl</option>
-            </select>
+        <div style="
+            padding:8px 13px;
+            border:1px solid #e5e7eb;
+            border-radius:10px;
+            background:#fff;
+            color:#64748b;
+            font-size:13px;">
+            Tüm satış geçmişi
         </div>
     </div>
 
-
-    <!-- ÜST İSTATİSTİK KARTLARI -->
     <div class="metric-grid">
 
         <div class="metric-card">
-            <div class="metric-icon blue">
-                <i class="bi bi-buildings"></i>
+            <div class="metric-icon green">
+                <i class="bi bi-cash-stack"></i>
             </div>
 
-            <div class="metric-title">Toplam İşletme</div>
+            <div class="metric-title">Net Ciro</div>
 
-            <div class="metric-value">
-                @(ViewBag.TotalBusinesses ?? 0)
+            <div class="metric-value money-metric-value">
+                @money(netRevenue)
             </div>
 
             <div class="metric-footer">
-                CRM'deki toplam kayıt
+                Bu ay: @money(thisMonthRevenue)
             </div>
         </div>
 
 
         <div class="metric-card">
-            <div class="metric-icon green">
-                <i class="bi bi-telephone"></i>
+            <div class="metric-icon blue">
+                <i class="bi bi-graph-up-arrow"></i>
             </div>
 
-            <div class="metric-title">Telefonu Bulunan</div>
+            <div class="metric-title">Brüt Ciro</div>
 
-            <div class="metric-value">
-                @(ViewBag.BusinessesWithPhone ?? 0)
+            <div class="metric-value money-metric-value">
+                @money(grossRevenue)
             </div>
 
             <div class="metric-footer">
-                Aranabilir işletme
+                İade: @money(refundAmount)
             </div>
         </div>
 
 
         <div class="metric-card">
             <div class="metric-icon orange">
-                <i class="bi bi-telephone-outbound"></i>
+                <i class="bi bi-bag-check"></i>
             </div>
 
-            <div class="metric-title">Bu Ay Aranan</div>
+            <div class="metric-title">Toplam Sipariş</div>
 
             <div class="metric-value">
-                @(ViewBag.CalledThisMonth ?? 0)
+                @(ViewBag.TotalOrders ?? 0)
             </div>
 
             <div class="metric-footer">
-                Gerçekleşen aramalar
+                Bu ay @(ViewBag.ThisMonthOrders ?? 0) sipariş
             </div>
         </div>
 
 
         <div class="metric-card">
             <div class="metric-icon emerald">
-                <i class="bi bi-chat-heart"></i>
+                <i class="bi bi-people"></i>
             </div>
 
-            <div class="metric-title">İlgilenen</div>
+            <div class="metric-title">Müşteri</div>
 
             <div class="metric-value">
-                @(ViewBag.Interested ?? 0)
+                @(ViewBag.TotalCustomers ?? 0)
             </div>
 
             <div class="metric-footer">
-                Aktif potansiyel
+                @(ViewBag.BuyingCustomers ?? 0) alışveriş yapan müşteri
             </div>
         </div>
 
 
         <div class="metric-card">
             <div class="metric-icon purple">
-                <i class="bi bi-file-earmark-text"></i>
+                <i class="bi bi-receipt"></i>
             </div>
 
-            <div class="metric-title">Teklif Gönderilen</div>
+            <div class="metric-title">Ortalama Sepet</div>
 
-            <div class="metric-value">
-                @(ViewBag.OffersSent ?? 0)
+            <div class="metric-value money-metric-value">
+                @money(averageOrderValue)
             </div>
 
             <div class="metric-footer">
-                Gönderilen teklifler
+                Sipariş başına net satış
             </div>
         </div>
 
 
         <div class="metric-card">
             <div class="metric-icon cyan">
-                <i class="bi bi-person-check"></i>
+                <i class="bi bi-arrow-repeat"></i>
             </div>
 
-            <div class="metric-title">Yeni Müşteri</div>
+            <div class="metric-title">Tekrar Müşteri</div>
 
             <div class="metric-value">
-                @(ViewBag.NewCustomers ?? 0)
+                %@repeatRate.ToString("N1", tr)
             </div>
 
             <div class="metric-footer">
-                Bu ay kazanılan
+                @(ViewBag.RepeatCustomers ?? 0) müşteri tekrar sipariş verdi
             </div>
         </div>
 
     </div>
 
 
-    <!-- ALT BÖLÜM -->
     <div class="dashboard-bottom">
 
-        <!-- ARAMA VE DÖNÜŞÜM -->
         <div class="dashboard-panel conversion-panel">
 
             <div class="panel-title-row">
-
                 <div>
-                    <h2>Arama ve Dönüşüm</h2>
-                    <p>Aylık satış görüşmeleri ve dönüşüm sonuçları</p>
+                    <h2>Aylık Satış Performansı</h2>
+                    <p>Son 12 ay net ciro ve sipariş sayısı</p>
                 </div>
-
-                <div class="chart-legend">
-                    <span class="legend-call">Aranan</span>
-                    <span class="legend-interest">İlgilenen</span>
-                    <span class="legend-offer">Teklif</span>
-                    <span class="legend-customer">Müşteri</span>
-                </div>
-
             </div>
 
             <div class="chart-container">
-
-                <canvas id="conversionChart"></canvas>
-
-                <div id="chartEmptyState" class="chart-empty">
-                    <i class="bi bi-bar-chart"></i>
-                    <span>Henüz grafik verisi bulunmuyor.</span>
-                </div>
-
+                <canvas id="salesChart"></canvas>
             </div>
 
         </div>
 
 
-        <!-- SEKTÖR DAĞILIMI -->
         <div class="dashboard-panel sector-panel">
 
             <div class="panel-title-row">
                 <div>
-                    <h2>Sektör Dağılımı</h2>
-                    <p>CRM'deki işletme kategorileri</p>
+                    <h2>Sipariş Durumları</h2>
+                    <p>Geçmiş siparişlerin durum dağılımı</p>
                 </div>
             </div>
 
-
-            <div class="sector-content">
-
-                <div class="sector-chart-wrapper">
-
-                    <canvas id="sectorChart"></canvas>
-
-                    <div class="sector-center">
-                        <strong>
-                            @(ViewBag.TotalBusinesses ?? 0)
-                        </strong>
-
-                        <span>İşletme</span>
-                    </div>
-
-                    <div id="sectorEmptyState" class="sector-empty">
-                        Veri yok
-                    </div>
-
-                </div>
-
-
-                <div id="sectorLegend" class="sector-legend">
-
-                    <div class="empty-sector-message">
-                        Henüz sektör verisi bulunmuyor.
-                    </div>
-
-                </div>
-
+            <div style="
+                position:relative;
+                min-height:310px;
+                padding:10px;">
+                <canvas id="statusChart"></canvas>
             </div>
 
         </div>
@@ -220,18 +212,95 @@
 
 </div>
 
-</div>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
-    window.masterChefDashboardData = {
-        months: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.Months)),
-        called: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.CalledData)),
-        interested: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.InterestedData)),
-        offers: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.OffersData)),
-        customers: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.CustomersData)),
-        sectors: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(ViewBag.Sectors))
-    };
+    const monthLabels =
+        @Html.Raw(
+            System.Text.Json.JsonSerializer.Serialize(
+                ViewBag.MonthLabels));
+
+    const monthRevenue =
+        @Html.Raw(
+            System.Text.Json.JsonSerializer.Serialize(
+                ViewBag.MonthRevenue));
+
+    const monthOrders =
+        @Html.Raw(
+            System.Text.Json.JsonSerializer.Serialize(
+                ViewBag.MonthOrders));
+
+    const statusLabels =
+        @Html.Raw(
+            System.Text.Json.JsonSerializer.Serialize(
+                ViewBag.StatusLabels));
+
+    const statusValues =
+        @Html.Raw(
+            System.Text.Json.JsonSerializer.Serialize(
+                ViewBag.StatusValues));
+
+    new Chart(
+        document.getElementById("salesChart"),
+        {
+            type: "bar",
+            data: {
+                labels: monthLabels,
+                datasets: [
+                    {
+                        label: "Net Ciro (TL)",
+                        data: monthRevenue,
+                        yAxisID: "y"
+                    },
+                    {
+                        label: "Sipariş",
+                        data: monthOrders,
+                        type: "line",
+                        yAxisID: "y1"
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: "index",
+                    intersect: false
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        position: "left"
+                    },
+                    y1: {
+                        beginAtZero: true,
+                        position: "right",
+                        grid: {
+                            drawOnChartArea: false
+                        }
+                    }
+                }
+            }
+        }
+    );
+
+    new Chart(
+        document.getElementById("statusChart"),
+        {
+            type: "doughnut",
+            data: {
+                labels: statusLabels,
+                datasets: [
+                    {
+                        data: statusValues
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        }
+    );
 </script>
 
-<script src="~/js/pages/dashboard.js"></script>

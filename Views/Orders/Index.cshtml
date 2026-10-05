@@ -1,516 +1,481 @@
-@model IEnumerable<MasterChefSalesCRM.Models.Order>
+﻿@model IEnumerable<MasterChefSalesCRM.Models.Order>
 
 @{
     ViewData["Title"] = "Siparişler";
 
-    var orders = Model?.ToList()
+    var orders =
+        Model?.ToList()
         ?? new List<MasterChefSalesCRM.Models.Order>();
 
-    var totalOrders = orders.Count;
+    var tr =
+        System.Globalization.CultureInfo
+            .GetCultureInfo("tr-TR");
 
-    var totalSales = orders.Sum(x => x.TotalAmount);
+    var totalOrders =
+        orders.Count;
 
-    var totalShippingCost = orders
-        .Where(x => x.ShippingCost.HasValue)
-        .Sum(x => x.ShippingCost ?? 0m);
+    var gross =
+        orders.Sum(x => x.TotalAmount);
 
-    var netSalesAfterShipping =
-        totalSales - totalShippingCost;
+    var refunds =
+        orders.Sum(x => x.RefundAmount);
+
+    var net =
+        orders.Sum(x =>
+            x.NetAmount != 0m ||
+            x.RefundAmount != 0m
+                ? x.NetAmount
+                : x.TotalAmount);
+
+    var shippingCost =
+        orders.Sum(x =>
+            x.ShippingCost ?? 0m);
+
+    var netAfterShipping =
+        net - shippingCost;
+
+    var statuses =
+        orders
+            .Select(x => x.Status)
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Distinct()
+            .OrderBy(x => x)
+            .ToList();
 }
 
 <style>
     .orders-page {
-        width: 100%;
-        max-width: 1500px;
-        margin: 0 auto;
-        padding-bottom: 40px;
+        width:100%;
+        padding-bottom:40px;
     }
 
-    .orders-header {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 20px;
-        margin-bottom: 24px;
+    .page-heading {
+        display:flex;
+        justify-content:space-between;
+        align-items:flex-start;
+        gap:18px;
+        margin-bottom:22px;
     }
 
-    .orders-header h1 {
-        margin: 0 0 6px;
-        color: #101828;
-        font-size: 28px;
-        font-weight: 800;
+    .page-heading h1 {
+        margin:0;
+        font-size:28px;
+        font-weight:850;
+        color:#101828;
     }
 
-    .orders-header p {
-        margin: 0;
-        color: #667085;
-        font-size: 14px;
+    .page-heading p {
+        margin:6px 0 0;
+        color:#667085;
+        font-size:14px;
     }
 
-    .new-order-button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        min-height: 44px;
-        padding: 0 18px;
-        border-radius: 9px;
-        background: #172033;
-        color: #fff;
-        text-decoration: none;
-        font-weight: 700;
-        white-space: nowrap;
+    .orders-summary {
+        display:grid;
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:14px;
+        margin-bottom:20px;
     }
 
-    
-    .summary-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px;
-    margin-bottom: 22px;
+    .orders-summary-card {
+        padding:18px;
+        background:#fff;
+        border:1px solid #e5e7eb;
+        border-radius:14px;
     }
 
-    .summary-card {
-        background: #fff;
-        border: 1px solid #eaecf0;
-        border-radius: 14px;
-        padding: 20px;
+    .orders-summary-label {
+        font-size:12px;
+        color:#64748b;
+        font-weight:700;
     }
 
-    .summary-label {
-        margin-bottom: 9px;
-        color: #667085;
-        font-size: 13px;
+    .orders-summary-value {
+        margin-top:7px;
+        font-size:22px;
+        font-weight:850;
+        color:#0f172a;
     }
 
-    .summary-value {
-        color: #101828;
-        font-size: 25px;
-        font-weight: 800;
+    .orders-toolbar {
+        display:flex;
+        gap:12px;
+        margin-bottom:16px;
+        flex-wrap:wrap;
     }
 
-    .orders-card {
-        overflow: hidden;
-        background: #fff;
-        border: 1px solid #eaecf0;
-        border-radius: 14px;
+    .orders-toolbar input,
+    .orders-toolbar select {
+        min-height:42px;
+        padding:10px 12px;
+        border:1px solid #e5e7eb;
+        border-radius:9px;
+        background:#fff;
+        font:inherit;
     }
 
-    .orders-card-title {
-        padding: 18px 20px;
-        border-bottom: 1px solid #eaecf0;
-        color: #101828;
-        font-size: 16px;
-        font-weight: 800;
+    .orders-toolbar input {
+        min-width:300px;
+        flex:1;
+    }
+
+    .orders-table-wrap {
+        overflow:auto;
+        background:#fff;
+        border:1px solid #e5e7eb;
+        border-radius:14px;
     }
 
     .orders-table {
-        width: 100%;
-        border-collapse: collapse;
+        width:100%;
+        border-collapse:collapse;
+        min-width:1150px;
     }
 
     .orders-table th {
-        padding: 13px 16px;
-        background: #f9fafb;
-        color: #667085;
-        font-size: 12px;
-        font-weight: 700;
-        text-align: left;
-        white-space: nowrap;
+        padding:12px 14px;
+        text-align:left;
+        font-size:11px;
+        text-transform:uppercase;
+        letter-spacing:.04em;
+        color:#667085;
+        background:#f8fafc;
+        white-space:nowrap;
     }
 
     .orders-table td {
-        padding: 15px 16px;
-        border-top: 1px solid #eaecf0;
-        color: #344054;
-        font-size: 13px;
-        vertical-align: middle;
+        padding:13px 14px;
+        border-top:1px solid #eef2f7;
+        font-size:13px;
+        color:#334155;
+        white-space:nowrap;
     }
 
     .customer-name {
-        color: #101828;
-        font-weight: 700;
+        font-weight:750;
+        color:#101828 !important;
+    }
+
+    .status-badge,
+    .shipping-badge {
+        display:inline-flex;
+        align-items:center;
+        padding:5px 9px;
+        border-radius:999px;
+        font-size:11px;
+        font-weight:750;
     }
 
     .status-badge {
-        display: inline-flex;
-        align-items: center;
-        padding: 5px 9px;
-        border-radius: 999px;
-        background: #ecfdf3;
-        color: #027a48;
-        font-size: 12px;
-        font-weight: 700;
+        background:#ecfdf5;
+        color:#047857;
     }
 
-    .empty-orders {
-        padding: 55px 20px;
-        text-align: center;
-    }
-
-    .empty-orders i {
-        display: block;
-        margin-bottom: 12px;
-        color: #98a2b3;
-        font-size: 35px;
-    }
-
-    .empty-orders strong {
-        display: block;
-        margin-bottom: 6px;
-        color: #101828;
-        font-size: 16px;
-    }
-
-    .empty-orders span {
-        color: #667085;
-        font-size: 13px;
-    }
-
-    .mobile-order-list {
-        display: none;
-    }
-    @@media (max-width: 1100px) {
-    .summary-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-}
-    @@media (max-width: 700px) {
-
-        .orders-header {
-            flex-direction: column;
-        }
-
-        .new-order-button {
-            width: 100%;
-            box-sizing: border-box;
-        }
-
-        .summary-grid {
-            grid-template-columns: 1fr;
-            gap: 10px;
-        }
-
-        .orders-table {
-            display: none;
-        }
-
-        .mobile-order-list {
-            display: block;
-        }
-
-        .mobile-order-card {
-            padding: 16px;
-            border-top: 1px solid #eaecf0;
-        }
-
-        .mobile-order-card:first-child {
-            border-top: 0;
-        }
-
-        .mobile-order-customer {
-            margin-bottom: 10px;
-            color: #101828;
-            font-weight: 800;
-        }
-
-        .mobile-order-row {
-            display: flex;
-            justify-content: space-between;
-            gap: 15px;
-            padding: 5px 0;
-            color: #667085;
-            font-size: 13px;
-        }
-
-        .mobile-order-row strong {
-            color: #344054;
-            text-align: right;
-        }
-    }
-        .shipping-badge {
-        display: inline-flex;
-        align-items: center;
-        padding: 5px 9px;
-        border-radius: 999px;
-        background: #f2f4f7;
-        color: #475467;
-        font-size: 12px;
-        font-weight: 700;
-        white-space: nowrap;
+    .shipping-badge {
+        background:#f2f4f7;
+        color:#475467;
     }
 
     .details-button {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        min-height: 34px;
-        padding: 0 11px;
-        border: 1px solid #d0d5dd;
-        border-radius: 8px;
-        background: #fff;
-        color: #344054;
-        text-decoration: none;
-        font-size: 12px;
-        font-weight: 700;
-        white-space: nowrap;
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        gap:6px;
+        min-height:34px;
+        padding:7px 11px;
+        border:1px solid #d0d5dd;
+        border-radius:8px;
+        color:#344054;
+        text-decoration:none;
+        font-size:12px;
+        font-weight:750;
+        background:#fff;
     }
 
-    .details-button:hover {
-        background: #f9fafb;
-        color: #101828;
+    .empty-orders {
+        padding:55px 20px;
+        text-align:center;
+        color:#667085;
     }
 
-    .mobile-detail-button {
-        display: flex;
-        width: 100%;
-        box-sizing: border-box;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        min-height: 40px;
-        margin-top: 12px;
-        border: 1px solid #d0d5dd;
-        border-radius: 8px;
-        background: #fff;
-        color: #344054;
-        text-decoration: none;
-        font-size: 13px;
-        font-weight: 700;
+    @@media(max-width:900px) {
+        .orders-summary {
+            grid-template-columns:repeat(2,minmax(0,1fr));
+        }
+
+        .page-heading {
+            flex-direction:column;
+        }
+    }
+
+    @@media(max-width:560px) {
+        .orders-summary {
+            grid-template-columns:1fr;
+        }
+
+        .orders-toolbar input {
+            min-width:100%;
+        }
     }
 </style>
 
 <div class="orders-page">
 
-    <div class="orders-header">
-
+    <div class="page-heading">
         <div>
             <h1>Siparişler</h1>
-            <p>Müşteri siparişlerini ve satış hareketlerini yönetin.</p>
+            <p>IdeaSoft ve CRM satış geçmişinin tamamı</p>
         </div>
 
         <a asp-controller="Orders"
            asp-action="Create"
-           class="new-order-button">
+           class="primary-button"
+           style="text-decoration:none;">
             <i class="bi bi-plus-lg"></i>
             Yeni Sipariş
         </a>
+    </div>
+
+
+    <div class="orders-summary">
+
+        <div class="orders-summary-card">
+            <div class="orders-summary-label">Toplam Sipariş</div>
+            <div class="orders-summary-value">
+                @totalOrders
+            </div>
+        </div>
+
+        <div class="orders-summary-card">
+            <div class="orders-summary-label">Brüt Ciro</div>
+            <div class="orders-summary-value">
+                @gross.ToString("N2", tr) TL
+            </div>
+        </div>
+
+        <div class="orders-summary-card">
+            <div class="orders-summary-label">İade</div>
+            <div class="orders-summary-value">
+                @refunds.ToString("N2", tr) TL
+            </div>
+        </div>
+
+        <div class="orders-summary-card">
+            <div class="orders-summary-label">Net Ciro</div>
+            <div class="orders-summary-value">
+                @net.ToString("N2", tr) TL
+            </div>
+        </div>
+
+        <div class="orders-summary-card">
+            <div class="orders-summary-label">Kargo Gideri</div>
+            <div class="orders-summary-value">
+                @shippingCost.ToString("N2", tr) TL
+            </div>
+        </div>
+
+        <div class="orders-summary-card">
+            <div class="orders-summary-label">Kargo Sonrası Net</div>
+            <div class="orders-summary-value">
+                @netAfterShipping.ToString("N2", tr) TL
+            </div>
+        </div>
 
     </div>
 
-    <div class="summary-grid">
 
-    <div class="summary-card">
-        <div class="summary-label">
-            Toplam Sipariş
-        </div>
+    <div class="orders-toolbar">
 
-        <div class="summary-value">
-            @totalOrders
-        </div>
+        <input id="orderSearch"
+               type="search"
+               placeholder="Sipariş no, müşteri, ödeme veya kargo ara..." />
+
+        <select id="orderStatus">
+            <option value="">Tüm Durumlar</option>
+
+            @foreach (var status in statuses)
+            {
+                <option value="@status">
+                    @status
+                </option>
+            }
+        </select>
+
     </div>
 
-    <div class="summary-card">
-        <div class="summary-label">
-            Toplam Satış
-        </div>
 
-        <div class="summary-value">
-            @totalSales.ToString("N2") TL
-        </div>
-    </div>
-
-    <div class="summary-card">
-        <div class="summary-label">
-            Toplam Kargo Gideri
-        </div>
-
-        <div class="summary-value">
-            @totalShippingCost.ToString("N2") TL
-        </div>
-    </div>
-
-    <div class="summary-card">
-        <div class="summary-label">
-            Kargo Sonrası Net Satış
-        </div>
-
-        <div class="summary-value">
-            @netSalesAfterShipping.ToString("N2") TL
-        </div>
-    </div>
-
-</div>
-
-<div class="orders-card">
-
-    <div class="orders-card-title">
-        Sipariş Listesi
-    </div>
+    <div class="orders-table-wrap">
 
         @if (!orders.Any())
         {
             <div class="empty-orders">
-                <i class="bi bi-cart-check"></i>
-
-                <strong>Henüz sipariş bulunmuyor</strong>
-
-                <span>
-                    İlk sipariş kaydedildiğinde burada görüntülenecek.
-                </span>
+                Henüz sipariş bulunmuyor.
             </div>
         }
         else
         {
-            <table class="orders-table">
+            <table class="orders-table"
+                   id="ordersTable">
 
                 <thead>
-                   <tr>
-                    <th>Sipariş No</th>
-                    <th>Müşteri</th>
-                    <th>Tarih</th>
-                    <th>Ödeme</th>
-                    <th>Durum</th>
-                    <th>Kargo</th>
-                    <th>Toplam</th>
-                    <th>İşlem</th>
-                   </tr>
+                    <tr>
+                        <th>Sipariş No</th>
+                        <th>Müşteri</th>
+                        <th>Tarih</th>
+                        <th>Ödeme</th>
+                        <th>Durum</th>
+                        <th>Kargo</th>
+                        <th>Brüt</th>
+                        <th>İade</th>
+                        <th>Net</th>
+                        <th>İşlem</th>
+                    </tr>
                 </thead>
 
                 <tbody>
 
-            @foreach (var order in orders)
-            {
-                <tr>
-                    <td>
-                        @(string.IsNullOrWhiteSpace(order.OrderNumber)
-                            ? "-"
-                            : order.OrderNumber)
-                    </td>
-
-                    <td class="customer-name">
-                        @(order.Customer?.BusinessName ?? "-")
-                    </td>
-
-                    <td>
-                        @order.OrderDate.ToString("dd.MM.yyyy HH:mm")
-                    </td>
-
-                    <td>
-                        @(string.IsNullOrWhiteSpace(order.PaymentTerm)
-                            ? "-"
-                            : order.PaymentTerm)
-                    </td>
-
-                    <td>
-                        <span class="status-badge">
-                            @order.Status
-                        </span>
-                    </td>
-
-                    <td>
-                   @if (string.IsNullOrWhiteSpace(order.ShippingCompany))
-                {
-                    <span class="shipping-badge">
-                        Kargo Girilmedi
-                    </span>
-                }
-                else
-                {
-                <span class="shipping-badge">
-                    @order.ShippingCompany
-
-                    @if (!string.IsNullOrWhiteSpace(order.ShippingStatus))
+                    @foreach (var order in orders)
                     {
-                        <text> · @order.ShippingStatus</text>
-                    }
-                </span>
-                }
+                        var orderNo =
+                            string.IsNullOrWhiteSpace(order.ReferenceNo)
+                                ? $"#{order.IdeaSoftOrderId ?? order.Id}"
+                                : order.ReferenceNo;
 
-                <td>
-                    <strong>
-                        @order.TotalAmount.ToString("N2") TL
-                    </strong>
-                </td>
+                        var payment =
+                            !string.IsNullOrWhiteSpace(order.PaymentType)
+                                ? order.PaymentType
+                                : !string.IsNullOrWhiteSpace(order.PaymentTerm)
+                                    ? order.PaymentTerm
+                                    : "-";
 
-                <td>
-                    <a asp-controller="Orders"
-                    asp-action="Details"
-                    asp-route-id="@order.Id"
-                    class="details-button">
-                        <i class="bi bi-eye"></i>
-                        Detay
-                    </a>
-                </td>
-                                        </tr>
+                        var orderNet =
+                            order.NetAmount != 0m ||
+                            order.RefundAmount != 0m
+                                ? order.NetAmount
+                                : order.TotalAmount;
+
+                        var shipping =
+                            !string.IsNullOrWhiteSpace(order.ShippingStatus)
+                                ? order.ShippingStatus
+                                : !string.IsNullOrWhiteSpace(order.ShippingCompany)
+                                    ? order.ShippingCompany
+                                    : !string.IsNullOrWhiteSpace(order.CargoProvider)
+                                        ? order.CargoProvider
+                                        : "Kargo Girilmedi";
+
+                        <tr data-status="@order.Status">
+
+                            <td>
+                                <strong>@orderNo</strong>
+                            </td>
+
+                            <td class="customer-name">
+                                @(order.Customer?.BusinessName ?? "-")
+                            </td>
+
+                            <td>
+                                @order.OrderDate.ToString("dd.MM.yyyy HH:mm")
+                            </td>
+
+                            <td>
+                                @payment
+                            </td>
+
+                            <td>
+                                <span class="status-badge">
+                                    @order.Status
+                                </span>
+                            </td>
+
+                            <td>
+                                <span class="shipping-badge">
+                                    @shipping
+                                </span>
+                            </td>
+
+                            <td>
+                                @order.TotalAmount.ToString("N2", tr) TL
+                            </td>
+
+                            <td>
+                                @order.RefundAmount.ToString("N2", tr) TL
+                            </td>
+
+                            <td>
+                                <strong>
+                                    @orderNet.ToString("N2", tr) TL
+                                </strong>
+                            </td>
+
+                            <td>
+                                <a asp-controller="Orders"
+                                   asp-action="Details"
+                                   asp-route-id="@order.Id"
+                                   class="details-button">
+                                    <i class="bi bi-eye"></i>
+                                    Detay
+                                </a>
+                            </td>
+
+                        </tr>
                     }
 
                 </tbody>
 
             </table>
-
-            <div class="mobile-order-list">
-
-                @foreach (var order in orders)
-                {
-                    <div class="mobile-order-card">
-
-                        <div class="mobile-order-customer">
-                            @(order.Customer?.BusinessName ?? "-")
-                        </div>
-
-                        <div class="mobile-order-row">
-                            <span>Sipariş No</span>
-                            <strong>
-                                @(string.IsNullOrWhiteSpace(order.OrderNumber)
-                                    ? "-"
-                                    : order.OrderNumber)
-                            </strong>
-                        </div>
-
-                        <div class="mobile-order-row">
-                            <span>Tarih</span>
-                            <strong>
-                                @order.OrderDate.ToString("dd.MM.yyyy HH:mm")
-                            </strong>
-                        </div>
-
-                        <div class="mobile-order-row">
-                            <span>Durum</span>
-                            <strong>@order.Status</strong>
-                        </div>
-
-                        <div class="mobile-order-row">
-                        <span>Toplam</span>
-                        <strong>
-                            @order.TotalAmount.ToString("N2") TL
-                        </strong>
-                         </div>
-
-                        <div class="mobile-order-row">
-                        <span>Kargo</span>
-                        <strong>
-                            @(string.IsNullOrWhiteSpace(order.ShippingStatus)
-                                ? "Kargo Girilmedi"
-                                : order.ShippingStatus)
-                        </strong>
-                        </div>
-
-                        <a asp-controller="Orders"
-                        asp-action="Details"
-                        asp-route-id="@order.Id"
-                        class="mobile-detail-button">
-                        <i class="bi bi-eye"></i>
-                        Sipariş Detayını Aç
-                     </a>
-
-                    </div>
-                }
-
-            </div>
         }
 
     </div>
 
 </div>
+
+<script>
+    const search =
+        document.getElementById("orderSearch");
+
+    const status =
+        document.getElementById("orderStatus");
+
+    function filterOrders() {
+
+        const q =
+            (search?.value || "")
+                .toLocaleLowerCase("tr-TR")
+                .trim();
+
+        const selectedStatus =
+            status?.value || "";
+
+        document
+            .querySelectorAll("#ordersTable tbody tr")
+            .forEach(row => {
+
+                const text =
+                    row.innerText
+                        .toLocaleLowerCase("tr-TR");
+
+                const rowStatus =
+                    row.dataset.status || "";
+
+                const searchMatch =
+                    !q || text.includes(q);
+
+                const statusMatch =
+                    !selectedStatus ||
+                    rowStatus === selectedStatus;
+
+                row.style.display =
+                    searchMatch && statusMatch
+                        ? ""
+                        : "none";
+            });
+    }
+
+    search?.addEventListener(
+        "input",
+        filterOrders);
+
+    status?.addEventListener(
+        "change",
+        filterOrders);
+</script>

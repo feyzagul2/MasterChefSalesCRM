@@ -14,271 +14,499 @@ namespace MasterChefSalesCRM.Controllers
             _context = context;
         }
 
+        // --------------------------------------------------
+        // POTANSİYEL MÜŞTERİ LİSTESİ
+        // --------------------------------------------------
 
-       public async Task<IActionResult> Index()
-{
-    List<Prospect> prospects = await _context.Prospects
-        .AsNoTracking()
-        .Where(p => p.Status != "Müşteri Oldu")
-        .OrderByDescending(p => p.CreatedAt)
-        .ToListAsync();
-
-    return View(prospects);
-}
-
-// POTANSİYEL MÜŞTERİ DETAYI
-[HttpGet]
-public async Task<IActionResult> Details(int id)
-{
-    Prospect? prospect = await _context.Prospects
-        .AsNoTracking()
-        .FirstOrDefaultAsync(p => p.Id == id);
-
-    if (prospect == null)
-    {
-        return NotFound();
-    }
-
-    List<ProspectInteraction> interactions =
-        await _context.ProspectInteractions
-            .AsNoTracking()
-            .Where(i => i.ProspectId == id)
-            .OrderByDescending(i => i.InteractionDate)
-            .ToListAsync();
-
-    ViewBag.Interactions = interactions;
-
-    return View(prospect);
-}
-
-
-        // POTANSİYEL MÜŞTERİ DÜZENLEME FORMU
-        [HttpGet]
-        public async Task<IActionResult> Edit(int id)
+        public async Task<IActionResult> Index()
         {
-            Prospect? prospect = await _context.Prospects
+            var prospects = await _context.Prospects
+                .AsNoTracking()
+                .Where(p => p.Status != "Müşteri Oldu")
+                .OrderByDescending(p => p.CreatedAt)
+                .ToListAsync();
+
+            var prospectIds = prospects
+                .Select(x => x.Id)
+                .ToList();
+
+            var interactions = await _context.ProspectInteractions
+                .AsNoTracking()
+                .Where(x => prospectIds.Contains(x.ProspectId))
+                .OrderByDescending(x => x.InteractionDate)
+                .ToListAsync();
+
+            var latestInteractionByProspect =
+                interactions
+                    .GroupBy(x => x.ProspectId)
+                    .ToDictionary(
+                        x => x.Key,
+                        x => x.First());
+
+            var nextFollowUpByProspect =
+                interactions
+                    .Where(x => x.NextFollowUpDate.HasValue)
+                    .GroupBy(x => x.ProspectId)
+                    .ToDictionary(
+                        x => x.Key,
+                        x => x
+                            .OrderByDescending(i => i.InteractionDate)
+                            .Select(i => i.NextFollowUpDate)
+                            .FirstOrDefault());
+
+            var today = DateTime.Today;
+            var tomorrow = today.AddDays(1);
+
+            var todayFollowUps =
+                nextFollowUpByProspect.Count(x =>
+                    x.Value.HasValue &&
+                    x.Value.Value >= today &&
+                    x.Value.Value < tomorrow);
+
+            var overdueFollowUps =
+                nextFollowUpByProspect.Count(x =>
+                    x.Value.HasValue &&
+                    x.Value.Value < today);
+
+            var interested =
+                prospects.Count(x =>
+                    x.Status == "İlgileniyor");
+
+            var offers =
+                prospects.Count(x =>
+                    x.Status == "Teklif Gönderildi");
+
+            var newProspects =
+                prospects.Count(x =>
+                    x.Status == "Yeni" ||
+                    x.Status == "Aranacak");
+
+            var monthStart =
+                new DateTime(
+                    DateTime.Now.Year,
+                    DateTime.Now.Month,
+                    1);
+
+            var convertedThisMonth =
+                await _context.Customers
+                    .AsNoTracking()
+                    .CountAsync(x =>
+                        x.ProspectId.HasValue &&
+                        x.ConvertedAt >= monthStart);
+
+            ViewBag.LatestInteractionByProspect =
+                latestInteractionByProspect;
+
+            ViewBag.NextFollowUpByProspect =
+                nextFollowUpByProspect;
+
+            ViewBag.TotalProspects =
+                prospects.Count;
+
+            ViewBag.NewProspects =
+                newProspects;
+
+            ViewBag.TodayFollowUps =
+                todayFollowUps;
+
+            ViewBag.OverdueFollowUps =
+                overdueFollowUps;
+
+            ViewBag.Interested =
+                interested;
+
+            ViewBag.Offers =
+                offers;
+
+            ViewBag.ConvertedThisMonth =
+                convertedThisMonth;
+
+            return View(prospects);
+        }
+
+
+        // --------------------------------------------------
+        // DETAY
+        // --------------------------------------------------
+
+        [HttpGet]
+        public async Task<IActionResult> Details(int id)
+        {
+            var prospect = await _context.Prospects
                 .AsNoTracking()
                 .FirstOrDefaultAsync(p => p.Id == id);
 
             if (prospect == null)
-            {
                 return NotFound();
-            }
+
+            var interactions =
+                await _context.ProspectInteractions
+                    .AsNoTracking()
+                    .Where(i => i.ProspectId == id)
+                    .OrderByDescending(i => i.InteractionDate)
+                    .ToListAsync();
+
+            ViewBag.Interactions =
+                interactions;
+
+            ViewBag.NextFollowUpDate =
+                interactions
+                    .Where(x => x.NextFollowUpDate.HasValue)
+                    .OrderByDescending(x => x.InteractionDate)
+                    .Select(x => x.NextFollowUpDate)
+                    .FirstOrDefault();
 
             return View(prospect);
         }
 
 
-        // POTANSİYEL MÜŞTERİ DEĞİŞİKLİKLERİNİ KAYDET
+        // --------------------------------------------------
+        // DÜZENLE
+        // --------------------------------------------------
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var prospect =
+                await _context.Prospects
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(p => p.Id == id);
+
+            if (prospect == null)
+                return NotFound();
+
+            return View(prospect);
+        }
+
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Prospect prospect)
+        public async Task<IActionResult> Edit(
+            int id,
+            Prospect prospect)
         {
             if (id != prospect.Id)
-            {
                 return NotFound();
-            }
 
             if (!ModelState.IsValid)
-            {
                 return View(prospect);
-            }
 
-            Prospect? existingProspect = await _context.Prospects
-                .FirstOrDefaultAsync(p => p.Id == id);
+            var existingProspect =
+                await _context.Prospects
+                    .FirstOrDefaultAsync(p => p.Id == id);
 
             if (existingProspect == null)
-            {
                 return NotFound();
-            }
 
-            existingProspect.BusinessName = prospect.BusinessName;
-            existingProspect.Category = prospect.Category;
-            existingProspect.City = prospect.City;
-            existingProspect.District = prospect.District;
-            existingProspect.Phone = prospect.Phone;
-            existingProspect.WhatsApp = prospect.WhatsApp;
-            existingProspect.Status = prospect.Status;
-            existingProspect.ResponsiblePerson = prospect.ResponsiblePerson;
-            existingProspect.Address = prospect.Address;
-            existingProspect.Notes = prospect.Notes;
+            existingProspect.BusinessName =
+                prospect.BusinessName;
 
-            existingProspect.UpdatedAt = DateTime.Now;
+            existingProspect.Category =
+                prospect.Category;
+
+            existingProspect.City =
+                prospect.City;
+
+            existingProspect.District =
+                prospect.District;
+
+            existingProspect.Phone =
+                prospect.Phone;
+
+            existingProspect.WhatsApp =
+                prospect.WhatsApp;
+
+            existingProspect.Status =
+                prospect.Status;
+
+            existingProspect.ResponsiblePerson =
+                prospect.ResponsiblePerson;
+
+            existingProspect.Address =
+                prospect.Address;
+
+            existingProspect.Notes =
+                prospect.Notes;
+
+            existingProspect.UpdatedAt =
+                DateTime.Now;
 
             await _context.SaveChangesAsync();
 
             return RedirectToAction(
                 nameof(Details),
-                new { id = existingProspect.Id }
-            );
+                new { id = existingProspect.Id });
         }
-        // POTANSİYEL MÜŞTERİYE GÖRÜŞME EKLEME FORMU
-[HttpGet]
-public async Task<IActionResult> AddInteraction(int id)
-{
-    Prospect? prospect = await _context.Prospects
-        .AsNoTracking()
-        .FirstOrDefaultAsync(p => p.Id == id);
 
-    if (prospect == null)
-    {
-        return NotFound();
-    }
 
-    ViewBag.Prospect = prospect;
+        // --------------------------------------------------
+        // GÖRÜŞME EKLE
+        // --------------------------------------------------
 
-    ProspectInteraction interaction = new ProspectInteraction
-    {
-        ProspectId = prospect.Id,
-        InteractionDate = DateTime.Now
-    };
+        [HttpGet]
+        public async Task<IActionResult> AddInteraction(int id)
+        {
+            var prospect =
+                await _context.Prospects
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(p => p.Id == id);
 
-    return View(interaction);
-}// POTANSİYEL MÜŞTERİ GÖRÜŞMESİNİ KAYDET
-[HttpPost]
-[ValidateAntiForgeryToken]
-public async Task<IActionResult> AddInteraction(ProspectInteraction interaction)
-{
-    Prospect? prospect = await _context.Prospects
-        .FirstOrDefaultAsync(p => p.Id == interaction.ProspectId);
+            if (prospect == null)
+                return NotFound();
 
-    if (prospect == null)
-    {
-        return NotFound();
-    }
+            ViewBag.Prospect =
+                prospect;
 
-    if (!ModelState.IsValid)
-    {
-        ViewBag.Prospect = prospect;
-        return View(interaction);
-    }
+            return View(
+                new ProspectInteraction
+                {
+                    ProspectId =
+                        prospect.Id,
 
-    // Yeni görüşmenin ID'sini SQLite otomatik oluştursun
-    interaction.Id = 0;
+                    InteractionDate =
+                        DateTime.Now
+                });
+        }
 
-    interaction.CreatedAt = DateTime.Now;
 
-    _context.ProspectInteractions.Add(interaction);
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddInteraction(
+            ProspectInteraction interaction)
+        {
+            var prospect =
+                await _context.Prospects
+                    .FirstOrDefaultAsync(
+                        p => p.Id == interaction.ProspectId);
 
-    // Sadece daha yeni bir görüşmeyse Son Görüşme tarihini güncelle
-    if (!prospect.LastContactDate.HasValue ||
-        interaction.InteractionDate > prospect.LastContactDate.Value)
-    {
-        prospect.LastContactDate = interaction.InteractionDate;
-    }
+            if (prospect == null)
+                return NotFound();
 
-    prospect.UpdatedAt = DateTime.Now;
+            if (!ModelState.IsValid)
+            {
+                ViewBag.Prospect =
+                    prospect;
 
-    await _context.SaveChangesAsync();
+                return View(interaction);
+            }
 
-    return RedirectToAction(
-        nameof(Details),
-        new { id = prospect.Id }
-    );
-}
-// GÖRÜŞME KAYDINI SİL
-[HttpPost]
-[ValidateAntiForgeryToken]
-public async Task<IActionResult> DeleteInteraction(int id)
-{
-    ProspectInteraction? interaction = await _context.ProspectInteractions
-        .FirstOrDefaultAsync(i => i.Id == id);
+            interaction.Id = 0;
+            interaction.CreatedAt = DateTime.Now;
 
-    if (interaction == null)
-    {
-        return NotFound();
-    }
+            _context.ProspectInteractions.Add(interaction);
 
-    int prospectId = interaction.ProspectId;
+            if (!prospect.LastContactDate.HasValue ||
+                interaction.InteractionDate >
+                prospect.LastContactDate.Value)
+            {
+                prospect.LastContactDate =
+                    interaction.InteractionDate;
+            }
 
-    _context.ProspectInteractions.Remove(interaction);
+            // Görüşme sonucuna göre satış aşamasını
+            // mümkün olduğunca otomatik ilerlet.
+            var result =
+                interaction.Result?.Trim();
 
-    await _context.SaveChangesAsync();
+            if (!string.IsNullOrWhiteSpace(result))
+            {
+                if (result.Contains(
+                    "teklif",
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    prospect.Status =
+                        "Teklif Gönderildi";
+                }
+                else if (
+                    result.Contains(
+                        "ilgilen",
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    prospect.Status =
+                        "İlgileniyor";
+                }
+                else if (
+                    result.Contains(
+                        "olumsuz",
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    prospect.Status =
+                        "Olumsuz";
+                }
+                else if (
+                    prospect.Status == "Yeni" ||
+                    prospect.Status == "Aranacak")
+                {
+                    prospect.Status =
+                        "Arandı";
+                }
+            }
 
-    // Kalan görüşmeler içindeki en son görüşme tarihini bul
-    DateTime? latestInteractionDate = await _context.ProspectInteractions
-        .Where(i => i.ProspectId == prospectId)
-        .MaxAsync(i => (DateTime?)i.InteractionDate);
+            prospect.UpdatedAt =
+                DateTime.Now;
 
-    // Potansiyel müşterinin Son Görüşme bilgisini güncelle
-    Prospect? prospect = await _context.Prospects
-        .FirstOrDefaultAsync(p => p.Id == prospectId);
+            await _context.SaveChangesAsync();
 
-    if (prospect != null)
-    {
-        prospect.LastContactDate = latestInteractionDate;
-        prospect.UpdatedAt = DateTime.Now;
+            return RedirectToAction(
+                nameof(Details),
+                new { id = prospect.Id });
+        }
 
-        await _context.SaveChangesAsync();
-    }
 
-    return RedirectToAction(
-        nameof(Details),
-        new { id = prospectId }
-    );
-}// POTANSİYEL MÜŞTERİYİ MÜŞTERİYE DÖNÜŞTÜR
-[HttpPost]
-[ValidateAntiForgeryToken]
-public async Task<IActionResult> ConvertToCustomer(int id)
-{
-    Prospect? prospect = await _context.Prospects
-        .FirstOrDefaultAsync(p => p.Id == id);
+        // --------------------------------------------------
+        // GÖRÜŞME SİL
+        // --------------------------------------------------
 
-    if (prospect == null)
-    {
-        return NotFound();
-    }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteInteraction(int id)
+        {
+            var interaction =
+                await _context.ProspectInteractions
+                    .FirstOrDefaultAsync(i => i.Id == id);
 
-    // Aynı potansiyel müşteri daha önce müşteriye dönüştürüldü mü?
-    bool alreadyConverted = await _context.Customers
-        .AnyAsync(c => c.ProspectId == prospect.Id);
+            if (interaction == null)
+                return NotFound();
 
-    if (alreadyConverted)
-    {
-        return RedirectToAction(
-            nameof(Details),
-            new { id = prospect.Id }
-        );
-    }
+            var prospectId =
+                interaction.ProspectId;
 
-    Customer customer = new Customer
-    {
-        ProspectId = prospect.Id,
+            _context.ProspectInteractions.Remove(
+                interaction);
 
-        BusinessName = prospect.BusinessName,
-        Category = prospect.Category,
-        City = prospect.City,
-        District = prospect.District,
-        Phone = prospect.Phone,
-        WhatsApp = prospect.WhatsApp,
-        ResponsiblePerson = prospect.ResponsiblePerson,
-        Address = prospect.Address,
-        Notes = prospect.Notes,
+            await _context.SaveChangesAsync();
 
-        Status = "Aktif",
+            var latestInteractionDate =
+                await _context.ProspectInteractions
+                    .Where(i =>
+                        i.ProspectId == prospectId)
+                    .MaxAsync(i =>
+                        (DateTime?)i.InteractionDate);
 
-        ProspectCreatedAt = prospect.CreatedAt,
-        ConvertedAt = DateTime.Now,
-        LastContactDate = prospect.LastContactDate,
-        UpdatedAt = DateTime.Now
-    };
+            var prospect =
+                await _context.Prospects
+                    .FirstOrDefaultAsync(
+                        p => p.Id == prospectId);
 
-    _context.Customers.Add(customer);
+            if (prospect != null)
+            {
+                prospect.LastContactDate =
+                    latestInteractionDate;
 
-    // Potansiyel müşteri kaydını silmiyoruz.
-    // Böylece görüşme geçmişi ve ilk satış süreci korunuyor.
-    prospect.Status = "Müşteri Oldu";
-    prospect.UpdatedAt = DateTime.Now;
+                prospect.UpdatedAt =
+                    DateTime.Now;
 
-    await _context.SaveChangesAsync();
+                await _context.SaveChangesAsync();
+            }
 
-    return RedirectToAction(
-        nameof(Details),
-        new { id = prospect.Id }
-    );
-}
+            return RedirectToAction(
+                nameof(Details),
+                new { id = prospectId });
+        }
 
-        // YENİ POTANSİYEL MÜŞTERİ FORMU
+
+        // --------------------------------------------------
+        // MÜŞTERİYE DÖNÜŞTÜR
+        // --------------------------------------------------
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ConvertToCustomer(int id)
+        {
+            var prospect =
+                await _context.Prospects
+                    .FirstOrDefaultAsync(
+                        p => p.Id == id);
+
+            if (prospect == null)
+                return NotFound();
+
+            var existingCustomer =
+                await _context.Customers
+                    .FirstOrDefaultAsync(c =>
+                        c.ProspectId == prospect.Id);
+
+            if (existingCustomer != null)
+            {
+                return RedirectToAction(
+                    "Details",
+                    "Customers",
+                    new { id = existingCustomer.Id });
+            }
+
+            var customer =
+                new Customer
+                {
+                    ProspectId =
+                        prospect.Id,
+
+                    BusinessName =
+                        prospect.BusinessName,
+
+                    Category =
+                        prospect.Category,
+
+                    City =
+                        prospect.City,
+
+                    District =
+                        prospect.District,
+
+                    Phone =
+                        prospect.Phone,
+
+                    WhatsApp =
+                        prospect.WhatsApp,
+
+                    ResponsiblePerson =
+                        prospect.ResponsiblePerson,
+
+                    Address =
+                        prospect.Address,
+
+                    Notes =
+                        prospect.Notes,
+
+                    Status =
+                        "Aktif",
+
+                    ProspectCreatedAt =
+                        prospect.CreatedAt,
+
+                    ConvertedAt =
+                        DateTime.Now,
+
+                    LastContactDate =
+                        prospect.LastContactDate,
+
+                    UpdatedAt =
+                        DateTime.Now,
+
+                    Source =
+                        "CRM"
+                };
+
+            _context.Customers.Add(customer);
+
+            prospect.Status =
+                "Müşteri Oldu";
+
+            prospect.UpdatedAt =
+                DateTime.Now;
+
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(
+                "Details",
+                "Customers",
+                new { id = customer.Id });
+        }
+
+
+        // --------------------------------------------------
+        // YENİ POTANSİYEL MÜŞTERİ
+        // --------------------------------------------------
+
         [HttpGet]
         public IActionResult Create()
         {
@@ -286,25 +514,28 @@ public async Task<IActionResult> ConvertToCustomer(int id)
         }
 
 
-        // YENİ POTANSİYEL MÜŞTERİYİ KAYDET
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Prospect prospect)
+        public async Task<IActionResult> Create(
+            Prospect prospect)
         {
             if (!ModelState.IsValid)
-            {
                 return View(prospect);
-            }
 
-            prospect.CreatedAt = DateTime.Now;
-            prospect.UpdatedAt = null;
+            prospect.CreatedAt =
+                DateTime.Now;
+
+            prospect.UpdatedAt =
+                null;
 
             if (string.IsNullOrWhiteSpace(prospect.Status))
             {
-                prospect.Status = "Yeni";
+                prospect.Status =
+                    "Yeni";
             }
 
             _context.Prospects.Add(prospect);
+
             await _context.SaveChangesAsync();
 
             return RedirectToAction(nameof(Index));

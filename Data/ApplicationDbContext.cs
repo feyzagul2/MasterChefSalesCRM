@@ -1,4 +1,4 @@
-using MasterChefSalesCRM.Models;
+﻿using MasterChefSalesCRM.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace MasterChefSalesCRM.Data
@@ -11,6 +11,7 @@ namespace MasterChefSalesCRM.Data
         }
 
         public DbSet<Prospect> Prospects { get; set; }
+        public DbSet<Business> Businesses { get; set; }
         public DbSet<ProspectInteraction> ProspectInteractions { get; set; }
         public DbSet<Customer> Customers { get; set; }
         public DbSet<Product> Products { get; set; }

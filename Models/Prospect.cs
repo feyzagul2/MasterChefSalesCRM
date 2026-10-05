@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace MasterChefSalesCRM.Models
 {
@@ -24,6 +24,15 @@ namespace MasterChefSalesCRM.Models
 
         [MaxLength(30)]
         public string? WhatsApp { get; set; }
+
+        [MaxLength(200)]
+        public string? Email { get; set; }
+
+        [MaxLength(500)]
+        public string? Website { get; set; }
+
+        [MaxLength(100)]
+        public string Source { get; set; } = "CRM";
 
         [MaxLength(50)]
         public string Status { get; set; } = "Yeni";

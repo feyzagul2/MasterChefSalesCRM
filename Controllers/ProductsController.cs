@@ -1,4 +1,4 @@
-using MasterChefSalesCRM.Data;
+﻿using MasterChefSalesCRM.Data;
 using MasterChefSalesCRM.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -18,25 +18,26 @@ namespace MasterChefSalesCRM.Controllers
             _environment = environment;
         }
 
-        // ÜRÜN LİSTESİ
+        // ÃœRÃœN LÄ°STESÄ°
         public async Task<IActionResult> Index()
         {
             List<Product> products = await _context.Products
                 .AsNoTracking()
+                .Where(p => p.Source != "WooCommerceArchived")
                 .OrderBy(p => p.Name)
                 .ToListAsync();
 
             return View(products);
         }
 
-        // YENİ ÜRÜN SAYFASI
+        // YENÄ° ÃœRÃœN SAYFASI
         [HttpGet]
         public IActionResult Create()
         {
             return View(new Product());
         }
 
-        // YENİ ÜRÜN KAYDET
+        // YENÄ° ÃœRÃœN KAYDET
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
@@ -48,7 +49,7 @@ namespace MasterChefSalesCRM.Controllers
                 return View(product);
             }
 
-            // FOTOĞRAF VARSA KAYDET
+            // FOTOÄRAF VARSA KAYDET
             if (ProductImage != null && ProductImage.Length > 0)
             {
                 string[] allowedExtensions =
@@ -66,7 +67,7 @@ namespace MasterChefSalesCRM.Controllers
                 {
                     ModelState.AddModelError(
                         "",
-                        "Sadece JPG, JPEG, PNG veya WEBP fotoğraf yükleyebilirsiniz."
+                        "Sadece JPG, JPEG, PNG veya WEBP fotoÄŸraf yÃ¼kleyebilirsiniz."
                     );
 
                     return View(product);
@@ -77,7 +78,7 @@ namespace MasterChefSalesCRM.Controllers
                 {
                     ModelState.AddModelError(
                         "",
-                        "Ürün fotoğrafı en fazla 5 MB olabilir."
+                        "ÃœrÃ¼n fotoÄŸrafÄ± en fazla 5 MB olabilir."
                     );
 
                     return View(product);
@@ -120,7 +121,7 @@ namespace MasterChefSalesCRM.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // ÜRÜN DÜZENLEME SAYFASI
+        // ÃœRÃœN DÃœZENLEME SAYFASI
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
@@ -136,7 +137,7 @@ namespace MasterChefSalesCRM.Controllers
             return View(product);
         }
 
-        // ÜRÜN DEĞİŞİKLİKLERİNİ KAYDET
+        // ÃœRÃœN DEÄÄ°ÅÄ°KLÄ°KLERÄ°NÄ° KAYDET
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(Product product)
@@ -172,3 +173,4 @@ namespace MasterChefSalesCRM.Controllers
         }
     }
 }
+
