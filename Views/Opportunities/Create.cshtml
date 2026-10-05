@@ -302,48 +302,27 @@
                                       placeholder="Müşteri talebi, ürünler, fiyat beklentisi veya görüşme notları..."></textarea>
 
                         </div>
+                        <div class="create-form-actions">
+
+                        <a asp-controller="Opportunities"
+                        asp-action="Index"
+                        class="create-cancel-button">
+                            Vazgeç
+                        </a>
+
+                        <button type="submit"
+                                class="primary-button create-save-button">
+                            <i class="bi bi-plus-lg"></i>
+                            Fırsatı Oluştur
+                        </button>
+
+                    </div>
 
                     </div>
 
                 </div>
 
-                <aside>
-
-                    <div class="panel create-summary">
-
-                        <h2>Yeni Fırsat</h2>
-
-                        <p>
-                            Kaydettiğinizde işletme seçilen satış aşamasında
-                            Pipeline ekranına eklenecek.
-                        </p>
-
-                        <div class="create-summary-note">
-                            <i class="bi bi-info-circle"></i>
-
-                            <span>
-                                Aynı işletme için birden fazla aktif
-                                satış fırsatı oluşturulamaz.
-                            </span>
-                        </div>
-
-                        <button type="submit"
-                                class="primary-button create-save-button">
-
-                            <i class="bi bi-plus-lg"></i>
-                            Fırsatı Oluştur
-
-                        </button>
-
-                        <a asp-controller="Opportunities"
-                           asp-action="Index"
-                           class="create-cancel-button">
-                            Vazgeç
-                        </a>
-
-                    </div>
-
-                </aside>
+            
 
             </div>
 
@@ -605,6 +584,137 @@
             padding: 15px;
         }
 
+    }
+        /* =========================================================
+       SATIŞ FIRSATI - MOBİL UYUMLULUK
+       ========================================================= */
+
+    @@media (max-width: 700px)  {
+
+        .opportunity-create-page {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            overflow-x: hidden;
+        }
+
+        .opportunity-create-page .page-heading {
+            width: 100%;
+            margin-bottom: 18px;
+        }
+
+        .opportunity-create-page .page-heading h1 {
+            font-size: 22px;
+            line-height: 1.2;
+        }
+
+        .opportunity-create-page .page-heading p {
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .create-layout {
+            display: block;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .create-layout > div,
+        .create-layout aside {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        .create-panel,
+        .create-summary {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            padding: 15px;
+            margin-bottom: 14px;
+        }
+
+        .create-panel-heading {
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .create-heading-icon {
+            width: 40px;
+            height: 40px;
+            flex: 0 0 40px;
+        }
+
+        .create-panel-heading > div:last-child {
+            min-width: 0;
+        }
+
+        .create-panel-heading h2 {
+            font-size: 16px;
+        }
+
+        .create-panel-heading p {
+            line-height: 1.4;
+        }
+
+        .create-grid,
+        .prospect-preview {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            width: 100%;
+        }
+
+        .create-field,
+        .preview-item {
+            width: 100%;
+            min-width: 0;
+        }
+
+        .create-control,
+        .create-money-input,
+        .create-money-input input {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+        }
+
+        select.create-control {
+            text-overflow: ellipsis;
+        }
+
+        .preview-item strong {
+            display: block;
+            max-width: 100%;
+            overflow-wrap: anywhere;
+        }
+
+        .create-summary {
+            position: static;
+        }
+
+        .create-save-button,
+        .create-cancel-button {
+            width: 100%;
+        }
+    }
+
+    @@media (max-width: 420px) {
+
+        .create-panel,
+        .create-summary {
+            padding: 13px;
+            border-radius: 10px;
+        }
+
+        .opportunity-create-page .page-heading h1 {
+            font-size: 20px;
+        }
+
+        .create-control {
+            font-size: 14px;
+        }
     }
 
 </style>

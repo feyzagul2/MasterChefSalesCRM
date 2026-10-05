@@ -1045,3 +1045,103 @@
         font-size: 13px !important;
     }
 }
+/* =========================================================
+   POTANSİYEL MÜŞTERİ - İŞLEM MENÜSÜ KESİN DÜZELTME
+   ========================================================= */
+
+.prospect-action-dropdown.open {
+    display: block !important;
+}
+
+/* Masaüstü tablo düzeltmesi */
+@media (min-width: 701px) {
+
+    .prospects-table {
+        table-layout: auto !important;
+    }
+
+    .prospects-table th,
+    .prospects-table td {
+        overflow: visible !important;
+        text-overflow: clip !important;
+    }
+
+    .prospects-table th:nth-child(1),
+    .prospects-table td:nth-child(1) {
+        width: 20%;
+    }
+
+    .prospects-table th:nth-child(2),
+    .prospects-table td:nth-child(2) {
+        width: 9%;
+    }
+
+    .prospects-table th:nth-child(3),
+    .prospects-table td:nth-child(3) {
+        width: 10%;
+    }
+
+    .prospects-table th:nth-child(4),
+    .prospects-table td:nth-child(4) {
+        width: 10%;
+    }
+
+    .prospects-table th:nth-child(5),
+    .prospects-table td:nth-child(5) {
+        width: 8%;
+    }
+
+    .prospects-table th:nth-child(6),
+    .prospects-table td:nth-child(6) {
+        width: 9%;
+    }
+
+    .prospects-table th:nth-child(7),
+    .prospects-table td:nth-child(7) {
+        width: 9%;
+    }
+
+    .prospects-table th:nth-child(8),
+    .prospects-table td:nth-child(8) {
+        width: 10%;
+    }
+
+    .prospects-table th:nth-child(9),
+    .prospects-table td:nth-child(9) {
+        width: 8%;
+    }
+
+    .prospects-table th:nth-child(10),
+    .prospects-table td:nth-child(10) {
+        width: 7%;
+        text-align: center;
+    }
+
+    .prospects-table td:first-child {
+        white-space: normal !important;
+        line-height: 1.35;
+    }
+
+    .prospects-table td:nth-child(3),
+    .prospects-table td:nth-child(4),
+    .prospects-table td:nth-child(6),
+    .prospects-table td:nth-child(7),
+    .prospects-table td:nth-child(8),
+    .prospects-table td:nth-child(9) {
+        white-space: normal !important;
+    }
+
+    .prospect-action-dropdown {
+        display: none !important;
+        position: absolute !important;
+        top: 50% !important;
+        right: calc(100% + 8px) !important;
+        transform: translateY(-50%) !important;
+        width: 190px !important;
+        z-index: 99999 !important;
+    }
+
+    .prospect-action-dropdown.open {
+        display: block !important;
+    }
+}

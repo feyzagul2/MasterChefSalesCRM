@@ -15,68 +15,32 @@
     var tr =
         System.Globalization.CultureInfo
             .GetCultureInfo("tr-TR");
+
+    var totalCustomers = customers.Count;
+
+    var buyingCustomers =
+        customers.Count(customer =>
+            stats.TryGetValue(customer.Id, out var stat) &&
+            stat.OrderCount > 0);
+
+    var totalNetSpend =
+        customers.Sum(customer =>
+            stats.TryGetValue(customer.Id, out var stat)
+                ? stat.NetSpend
+                : 0m);
+
+    var averageCustomerValue =
+        buyingCustomers > 0
+            ? totalNetSpend / buyingCustomers
+            : 0m;
+
+    string Money(decimal value) =>
+        value.ToString("N2", tr) + " TL";
 }
 
-<style>
-    .customers-page { width:100%; }
-    .customer-toolbar {
-        display:flex;
-        justify-content:space-between;
-        gap:16px;
-        margin-bottom:20px;
-        flex-wrap:wrap;
-    }
-    .customer-search {
-        min-width:280px;
-        flex:1;
-        padding:11px 14px;
-        border:1px solid #e5e7eb;
-        border-radius:10px;
-        background:#fff;
-    }
-    .customer-table-wrap {
-        overflow:auto;
-        background:#fff;
-        border:1px solid #e5e7eb;
-        border-radius:14px;
-    }
-    .customer-table {
-        width:100%;
-        border-collapse:collapse;
-    }
-    .customer-table th {
-        text-align:left;
-        font-size:12px;
-        color:#64748b;
-        background:#f8fafc;
-        padding:13px 15px;
-        white-space:nowrap;
-    }
-    .customer-table td {
-        padding:14px 15px;
-        border-top:1px solid #eef2f7;
-        font-size:13px;
-        color:#334155;
-        vertical-align:middle;
-    }
-    .customer-name {
-        font-weight:750;
-        color:#0f172a;
-    }
-    .customer-source {
-        display:inline-flex;
-        padding:4px 8px;
-        border-radius:999px;
-        background:#f1f5f9;
-        font-size:11px;
-        font-weight:700;
-    }
-    .customer-details {
-        text-decoration:none;
-        font-weight:700;
-        color:#0f172a;
-    }
-</style>
+<link rel="stylesheet"
+      href="~/css/pages/customers.css"
+      asp-append-version="true" />
 
 <div class="customers-page">
 
@@ -89,157 +53,526 @@
         </div>
     </div>
 
-    <div class="customer-toolbar">
+    <!-- ÖZET KARTLARI -->
+    <div class="customer-stats">
 
-        <input id="customerSearch"
-               class="customer-search"
-               type="search"
-               placeholder="Müşteri, e-posta veya telefon ara..." />
+        <div class="customer-stat-card">
+            <div class="customer-stat-label">
+                Toplam Müşteri
+            </div>
 
-        <div class="record-count">
-            @customers.Count müşteri
+            <div class="customer-stat-value">
+                @totalCustomers
+            </div>
+
+            <div class="customer-stat-note">
+                CRM'deki gerçek müşteri kaydı
+            </div>
+        </div>
+
+        <div class="customer-stat-card">
+            <div class="customer-stat-label">
+                Sipariş Veren
+            </div>
+
+            <div class="customer-stat-value">
+                @buyingCustomers
+            </div>
+
+            <div class="customer-stat-note">
+                En az bir siparişi bulunan müşteri
+            </div>
+        </div>
+
+        <div class="customer-stat-card">
+            <div class="customer-stat-label">
+                Toplam Net Harcama
+            </div>
+
+            <div class="customer-stat-value">
+                @Money(totalNetSpend)
+            </div>
+
+            <div class="customer-stat-note">
+                Müşterilerin toplam net sipariş değeri
+            </div>
+        </div>
+
+        <div class="customer-stat-card">
+            <div class="customer-stat-label">
+                Ortalama Müşteri Değeri
+            </div>
+
+            <div class="customer-stat-value">
+                @Money(averageCustomerValue)
+            </div>
+
+            <div class="customer-stat-note">
+                Sipariş veren müşteri başına
+            </div>
         </div>
 
     </div>
 
+    <!-- ARAMA -->
+    <div class="customer-toolbar">
 
-    <div class="customer-table-wrap">
+        <div class="customer-search-wrap">
+            <i class="bi bi-search"></i>
 
-        <table class="customer-table"
-               id="customerTable">
+            <input id="customerSearch"
+                   class="customer-search"
+                   type="search"
+                   autocomplete="off"
+                   placeholder="Müşteri, e-posta veya telefon ara..." />
+        </div>
 
-            <thead>
-                <tr>
-                    <th>Müşteri</th>
-                    <th>İletişim</th>
-                    <th>Sipariş</th>
-                    <th>Net Harcama</th>
-                    <th>Ort. Sepet</th>
-                    <th>Son Sipariş</th>
-                    <th>Kaynak</th>
-                    <th></th>
-                </tr>
-            </thead>
+        <div class="record-count">
+            <span id="visibleCustomerCount">@totalCustomers</span>
+            müşteri
+        </div>
 
-            <tbody>
+    </div>
 
-                @foreach (var customer in customers)
+    @if (customers.Count == 0)
+    {
+        <!-- BOŞ DURUM -->
+        <div class="customer-empty">
+
+            <div class="customer-empty-icon">
+                <i class="bi bi-people"></i>
+            </div>
+
+            <h3>Henüz müşteri bulunmuyor</h3>
+
+            <p>
+                Gerçek müşteri kayıtları sisteme geldiğinde
+                müşteri değeri, sipariş geçmişi ve iletişim
+                bilgileri burada görüntülenecek.
+            </p>
+
+        </div>
+    }
+    else
+    {
+        <!-- MASAÜSTÜ TABLO -->
+        <div class="customer-table-wrap">
+
+            <table class="customer-table"
+                   id="customerTable">
+
+                <thead>
+                    <tr>
+                        <th>Müşteri</th>
+                        <th>İletişim</th>
+                        <th>Sipariş</th>
+                        <th>Net Harcama</th>
+                        <th>Ort. Sepet</th>
+                        <th>Son Sipariş</th>
+                        <th>Kaynak</th>
+                        <th></th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var customer in customers)
+                    {
+                        stats.TryGetValue(
+                            customer.Id,
+                            out var stat);
+
+                        var email =
+                            string.IsNullOrWhiteSpace(customer.Email)
+                                ? "-"
+                                : customer.Email;
+
+                        var phone =
+                            string.IsNullOrWhiteSpace(customer.Phone)
+                                ? "-"
+                                : customer.Phone;
+
+                        var source =
+                            string.IsNullOrWhiteSpace(customer.Source)
+                                ? "CRM"
+                                : customer.Source;
+
+                        var searchText =
+                            $"{customer.BusinessName} {customer.Email} {customer.Phone}"
+                                .ToLowerInvariant();
+
+                        <tr class="customer-search-item"
+                            data-search="@searchText">
+
+                            <td>
+                                <div class="customer-name">
+                                    @customer.BusinessName
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(customer.City) ||
+                                     !string.IsNullOrWhiteSpace(customer.District))
+                                {
+                                    <div class="customer-location">
+
+                                        @customer.City
+
+                                        @if (!string.IsNullOrWhiteSpace(customer.City) &&
+                                             !string.IsNullOrWhiteSpace(customer.District))
+                                        {
+                                            <span> / </span>
+                                        }
+
+                                        @customer.District
+
+                                    </div>
+                                }
+                            </td>
+
+                            <td>
+                                <div>@email</div>
+
+                                <div class="customer-secondary">
+                                    @phone
+                                </div>
+                            </td>
+
+                            <td>
+                                <strong>
+                                    @(stat?.OrderCount ?? 0)
+                                </strong>
+                            </td>
+
+                            <td>
+                                <strong>
+                                    @Money(stat?.NetSpend ?? 0m)
+                                </strong>
+                            </td>
+
+                            <td>
+                                @Money(stat?.AverageOrderValue ?? 0m)
+                            </td>
+
+                            <td>
+                                @(stat?.LastOrderDate.HasValue == true
+                                    ? stat.LastOrderDate.Value.ToString("dd.MM.yyyy")
+                                    : "-")
+                            </td>
+
+                            <td>
+                                <span class="customer-source">
+                                    @source
+                                </span>
+                            </td>
+
+                           <td>
+    <div class="customer-action-menu">
+
+        <button type="button"
+                class="customer-action-button"
+                onclick="toggleCustomerMenu(event, @customer.Id)"
+                aria-label="Müşteri işlemleri">
+            <i class="bi bi-three-dots"></i>
+        </button>
+
+        <div class="customer-action-dropdown"
+             id="customerMenu-@customer.Id">
+
+            <a asp-controller="Customers"
+               asp-action="Details"
+               asp-route-id="@customer.Id">
+                <i class="bi bi-eye"></i>
+                Görüntüle
+            </a>
+
+            <a asp-controller="Customers"
+               asp-action="Edit"
+               asp-route-id="@customer.Id">
+                <i class="bi bi-pencil"></i>
+                Düzenle
+            </a>
+            <a asp-controller="Offers"
+            asp-action="Create"
+            asp-route-customerId="@customer.Id">
+            <i class="bi bi-file-earmark-text"></i>
+            Teklif Oluştur
+            </a>
+
+            @if (!string.IsNullOrWhiteSpace(customer.WhatsApp) ||
+                 !string.IsNullOrWhiteSpace(customer.Phone))
+            {
+                var whatsappNumber =
+                    !string.IsNullOrWhiteSpace(customer.WhatsApp)
+                        ? customer.WhatsApp
+                        : customer.Phone;
+
+                var cleanWhatsappNumber =
+                    new string(
+                        (whatsappNumber ?? "")
+                            .Where(char.IsDigit)
+                            .ToArray());
+
+                if (cleanWhatsappNumber.StartsWith("0"))
                 {
-                    stats.TryGetValue(
-                        customer.Id,
-                        out var stat);
+                    cleanWhatsappNumber =
+                        "90" + cleanWhatsappNumber.Substring(1);
+                }
 
-                    var email =
-                        string.IsNullOrWhiteSpace(customer.Email)
-                            ? "-"
-                            : customer.Email;
+                <a href="https://wa.me/@cleanWhatsappNumber"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   class="customer-whatsapp-link">
+                    <i class="bi bi-whatsapp"></i>
+                    WhatsApp Mesajı
+                </a>
+            }
 
-                    var phone =
-                        string.IsNullOrWhiteSpace(customer.Phone)
-                            ? "-"
-                            : customer.Phone;
+        </div>
 
-                    <tr data-search="@($"{customer.BusinessName} {customer.Email} {customer.Phone}".ToLowerInvariant())">
+    </div>
+</td>
 
-                        <td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <!-- MOBİL MÜŞTERİ KARTLARI -->
+        <div class="customer-mobile-list"
+             id="customerMobileList">
+
+            @foreach (var customer in customers)
+            {
+                stats.TryGetValue(
+                    customer.Id,
+                    out var stat);
+
+                var email =
+                    string.IsNullOrWhiteSpace(customer.Email)
+                        ? "-"
+                        : customer.Email;
+
+                var phone =
+                    string.IsNullOrWhiteSpace(customer.Phone)
+                        ? "-"
+                        : customer.Phone;
+
+                var source =
+                    string.IsNullOrWhiteSpace(customer.Source)
+                        ? "CRM"
+                        : customer.Source;
+
+                var searchText =
+                    $"{customer.BusinessName} {customer.Email} {customer.Phone}"
+                        .ToLowerInvariant();
+
+                <div class="customer-mobile-card customer-search-item"
+                     data-search="@searchText">
+
+                    <div class="customer-mobile-top">
+
+                        <div>
                             <div class="customer-name">
                                 @customer.BusinessName
                             </div>
 
-                            @if (!string.IsNullOrWhiteSpace(customer.City))
+                            @if (!string.IsNullOrWhiteSpace(customer.City) ||
+                                 !string.IsNullOrWhiteSpace(customer.District))
                             {
-                                <div style="margin-top:3px;color:#94a3b8;font-size:12px;">
+                                <div class="customer-location">
+
                                     @customer.City
-                                    @if (!string.IsNullOrWhiteSpace(customer.District))
+
+                                    @if (!string.IsNullOrWhiteSpace(customer.City) &&
+                                         !string.IsNullOrWhiteSpace(customer.District))
                                     {
-                                        <span>/ @customer.District</span>
+                                        <span> / </span>
                                     }
+
+                                    @customer.District
+
                                 </div>
                             }
-                        </td>
+                        </div>
 
-                        <td>
-                            <div>@email</div>
-                            <div style="color:#64748b;margin-top:3px;">
+                        <span class="customer-source">
+                            @source
+                        </span>
+
+                    </div>
+
+                    <div class="customer-mobile-grid">
+
+                        <div>
+                            <div class="customer-mobile-label">
+                                Telefon
+                            </div>
+                            <div class="customer-mobile-value">
                                 @phone
                             </div>
-                        </td>
+                        </div>
 
-                        <td>
-                            <strong>
+                        <div>
+                            <div class="customer-mobile-label">
+                                E-posta
+                            </div>
+                            <div class="customer-mobile-value">
+                                @email
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="customer-mobile-label">
+                                Sipariş
+                            </div>
+                            <div class="customer-mobile-value">
                                 @(stat?.OrderCount ?? 0)
-                            </strong>
-                        </td>
+                            </div>
+                        </div>
 
-                        <td>
-                            <strong>
-                                @((stat?.NetSpend ?? 0m)
-                                    .ToString("N2", tr)) TL
-                            </strong>
-                        </td>
+                        <div>
+                            <div class="customer-mobile-label">
+                                Net Harcama
+                            </div>
+                            <div class="customer-mobile-value">
+                                @Money(stat?.NetSpend ?? 0m)
+                            </div>
+                        </div>
 
-                        <td>
-                            @((stat?.AverageOrderValue ?? 0m)
-                                .ToString("N2", tr)) TL
-                        </td>
+                        <div>
+                            <div class="customer-mobile-label">
+                                Ortalama Sepet
+                            </div>
+                            <div class="customer-mobile-value">
+                                @Money(stat?.AverageOrderValue ?? 0m)
+                            </div>
+                        </div>
 
-                        <td>
-                            @(stat?.LastOrderDate.HasValue == true
-                                ? stat.LastOrderDate.Value
-                                    .ToString("dd.MM.yyyy")
-                                : "-")
-                        </td>
+                        <div>
+                            <div class="customer-mobile-label">
+                                Son Sipariş
+                            </div>
+                            <div class="customer-mobile-value">
+                                @(stat?.LastOrderDate.HasValue == true
+                                    ? stat.LastOrderDate.Value.ToString("dd.MM.yyyy")
+                                    : "-")
+                            </div>
+                        </div>
 
-                        <td>
-                            <span class="customer-source">
-                                @(string.IsNullOrWhiteSpace(customer.Source)
-                                    ? "CRM"
-                                    : customer.Source)
-                            </span>
-                        </td>
+                    </div>
 
-                        <td>
-                            <a asp-controller="Customers"
-                               asp-action="Details"
-                               asp-route-id="@customer.Id"
-                               class="customer-details">
-                                Detay
-                            </a>
-                        </td>
+                    <a asp-controller="Customers"
+                       asp-action="Details"
+                       asp-route-id="@customer.Id"
+                       class="customer-mobile-action">
+                        Müşteri detayını görüntüle
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
 
-                    </tr>
-                }
+                </div>
+            }
 
-            </tbody>
-
-        </table>
-
-    </div>
+        </div>
+    }
 
 </div>
 
 <script>
-    document
-        .getElementById("customerSearch")
-        .addEventListener(
-            "input",
-            function () {
+    document.addEventListener("DOMContentLoaded", function () {
 
-                const query =
-                    this.value
-                        .trim()
-                        .toLowerCase();
+        const search =
+            document.getElementById("customerSearch");
 
-                document
-                    .querySelectorAll(
-                        "#customerTable tbody tr")
-                    .forEach(function (row) {
+        const count =
+            document.getElementById("visibleCustomerCount");
 
-                        row.style.display =
-                            !query ||
-                            row.dataset.search.includes(query)
-                                ? ""
-                                : "none";
-                    });
+        if (!search) {
+            return;
+        }
+
+        search.addEventListener("input", function () {
+
+            const query =
+                this.value
+                    .trim()
+                    .toLocaleLowerCase("tr-TR");
+
+            const desktopRows =
+                document.querySelectorAll(
+                    "#customerTable .customer-search-item");
+
+            const mobileCards =
+                document.querySelectorAll(
+                    "#customerMobileList .customer-search-item");
+
+            let visibleCount = 0;
+
+            desktopRows.forEach(function (item) {
+
+                const matches =
+                    !query ||
+                    (item.dataset.search || "")
+                        .toLocaleLowerCase("tr-TR")
+                        .includes(query);
+
+                item.style.display =
+                    matches ? "" : "none";
+
+                if (matches) {
+                    visibleCount++;
+                }
             });
+
+            mobileCards.forEach(function (item) {
+
+                const matches =
+                    !query ||
+                    (item.dataset.search || "")
+                        .toLocaleLowerCase("tr-TR")
+                        .includes(query);
+
+                item.style.display =
+                    matches ? "" : "none";
+            });
+
+            if (count) {
+                count.textContent = visibleCount;
+            }
+
+        });
+
+    });
+    function toggleCustomerMenu(event, customerId) {
+
+    event.stopPropagation();
+
+    const selectedMenu =
+        document.getElementById(
+            "customerMenu-" + customerId);
+
+    document
+        .querySelectorAll(".customer-action-dropdown")
+        .forEach(function (menu) {
+
+            if (menu !== selectedMenu) {
+                menu.classList.remove("show");
+            }
+        });
+
+    if (selectedMenu) {
+        selectedMenu.classList.toggle("show");
+    }
+}
+
+document.addEventListener("click", function () {
+
+    document
+        .querySelectorAll(".customer-action-dropdown")
+        .forEach(function (menu) {
+            menu.classList.remove("show");
+        });
+});
 </script>

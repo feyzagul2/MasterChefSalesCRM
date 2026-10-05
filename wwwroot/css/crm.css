@@ -518,48 +518,6 @@ select {
     }
 }
 
-@media(max-width:760px) {
-    .sidebar {
-        width: 74px;
-    }
-
-    .sidebar .brand > div:not(.brand-mark),
-    .sidebar-nav span,
-    .sidebar .nav-section,
-    .sidebar-user > div:not(.avatar) {
-        display: none;
-    }
-
-    .sidebar-nav a {
-        justify-content: center;
-    }
-
-    .main-area {
-        margin-left: 74px;
-        width: calc(100% - 74px);
-    }
-
-    .page-body {
-        padding: 18px;
-    }
-
-    .stats-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .top-profile > div:not(.avatar) {
-        display: none;
-    }
-
-    .filter-panel {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    .page-heading {
-        flex-direction: column;
-    }
-}
 /* =========================================================
    SOL MENÜ - SCROLLBAR GİZLEME
    Menü kayabilir ama kaydırma çubuğu görünmez.
