@@ -42,6 +42,41 @@ namespace MasterChefSalesCRM.Models
         public decimal TotalAmount { get; set; }
 
 
+        // --------------------------------------------------
+        // KARGO BİLGİLERİ
+        // --------------------------------------------------
+
+        // KARGO FİRMASI
+        [MaxLength(100)]
+        public string? ShippingCompany { get; set; }
+
+
+        // KARGO TAKİP NUMARASI
+        [MaxLength(100)]
+        public string? TrackingNumber { get; set; }
+
+
+        // DESİ
+        public decimal? ShippingDesi { get; set; }
+
+
+        // KARGO DURUMU
+        [MaxLength(50)]
+        public string? ShippingStatus { get; set; }
+
+
+        // GERÇEK KARGO MALİYETİ
+        public decimal? ShippingCost { get; set; }
+
+
+        // KARGOYA VERİLME TARİHİ
+        public DateTime? ShippedAt { get; set; }
+
+
+        // TESLİM TARİHİ
+        public DateTime? DeliveredAt { get; set; }
+
+
         // SİPARİŞ NOTU
         [MaxLength(2000)]
         public string? Notes { get; set; }

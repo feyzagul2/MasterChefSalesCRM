@@ -287,16 +287,160 @@
             font-weight: 700;
         }
     }
+        .shipping-card {
+        background: #fff;
+        border: 1px solid #eaecf0;
+        border-radius: 16px;
+        padding: 22px;
+        margin-bottom: 18px;
+    }
+
+    .shipping-form-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .shipping-field {
+        min-width: 0;
+    }
+
+    .shipping-field label {
+        display: block;
+        margin-bottom: 7px;
+        color: #344054;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .shipping-field input,
+    .shipping-field select {
+        width: 100%;
+        min-width: 0;
+        height: 42px;
+        padding: 0 12px;
+        border: 1px solid #d0d5dd;
+        border-radius: 9px;
+        background: #fff;
+        color: #101828;
+        font-size: 14px;
+        outline: none;
+    }
+
+    .shipping-field input:focus,
+    .shipping-field select:focus {
+        border-color: #98a2b3;
+    }
+
+    .shipping-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 18px;
+    }
+
+    .shipping-save {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 42px;
+        padding: 0 18px;
+        border: 0;
+        border-radius: 9px;
+        background: #101828;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .shipping-summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 20px;
+        padding-top: 18px;
+        border-top: 1px solid #eaecf0;
+    }
+
+    .shipping-summary-item {
+        padding: 14px;
+        border-radius: 10px;
+        background: #f9fafb;
+    }
+
+    .shipping-summary-item span {
+        display: block;
+        margin-bottom: 5px;
+        color: #667085;
+        font-size: 12px;
+    }
+
+    .shipping-summary-item strong {
+        color: #101828;
+        font-size: 16px;
+    }
+
+    @@media (max-width: 900px) {
+        .shipping-form-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @@media (max-width: 700px) {
+        .shipping-card {
+            padding: 16px;
+            border-radius: 13px;
+        }
+
+        .shipping-form-grid,
+        .shipping-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .shipping-save {
+            width: 100%;
+        }
+    }
 </style>
 
 <div class="order-details-page">
 
-    <a asp-controller="Orders"
-       asp-action="Index"
-       class="order-back">
-        <i class="bi bi-arrow-left"></i>
-        Siparişlere Dön
-    </a>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+
+        <a asp-controller="Orders"
+           asp-action="Index"
+           class="order-back">
+            <i class="bi bi-arrow-left"></i>
+            Siparişlere Dön
+        </a>
+
+        <form asp-controller="Orders"
+              asp-action="DeleteOrder"
+              method="post"
+              onsubmit="return confirm('Bu siparişi kalıcı olarak silmek istediğinize emin misiniz? Bu işlem geri alınamaz.');">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden"
+                   name="id"
+                   value="@Model.Id" />
+
+            <button type="submit"
+                    style="border:0;
+                           background:#dc2626;
+                           color:white;
+                           padding:10px 16px;
+                           border-radius:8px;
+                           font-weight:700;
+                           cursor:pointer;">
+                <i class="bi bi-trash3"></i>
+                Siparişi Sil
+            </button>
+
+        </form>
+
+    </div>
 
     <div class="details-header">
         <div>
@@ -373,6 +517,206 @@
                 </span>
             </div>
         </div>
+
+    </div>
+        <div class="shipping-card">
+
+        <div class="card-title">
+            <i class="bi bi-truck"></i>
+            Kargo ve Teslimat
+        </div>
+
+        <form asp-controller="Orders"
+              asp-action="UpdateShipping"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden"
+                   name="id"
+                   value="@Model.Id" />
+
+            <div class="shipping-form-grid">
+
+                <div class="shipping-field">
+                    <label>Kargo Firması</label>
+
+                    <select name="shippingCompany">
+                        <option value="">Seçiniz</option>
+
+                        <option value="Trendyol Express"
+                                selected="@(Model.ShippingCompany == "Trendyol Express")">
+                            Trendyol Express
+                        </option>
+
+                       <option value="DHL"
+                        selected="@(Model.ShippingCompany == "DHL")">
+                        DHL
+                        </option>
+
+                        <option value="Yurtiçi Kargo"
+                                selected="@(Model.ShippingCompany == "Yurtiçi Kargo")">
+                            Yurtiçi Kargo
+                        </option>
+
+                        <option value="Aras Kargo"
+                                selected="@(Model.ShippingCompany == "Aras Kargo")">
+                            Aras Kargo
+                        </option>
+
+                        <option value="MNG Kargo"
+                                selected="@(Model.ShippingCompany == "MNG Kargo")">
+                            MNG Kargo
+                        </option>
+
+                        <option value="Sürat Kargo"
+                                selected="@(Model.ShippingCompany == "Sürat Kargo")">
+                            Sürat Kargo
+                        </option>
+
+                        <option value="PTT Kargo"
+                                selected="@(Model.ShippingCompany == "PTT Kargo")">
+                            PTT Kargo
+                        </option>
+                    </select>
+                </div>
+
+                <div class="shipping-field">
+                    <label>Takip Numarası</label>
+
+                    <input type="text"
+                           name="trackingNumber"
+                           value="@Model.TrackingNumber"
+                           placeholder="Takip numarası" />
+                </div>
+
+                <div class="shipping-field">
+                    <label>Desi</label>
+
+                    <input type="number"
+                           name="shippingDesi"
+                           value="@Model.ShippingDesi"
+                           min="0"
+                           step="0.01"
+                           placeholder="0,00" />
+                </div>
+
+                <div class="shipping-field">
+                    <label>Kargo Durumu</label>
+
+                    <select name="shippingStatus">
+                        <option value="">Seçiniz</option>
+
+                        <option value="Hazırlanıyor"
+                                selected="@(Model.ShippingStatus == "Hazırlanıyor")">
+                            Hazırlanıyor
+                        </option>
+
+                        <option value="Kargoya Verildi"
+                                selected="@(Model.ShippingStatus == "Kargoya Verildi")">
+                            Kargoya Verildi
+                        </option>
+
+                        <option value="Dağıtımda"
+                                selected="@(Model.ShippingStatus == "Dağıtımda")">
+                            Dağıtımda
+                        </option>
+
+                        <option value="Teslim Edildi"
+                                selected="@(Model.ShippingStatus == "Teslim Edildi")">
+                            Teslim Edildi
+                        </option>
+
+                        <option value="İade"
+                                selected="@(Model.ShippingStatus == "İade")">
+                            İade
+                        </option>
+                    </select>
+                </div>
+
+                <div class="shipping-field">
+                <label>Gerçek Kargo Bedeli</label>
+
+                <input type="text"
+                    name="shippingCostText"
+                    value="@(Model.ShippingCost?.ToString("N2"))"
+                    inputmode="decimal"
+                    placeholder="0,00" />
+                </div>
+                <div class="shipping-field">
+                    <label>Kargoya Verilme Tarihi</label>
+
+                    <input type="datetime-local"
+                           name="shippedAt"
+                           value="@(Model.ShippedAt?.ToString("yyyy-MM-ddTHH:mm"))" />
+                </div>
+
+                <div class="shipping-field">
+                    <label>Teslim Tarihi</label>
+
+                    <input type="datetime-local"
+                           name="deliveredAt"
+                           value="@(Model.DeliveredAt?.ToString("yyyy-MM-ddTHH:mm"))" />
+                </div>
+
+            </div>
+
+            @{
+                decimal shippingCost =
+                    Model.ShippingCost ?? 0m;
+
+                decimal netAfterShipping =
+                    Model.TotalAmount - shippingCost;
+            }
+
+            <div class="shipping-summary">
+
+                <div class="shipping-summary-item">
+                    <span>Sipariş Tutarı</span>
+                    <strong>
+                        @Model.TotalAmount.ToString("N2") TL
+                    </strong>
+                </div>
+
+                <div class="shipping-summary-item">
+                    <span>Gerçek Kargo Gideri</span>
+                    <strong>
+                        @if (Model.ShippingCost.HasValue)
+                        {
+                            @($"{Model.ShippingCost.Value:N2} TL")
+                        }
+                        else
+                        {
+                            <text>Henüz girilmedi</text>
+                        }
+                    </strong>
+                </div>
+
+                <div class="shipping-summary-item">
+                    <span>Kargo Sonrası Net Satış</span>
+                    <strong>
+                        @if (Model.ShippingCost.HasValue)
+                        {
+                            @($"{netAfterShipping:N2} TL")
+                        }
+                        else
+                        {
+                            <text>-</text>
+                        }
+                    </strong>
+                </div>
+
+            </div>
+
+            <div class="shipping-actions">
+                <button type="submit"
+                        class="shipping-save">
+                    <i class="bi bi-check-lg"></i>
+                    Kargo Bilgilerini Kaydet
+                </button>
+            </div>
+
+        </form>
 
     </div>
 

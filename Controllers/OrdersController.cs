@@ -450,5 +450,135 @@ namespace MasterChefSalesCRM.Controllers
 
             return View(order);
         }
+        // --------------------------------------------------
+// KARGO BİLGİLERİNİ GÜNCELLE
+// --------------------------------------------------
+
+        // --------------------------------------------------
+        // KARGO BİLGİLERİNİ GÜNCELLE
+        // --------------------------------------------------
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateShipping(
+            
+            int id,
+            string? shippingCompany,
+            string? trackingNumber,
+            decimal? shippingDesi,
+            string? shippingStatus,
+            string? shippingCostText,
+            DateTime? shippedAt,
+            DateTime? deliveredAt)
+        {
+            Order? order = await _context.Orders
+                .FirstOrDefaultAsync(o => o.Id == id);
+
+            if (order == null)
+            {
+                return NotFound();
+            }
+
+            if (shippingDesi.HasValue && shippingDesi.Value < 0)
+            {
+                return BadRequest("Desi değeri negatif olamaz.");
+            }
+
+            decimal? shippingCost = null;
+
+            if (!string.IsNullOrWhiteSpace(shippingCostText))
+            {
+                string cleanedValue = shippingCostText
+                    .Trim()
+                    .Replace("TL", "", StringComparison.OrdinalIgnoreCase)
+                    .Replace("₺", "")
+                    .Replace(" ", "");
+
+                if (!decimal.TryParse(
+                        cleanedValue,
+                        System.Globalization.NumberStyles.Number,
+                        new System.Globalization.CultureInfo("tr-TR"),
+                        out decimal parsedShippingCost))
+                {
+                    return BadRequest("Kargo bedeli geçerli bir tutar değil.");
+                }
+
+                if (parsedShippingCost < 0)
+                {
+                    return BadRequest("Kargo bedeli negatif olamaz.");
+                }
+
+                shippingCost = parsedShippingCost;
+            }
+
+            if (shippedAt.HasValue &&
+                deliveredAt.HasValue &&
+                deliveredAt.Value < shippedAt.Value)
+            {
+                return BadRequest(
+                    "Teslim tarihi kargoya verilme tarihinden önce olamaz."
+                );
+            }
+
+            order.ShippingCompany =
+                string.IsNullOrWhiteSpace(shippingCompany)
+                    ? null
+                    : shippingCompany.Trim();
+
+            order.TrackingNumber =
+                string.IsNullOrWhiteSpace(trackingNumber)
+                    ? null
+                    : trackingNumber.Trim();
+
+            order.ShippingDesi = shippingDesi;
+
+            order.ShippingStatus =
+                string.IsNullOrWhiteSpace(shippingStatus)
+                    ? null
+                    : shippingStatus.Trim();
+
+            order.ShippingCost = shippingCost;
+            order.ShippedAt = shippedAt;
+            order.DeliveredAt = deliveredAt;
+            order.UpdatedAt = DateTime.Now;
+
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(
+                nameof(Details),
+                new { id = order.Id }
+            );
+        }
+                // --------------------------------------------------
+        // SİPARİŞ SİL
+        // --------------------------------------------------
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteOrder(int id)
+        {
+            Order? order = await _context.Orders
+                .FirstOrDefaultAsync(o => o.Id == id);
+
+            if (order == null)
+            {
+                return NotFound();
+            }
+
+            List<OrderItem> orderItems = await _context.OrderItems
+                .Where(i => i.OrderId == id)
+                .ToListAsync();
+
+            if (orderItems.Count > 0)
+            {
+                _context.OrderItems.RemoveRange(orderItems);
+            }
+
+            _context.Orders.Remove(order);
+
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction(nameof(Index));
+        }
     }
 }

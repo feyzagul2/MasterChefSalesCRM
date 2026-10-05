@@ -9,6 +9,13 @@
     var totalOrders = orders.Count;
 
     var totalSales = orders.Sum(x => x.TotalAmount);
+
+    var totalShippingCost = orders
+        .Where(x => x.ShippingCost.HasValue)
+        .Sum(x => x.ShippingCost ?? 0m);
+
+    var netSalesAfterShipping =
+        totalSales - totalShippingCost;
 }
 
 <style>
@@ -55,11 +62,12 @@
         white-space: nowrap;
     }
 
+    
     .summary-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 18px;
-        margin-bottom: 22px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 22px;
     }
 
     .summary-card {
@@ -162,7 +170,11 @@
     .mobile-order-list {
         display: none;
     }
-
+    @@media (max-width: 1100px) {
+    .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
     @@media (max-width: 700px) {
 
         .orders-header {
@@ -216,6 +228,57 @@
             text-align: right;
         }
     }
+        .shipping-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 5px 9px;
+        border-radius: 999px;
+        background: #f2f4f7;
+        color: #475467;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .details-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 34px;
+        padding: 0 11px;
+        border: 1px solid #d0d5dd;
+        border-radius: 8px;
+        background: #fff;
+        color: #344054;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .details-button:hover {
+        background: #f9fafb;
+        color: #101828;
+    }
+
+    .mobile-detail-button {
+        display: flex;
+        width: 100%;
+        box-sizing: border-box;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 40px;
+        margin-top: 12px;
+        border: 1px solid #d0d5dd;
+        border-radius: 8px;
+        background: #fff;
+        color: #344054;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+    }
 </style>
 
 <div class="orders-page">
@@ -238,33 +301,53 @@
 
     <div class="summary-grid">
 
-        <div class="summary-card">
-            <div class="summary-label">
-                Toplam Sipariş
-            </div>
-
-            <div class="summary-value">
-                @totalOrders
-            </div>
+    <div class="summary-card">
+        <div class="summary-label">
+            Toplam Sipariş
         </div>
 
-        <div class="summary-card">
-            <div class="summary-label">
-                Toplam Satış
-            </div>
-
-            <div class="summary-value">
-                @totalSales.ToString("N2") TL
-            </div>
+        <div class="summary-value">
+            @totalOrders
         </div>
-
     </div>
 
-    <div class="orders-card">
-
-        <div class="orders-card-title">
-            Sipariş Listesi
+    <div class="summary-card">
+        <div class="summary-label">
+            Toplam Satış
         </div>
+
+        <div class="summary-value">
+            @totalSales.ToString("N2") TL
+        </div>
+    </div>
+
+    <div class="summary-card">
+        <div class="summary-label">
+            Toplam Kargo Gideri
+        </div>
+
+        <div class="summary-value">
+            @totalShippingCost.ToString("N2") TL
+        </div>
+    </div>
+
+    <div class="summary-card">
+        <div class="summary-label">
+            Kargo Sonrası Net Satış
+        </div>
+
+        <div class="summary-value">
+            @netSalesAfterShipping.ToString("N2") TL
+        </div>
+    </div>
+
+</div>
+
+<div class="orders-card">
+
+    <div class="orders-card-title">
+        Sipariş Listesi
+    </div>
 
         @if (!orders.Any())
         {
@@ -283,53 +366,84 @@
             <table class="orders-table">
 
                 <thead>
-                    <tr>
-                        <th>Sipariş No</th>
-                        <th>Müşteri</th>
-                        <th>Tarih</th>
-                        <th>Ödeme</th>
-                        <th>Durum</th>
-                        <th>Toplam</th>
-                    </tr>
+                   <tr>
+                    <th>Sipariş No</th>
+                    <th>Müşteri</th>
+                    <th>Tarih</th>
+                    <th>Ödeme</th>
+                    <th>Durum</th>
+                    <th>Kargo</th>
+                    <th>Toplam</th>
+                    <th>İşlem</th>
+                   </tr>
                 </thead>
 
                 <tbody>
 
-                    @foreach (var order in orders)
+            @foreach (var order in orders)
+            {
+                <tr>
+                    <td>
+                        @(string.IsNullOrWhiteSpace(order.OrderNumber)
+                            ? "-"
+                            : order.OrderNumber)
+                    </td>
+
+                    <td class="customer-name">
+                        @(order.Customer?.BusinessName ?? "-")
+                    </td>
+
+                    <td>
+                        @order.OrderDate.ToString("dd.MM.yyyy HH:mm")
+                    </td>
+
+                    <td>
+                        @(string.IsNullOrWhiteSpace(order.PaymentTerm)
+                            ? "-"
+                            : order.PaymentTerm)
+                    </td>
+
+                    <td>
+                        <span class="status-badge">
+                            @order.Status
+                        </span>
+                    </td>
+
+                    <td>
+                   @if (string.IsNullOrWhiteSpace(order.ShippingCompany))
+                {
+                    <span class="shipping-badge">
+                        Kargo Girilmedi
+                    </span>
+                }
+                else
+                {
+                <span class="shipping-badge">
+                    @order.ShippingCompany
+
+                    @if (!string.IsNullOrWhiteSpace(order.ShippingStatus))
                     {
-                        <tr>
-                            <td>
-                                @(string.IsNullOrWhiteSpace(order.OrderNumber)
-                                    ? "-"
-                                    : order.OrderNumber)
-                            </td>
+                        <text> · @order.ShippingStatus</text>
+                    }
+                </span>
+                }
 
-                            <td class="customer-name">
-                                @(order.Customer?.BusinessName ?? "-")
-                            </td>
+                <td>
+                    <strong>
+                        @order.TotalAmount.ToString("N2") TL
+                    </strong>
+                </td>
 
-                            <td>
-                                @order.OrderDate.ToString("dd.MM.yyyy HH:mm")
-                            </td>
-
-                            <td>
-                                @(string.IsNullOrWhiteSpace(order.PaymentTerm)
-                                    ? "-"
-                                    : order.PaymentTerm)
-                            </td>
-
-                            <td>
-                                <span class="status-badge">
-                                    @order.Status
-                                </span>
-                            </td>
-
-                            <td>
-                                <strong>
-                                    @order.TotalAmount.ToString("N2") TL
-                                </strong>
-                            </td>
-                        </tr>
+                <td>
+                    <a asp-controller="Orders"
+                    asp-action="Details"
+                    asp-route-id="@order.Id"
+                    class="details-button">
+                        <i class="bi bi-eye"></i>
+                        Detay
+                    </a>
+                </td>
+                                        </tr>
                     }
 
                 </tbody>
@@ -368,11 +482,28 @@
                         </div>
 
                         <div class="mobile-order-row">
-                            <span>Toplam</span>
-                            <strong>
-                                @order.TotalAmount.ToString("N2") TL
-                            </strong>
+                        <span>Toplam</span>
+                        <strong>
+                            @order.TotalAmount.ToString("N2") TL
+                        </strong>
+                         </div>
+
+                        <div class="mobile-order-row">
+                        <span>Kargo</span>
+                        <strong>
+                            @(string.IsNullOrWhiteSpace(order.ShippingStatus)
+                                ? "Kargo Girilmedi"
+                                : order.ShippingStatus)
+                        </strong>
                         </div>
+
+                        <a asp-controller="Orders"
+                        asp-action="Details"
+                        asp-route-id="@order.Id"
+                        class="mobile-detail-button">
+                        <i class="bi bi-eye"></i>
+                        Sipariş Detayını Aç
+                     </a>
 
                     </div>
                 }
