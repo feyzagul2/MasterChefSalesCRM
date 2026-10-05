@@ -734,6 +734,20 @@ nav::-webkit-scrollbar {
         padding-right: 8px;
         gap: 7px;
     }
+        .search-box {
+        flex: 1;
+        width: auto;
+        min-width: 0;
+        padding: 0 10px;
+        gap: 7px;
+    }
+
+    .search-box input {
+        width: 100%;
+        min-width: 0;
+        font-size: 14px;
+        text-overflow: ellipsis;
+    }
 
     .mobile-menu-button {
         flex-basis: 40px;

@@ -631,32 +631,14 @@
    DASHBOARD SAYFASI KAYDIRMA
    Kaydırma çalışır, scrollbar görünmez
    ========================================================= */
-
-html,
-body {
-    height: 100%;
-    overflow: hidden;
+/* Dashboard ana içerik güvenliği */
+.dashboard-page {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: hidden;
 }
 
-.main-area {
-    height: 100vh;
-    overflow: hidden;
-}
-
-.page-body {
-    height: calc(100vh - 72px);
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-}
-
-.page-body::-webkit-scrollbar {
-    display: none;
-    width: 0;
-    height: 0;
-}
 
 .dashboard-page {
     height: auto !important;
